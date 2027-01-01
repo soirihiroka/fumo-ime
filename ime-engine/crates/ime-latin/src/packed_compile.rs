@@ -95,6 +95,15 @@ pub(crate) fn compile_dictionary(dictionary: &LatinDictionary) -> Vec<u8> {
     compile_dictionary_with_label(dictionary, "custom")
 }
 
+fn write_context_row(data: &mut Vec<u8>, links: &[(usize, u8)], count: usize) {
+    push32(data, links.len());
+    for &(target, weight) in links {
+        assert!(target < count);
+        push32(data, target);
+        data.push(weight);
+    }
+}
+
 fn compile_dictionary_with_label(dictionary: &LatinDictionary, locale: &str) -> Vec<u8> {
     let entries = dictionary.entries();
     let mut strings = Strings::default();
@@ -113,6 +122,7 @@ fn compile_dictionary_with_label(dictionary: &LatinDictionary, locale: &str) -> 
     let mut shortcut_keys = Vec::new();
     let mut bigram_keys = Vec::new();
     let mut bigram_count = 0;
+    let mut trigram_count = 0;
     for (id, entry) in entries.iter().enumerate() {
         let word = entry.word.as_str();
         let lower = dictionary.spelling.folded(id);
@@ -177,16 +187,31 @@ fn compile_dictionary_with_label(dictionary: &LatinDictionary, locale: &str) -> 
         }
         let next: Vec<_> = dictionary.next_indices(id).collect();
         if !next.is_empty() {
-            bigram_keys.push(((id as u32).to_be_bytes(), sections[13].len() as u64));
-            push32(&mut sections[13], next.len());
-            for (target, probability) in next {
-                assert!(target < entries.len());
-                push32(&mut sections[13], target);
-                sections[13].push(probability);
-                bigram_count += 1;
-            }
+            bigram_keys.push((
+                (id as u32).to_be_bytes().to_vec(),
+                sections[13].len() as u64,
+            ));
+            write_context_row(&mut sections[13], &next, entries.len());
+            bigram_count += next.len();
         }
     }
+    // Four-byte keys remain readable by legacy readers. Two-word
+    // histories use two consecutive big-endian IDs in the same FST.
+    for (&(first, second), links) in &dictionary.continuations {
+        let key = ((first as u64) << 32) | second as u64;
+        bigram_keys.push((key.to_be_bytes().to_vec(), sections[13].len() as u64));
+        write_context_row(&mut sections[13], links, entries.len());
+        trigram_count += links.len();
+    }
+    for (&pair, spelling) in &dictionary.case_pairs {
+        let offset = u64::from(strings.intern(spelling));
+        let len = u32::try_from(spelling.len()).expect("pair spelling length");
+        bigram_keys.push((
+            crate::packed::case_key(pair).to_vec(),
+            (offset << 32) | u64::from(len),
+        ));
+    }
+    bigram_keys.sort_by(|a, b| a.0.cmp(&b.0));
     let folded_count = folded.len();
     let contraction_count = contractions.len();
     sections[2] = map(folded
@@ -342,8 +367,9 @@ fn compile_dictionary_with_label(dictionary: &LatinDictionary, locale: &str) -> 
         bytes.extend_from_slice(section);
     }
     println!(
-        "LATIN_SOURCE\t{locale}\tentries={}\toffensive={offensive}\tnot_word={not_word}\tshortcuts={shortcut_count}\tbigrams={bigram_count}\tfolded_groups={folded_count}\tcontraction_groups={contraction_count}\tgesture_nodes={nodes}\tgesture_terminals={terminal_count}\tgesture_initials={initial_count}\tgesture_endpoint_groups={endpoint_count}\tmax_extra={max_extra}\tcompletion_prefixes={completion_count}\tcase_variant_groups={case_count}",
-        entries.len()
+        "LATIN_SOURCE\t{locale}\tentries={}\toffensive={offensive}\tnot_word={not_word}\tshortcuts={shortcut_count}\tbigrams={bigram_count}\ttrigrams={trigram_count}\tcase_pairs={}\tfolded_groups={folded_count}\tcontraction_groups={contraction_count}\tgesture_nodes={nodes}\tgesture_terminals={terminal_count}\tgesture_initials={initial_count}\tgesture_endpoint_groups={endpoint_count}\tmax_extra={max_extra}\tcompletion_prefixes={completion_count}\tcase_variant_groups={case_count}",
+        entries.len(),
+        dictionary.case_pairs.len()
     );
     bytes
 }

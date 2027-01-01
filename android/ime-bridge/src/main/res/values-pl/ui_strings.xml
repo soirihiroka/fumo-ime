@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Wyłącz schowek</string>
     <string name="native_turn_clipboard_on">Włącz schowek</string>
     <string name="native_unpin">Odepnij</string>
+    <string name="native_undo_correction">Cofnij poprawkę</string>
+    <string name="native_auto_correction">Autokorekta</string>
     <string name="native_voice_typing">Pisanie głosowe</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d naklejek</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Nie ma jeszcze ostatnio używanych emoji</string>
     <string name="native_emoji_search_unavailable">Wyszukiwanie emoji jest niedostępne</string>
     <string name="native_emoji_search_results">Wyniki wyszukiwania</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klasyczne</string>
+    <string name="native_face_smiling">Uśmiech</string>
+    <string name="native_face_love">Miłość</string>
+    <string name="native_face_hugging">Przytulanie</string>
+    <string name="native_face_flexing">Mięśnie</string>
+    <string name="native_face_animals">Zwierzęta</string>
+    <string name="native_face_surprise">Zaskoczenie</string>
+    <string name="native_face_dancing">Taniec</string>
+    <string name="native_face_shrug">Wzruszenie ramion</string>
+    <string name="native_face_table_flip">Przewracanie stołu</string>
+    <string name="native_face_disapproval">Dezaprobata</string>
+    <string name="native_face_crying">Płacz</string>
+    <string name="native_face_nervous">Zdenerwowanie</string>
+    <string name="native_face_pointers">Wskazywanie</string>
+    <string name="native_face_waving">Machanie</string>
+    <string name="native_face_angry">Złość</string>
+    <string name="native_face_more">Więcej</string>
 </resources>

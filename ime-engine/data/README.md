@@ -24,8 +24,8 @@ Rust. It does not load the AOSP native decoder.
 `latin/main_*.dict` are the seven unchanged AOSP LatinIME v202 dictionaries at
 commit `127336e9f29d69607eab55982324b210279ae8c5`. They contain German, English,
 Spanish, French, Italian, Brazilian Portuguese and Russian vocabularies. The
-English dictionary contains 165,544 entries. The Rust reader decodes these files
-directly. See `../licenses/LatinIME-NOTICE`.
+English source contains 165,544 entries. The [English supplement](latin/README.md#english-supplement)
+adds 46,116 spellings when the Rust compiler builds the runtime dictionary. See `../licenses/LatinIME-NOTICE`.
 
 Download the seven dictionary files from that revision:
 

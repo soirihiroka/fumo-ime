@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Vypněte schránku</string>
     <string name="native_turn_clipboard_on">Zapněte schránku</string>
     <string name="native_unpin">Odepnout</string>
+    <string name="native_undo_correction">Vrátit opravu zpět</string>
+    <string name="native_auto_correction">Automatická korekce</string>
     <string name="native_voice_typing">Hlasové zadávání</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d samolepek</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Zatím žádné nedávné emodži</string>
     <string name="native_emoji_search_unavailable">Vyhledávání emodži není k dispozici</string>
     <string name="native_emoji_search_results">Výsledky vyhledávání</string>
+    <string name="native_face_kaomoji">Kaomodži</string>
+    <string name="native_face_classic">Klasické</string>
+    <string name="native_face_smiling">Úsměv</string>
+    <string name="native_face_love">Láska</string>
+    <string name="native_face_hugging">Objetí</string>
+    <string name="native_face_flexing">Svaly</string>
+    <string name="native_face_animals">Zvířata</string>
+    <string name="native_face_surprise">Překvapení</string>
+    <string name="native_face_dancing">Tanec</string>
+    <string name="native_face_shrug">Pokrčení ramen</string>
+    <string name="native_face_table_flip">Převrácení stolu</string>
+    <string name="native_face_disapproval">Nesouhlas</string>
+    <string name="native_face_crying">Pláč</string>
+    <string name="native_face_nervous">Nervozita</string>
+    <string name="native_face_pointers">Ukazování</string>
+    <string name="native_face_waving">Mávání</string>
+    <string name="native_face_angry">Vztek</string>
+    <string name="native_face_more">Další</string>
 </resources>

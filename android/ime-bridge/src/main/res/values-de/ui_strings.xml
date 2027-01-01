@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Zwischenablage ausschalten</string>
     <string name="native_turn_clipboard_on">Zwischenablage einschalten</string>
     <string name="native_unpin">Lösen</string>
+    <string name="native_undo_correction">Korrektur rückgängig machen</string>
+    <string name="native_auto_correction">Autokorrektur</string>
     <string name="native_voice_typing">Spracheingabe</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d Aufkleber</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Noch keine zuletzt verwendeten Emojis</string>
     <string name="native_emoji_search_unavailable">Emoji-Suche nicht verfügbar</string>
     <string name="native_emoji_search_results">Suchergebnisse</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klassisch</string>
+    <string name="native_face_smiling">Lächeln</string>
+    <string name="native_face_love">Liebe</string>
+    <string name="native_face_hugging">Umarmung</string>
+    <string name="native_face_flexing">Muskeln</string>
+    <string name="native_face_animals">Tiere</string>
+    <string name="native_face_surprise">Überraschung</string>
+    <string name="native_face_dancing">Tanzen</string>
+    <string name="native_face_shrug">Achselzucken</string>
+    <string name="native_face_table_flip">Tisch umwerfen</string>
+    <string name="native_face_disapproval">Missbilligung</string>
+    <string name="native_face_crying">Weinen</string>
+    <string name="native_face_nervous">Nervös</string>
+    <string name="native_face_pointers">Zeigen</string>
+    <string name="native_face_waving">Winken</string>
+    <string name="native_face_angry">Wütend</string>
+    <string name="native_face_more">Mehr</string>
 </resources>

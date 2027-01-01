@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Απενεργοποιήστε το πρόχειρο</string>
     <string name="native_turn_clipboard_on">Ενεργοποιήστε το πρόχειρο</string>
     <string name="native_unpin">Ξεκαρφιτσώστε</string>
+    <string name="native_undo_correction">Αναίρεση διόρθωσης</string>
+    <string name="native_auto_correction">Αυτόματη διόρθωση</string>
     <string name="native_voice_typing">Φωνητική πληκτρολόγηση</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d αυτοκόλλητα</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Δεν υπάρχουν πρόσφατα emoji ακόμα</string>
     <string name="native_emoji_search_unavailable">Η αναζήτηση emoji δεν είναι διαθέσιμη</string>
     <string name="native_emoji_search_results">Αποτελέσματα αναζήτησης</string>
+    <string name="native_face_kaomoji">Καομότζι</string>
+    <string name="native_face_classic">Κλασικά</string>
+    <string name="native_face_smiling">Χαμόγελο</string>
+    <string name="native_face_love">Αγάπη</string>
+    <string name="native_face_hugging">Αγκαλιά</string>
+    <string name="native_face_flexing">Μύες</string>
+    <string name="native_face_animals">Ζώα</string>
+    <string name="native_face_surprise">Έκπληξη</string>
+    <string name="native_face_dancing">Χορός</string>
+    <string name="native_face_shrug">Ανασήκωμα ώμων</string>
+    <string name="native_face_table_flip">Ανατροπή τραπεζιού</string>
+    <string name="native_face_disapproval">Αποδοκιμασία</string>
+    <string name="native_face_crying">Κλάμα</string>
+    <string name="native_face_nervous">Άγχος</string>
+    <string name="native_face_pointers">Δείκτες</string>
+    <string name="native_face_waving">Χαιρετισμός</string>
+    <string name="native_face_angry">Θυμός</string>
+    <string name="native_face_more">Περισσότερα</string>
 </resources>

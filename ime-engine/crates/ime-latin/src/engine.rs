@@ -1,6 +1,7 @@
 use ime_session::Decoder;
 #[cfg(test)]
 use ime_session::Engine;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -28,6 +29,7 @@ struct Ranked {
 }
 #[derive(Debug, Clone)]
 struct Correction {
+    id: String,
     original: String,
     committed: String,
 }
@@ -72,6 +74,7 @@ pub struct LatinEngine {
     context_after: String,
     candidates: CandidateList<Ranked>,
     last_correction: Option<Correction>,
+    correction_undone: bool,
     recorrection: Option<Recorrection>,
 }
 
@@ -156,6 +159,7 @@ impl LatinEngine {
             candidates: CandidateList::default(),
             expressions: Default::default(),
             last_correction: None,
+            correction_undone: false,
             recorrection: None,
         }
     }
@@ -181,12 +185,18 @@ impl LatinEngine {
                 ..Default::default()
             };
         }
-        let ranked = self.rank(word, &vec![(-1, -1); word.chars().count()], limit);
+        // A system spell-check request may be unrelated to the active editor.
+        let ranked = self.rank_with_context(
+            word,
+            &vec![(-1, -1); word.chars().count()],
+            limit,
+            &BTreeMap::new(),
+        );
         SpellcheckResult {
             valid: false,
             has_recommended_suggestion: ranked
                 .first()
-                .is_some_and(|r| normalized_similarity(word, &r.word) >= 0.72),
+                .is_some_and(|r| r.appropriate && normalized_similarity(word, &r.word) >= 0.72),
             suggestions: ranked
                 .into_iter()
                 .map(|r| {
@@ -225,8 +235,8 @@ impl LatinEngine {
     }
 
     fn is_valid(&self, word: &str) -> bool {
-        self.dictionary
-            .contains(&lower_for_locale(word, &self.session.locale))
+        self.dictionary.contains(word)
+            || (word.contains('’') && self.dictionary.contains(&word.replace('’', "'")))
             || (!self.session.private_mode
                 && self
                     .personal
@@ -275,8 +285,196 @@ impl LatinEngine {
             after: word.after,
         })
     }
+    /// Merge one- and two-word histories. The longer match receives more
+    /// weight, with the shorter match providing support for sparse histories.
+    fn context_links(&self) -> BTreeMap<usize, u32> {
+        let mut links = BTreeMap::new();
+        self.visit_history(64, |id, weight, depth| {
+            *links.entry(id).or_default() += weight * depth
+        });
+        links
+    }
+
+    fn visit_history(&self, limit: usize, mut visit: impl FnMut(usize, u32, u32)) {
+        if self.session.kind != EditorKind::Text {
+            return;
+        }
+        let mut words = self.history_words();
+        let lookup = |word: &str| self.dictionary.entry_index(&word.replace('’', "'"));
+        if let Some(last) = words.next().and_then(lookup) {
+            for (id, weight) in self.dictionary.next_indices(last).take(limit) {
+                visit(id, u32::from(weight), 1);
+            }
+            if let Some(first) = words.next().and_then(lookup) {
+                for (id, weight) in self.dictionary.next_after_pair(first, last).take(limit) {
+                    visit(id, u32::from(weight), 2);
+                }
+            }
+        }
+    }
+
     fn rank(&self, typed: &str, input: &[(i32, i32)], limit: usize) -> Vec<Ranked> {
+        self.rank_with_context(typed, input, limit, &self.context_links())
+    }
+
+    /// Recover a single missed space using the same observed continuations
+    /// as prediction. A dictionary hit on each half alone is too ambiguous.
+    fn missing_space(
+        &self,
+        typed: &str,
+        folded: &str,
+        length: usize,
+        has_history: bool,
+    ) -> Option<(String, f32)> {
+        if self.session.kind != EditorKind::Text
+            || !(3..=2 * crate::dictionary::MAX_WORD_CODEPOINTS).contains(&length)
+            || !typed.chars().skip(1).all(char::is_lowercase)
+        {
+            return None;
+        }
+        // A joined phrase can also be the spelling of a name. Keep a real
+        // lowercase word or deliberately capitalized name intact. Require
+        // three-word evidence to prefer a space to a case change.
+        let known = self.dictionary.contains(typed);
+        if known
+            && (!has_history
+                || typed != folded
+                || self.dictionary.entry_indices(typed).any(|id| {
+                    let entry = self.dictionary.entry(id);
+                    !entry.not_a_word && entry.word == typed
+                }))
+        {
+            return None;
+        }
+        let history = if has_history {
+            self.history_words()
+                .next()
+                .and_then(|w| self.dictionary.entry_index(w))
+        } else {
+            None
+        };
+        if (known || length < 5) && history.is_none() {
+            return None;
+        }
+        // The pair table stores 16 * log2(1 + count). Require at least
+        // five weighted observations. Short splits also need the prior word.
+        const MIN_WEIGHT: u8 = 41;
+        let (at, score) = folded
+            .char_indices()
+            .skip(1)
+            .filter_map(|(at, _)| {
+                let (left, right) = folded.split_at(at);
+                let ambiguous = known
+                    || length < 5
+                    || left.chars().nth(1).is_none()
+                    || right.chars().nth(1).is_none();
+                if ambiguous && history.is_none() {
+                    return None;
+                }
+                let first = self.dictionary.entry_index(left)?;
+                let a = self.dictionary.entry(first);
+                if a.not_a_word
+                    || (a.possibly_offensive && self.settings.block_potentially_offensive)
+                {
+                    return None;
+                }
+                // Both owned and packed continuation rows are in descending
+                // weight order. Do not scan the long tail on each keystroke.
+                let (second, weight) = self
+                    .dictionary
+                    .next_indices(first)
+                    .take_while(|&(_, weight)| weight >= MIN_WEIGHT)
+                    .find(|&(id, _)| self.dictionary.spelling.folded(id) == right)?;
+                let b = self.dictionary.entry(second);
+                if b.not_a_word
+                    || (b.possibly_offensive && self.settings.block_potentially_offensive)
+                {
+                    return None;
+                }
+                let prior = if ambiguous {
+                    let (_, weight) = self
+                        .dictionary
+                        .next_after_pair(history?, first)
+                        .find(|&(id, _)| id == second)?;
+                    2 * u32::from(weight)
+                } else {
+                    0
+                };
+                // Mean unigram score, one inserted space, and the same
+                // bounded contextual prior as a single-word correction.
+                let score = (f32::from(a.frequency) + f32::from(b.frequency)) / 160. - 1.
+                    + context_prior(u32::from(weight) + prior);
+                Some((at, score))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))?;
+        if !self.session.private_mode
+            && self
+                .personal
+                .word_score(&self.session.locale, typed)
+                .is_some()
+        {
+            return None;
+        }
+        let (left, right) = folded.split_at(at);
+        let word = if self.settings.auto_capitalization
+            && !self.settings.lowercase_suggestions
+            && let Some(pair) = self.dictionary.pair_spelling(left, right)
+        {
+            pair.to_owned()
+        } else {
+            format!("{left} {right}")
+        };
+        Some((word, score))
+    }
+
+    fn rank_with_context(
+        &self,
+        typed: &str,
+        input: &[(i32, i32)],
+        limit: usize,
+        context: &BTreeMap<usize, u32>,
+    ) -> Vec<Ranked> {
         let folded = crate::dictionary::fold_case(&lower_for_locale(typed, &self.session.locale));
+        let mut personalized: Vec<_> = if self.personalizes() {
+            self.personal
+                .entries(&self.session.locale, false)
+                .map(|entry| entry.text.as_str())
+                .chain(
+                    self.personal
+                        .contacts(&self.session.locale)
+                        .map(|entry| entry.reading.as_str()),
+                )
+                .collect()
+        } else {
+            Vec::new()
+        };
+        // Context can promote a completion outside the static leading set.
+        // Keep these entries in the exact search just like personal words.
+        personalized.extend(context.keys().filter_map(|&id| {
+            self.dictionary
+                .spelling
+                .folded(id)
+                .starts_with(&folded)
+                .then(|| self.dictionary.entry(id).word)
+        }));
+        let matches = self.dictionary.spelling.ranked_search(
+            &folded,
+            input,
+            &self.geometry,
+            limit,
+            &personalized,
+        );
+        self.rank_matches(typed, &folded, limit, matches, context)
+    }
+
+    fn rank_matches(
+        &self,
+        typed: &str,
+        folded: &str,
+        limit: usize,
+        matches: impl IntoIterator<Item = (usize, f32)>,
+        context: &BTreeMap<usize, u32>,
+    ) -> Vec<Ranked> {
         struct Scored<'a> {
             word: &'a str,
             score: f32,
@@ -299,45 +497,64 @@ impl LatinEngine {
                 });
             }
         }
-        let personalized: Vec<_> = if self.personalizes() {
-            self.personal
-                .entries(&self.session.locale, false)
-                .map(|entry| entry.text.as_str())
-                .chain(
-                    self.personal
-                        .contacts(&self.session.locale)
-                        .map(|entry| entry.reading.as_str()),
-                )
-                .collect()
-        } else {
-            Vec::new()
-        };
-        for (index, distance) in self.dictionary.spelling.ranked_search(
-            &folded,
-            input,
-            &self.geometry,
-            limit,
-            &personalized,
-        ) {
+        let length = folded.chars().count();
+        let split = self.missing_space(typed, folded, length, !context.is_empty());
+        if let Some((word, score)) = &split {
+            values.push(Scored {
+                word,
+                score: *score,
+                appropriate: true,
+            });
+        }
+        for (index, distance) in matches {
             let entry = self.dictionary.entry(index);
-            if entry.not_a_word
-                || (entry.possibly_offensive && self.settings.block_potentially_offensive)
-            {
+            if entry.possibly_offensive && self.settings.block_potentially_offensive {
                 continue;
             }
-            let entry_folded = self.dictionary.spelling.folded(index);
-            let contraction = entry_folded.contains(['\'', '’'])
-                && entry_folded
+            // AOSP stores the trigger as the entry and the expansion in its
+            // shortcut list. Only an exact trigger can propose the expansion.
+            if distance == 0.0 {
+                for (word, probability) in entry.shortcuts.iter() {
+                    if self.settings.block_potentially_offensive
+                        && self
+                            .dictionary
+                            .get_view(word)
+                            .is_some_and(|e| e.possibly_offensive)
+                    {
+                        continue;
+                    }
+                    values.push(Scored {
+                        word,
+                        score: 8.0 + probability as f32,
+                        appropriate: entry.not_a_word && probability == 15,
+                    });
+                }
+            }
+            if entry.not_a_word {
+                continue;
+            }
+            let candidate = self.dictionary.spelling.folded(index);
+            let completion = candidate.starts_with(folded);
+            let contraction = candidate.contains(['\'', '’'])
+                && candidate
                     .chars()
                     .filter(|c| !matches!(c, '\'' | '’'))
                     .eq(folded.chars().filter(|c| !matches!(c, '\'' | '’')));
-            if distance > 2.25 && !entry_folded.starts_with(&folded) && !contraction {
+            if distance > 2.25 && !completion && !contraction {
                 continue;
             }
-            let prefix_bonus = if contraction {
+            // The existing search includes every adjacent swap (delete +
+            // insert costs at most two) and every omitted doubled letter.
+            // Score those single typing errors without widening the search.
+            let swapped = !completion && adjacent_swap(folded, candidate);
+            let doubled = !completion && distance == 1.0 && missing_double(folded, candidate);
+            let bonus = if contraction {
                 4.0
-            } else if entry_folded.starts_with(&folded) {
-                2.2
+            } else if completion {
+                // Keep the ordering of the precomputed prefix frontiers.
+                if length < 3 { 2.2 } else { 1.9 }
+            } else if swapped || doubled {
+                distance + 0.25
             } else {
                 0.0
             };
@@ -349,20 +566,20 @@ impl LatinEngine {
             } else {
                 0.0
             };
+            // A prefix is useful to display, but a separator is not a request
+            // to finish a word. Short inputs also have many accidental matches.
+            let appropriate = !completion
+                && (swapped
+                    || contraction
+                    || (distance <= 1.25 && (length >= 4 || (length == 3 && distance < 1.0))));
+            // Bound the contextual prior so that an exact shortcut and the
+            // user's explicit spelling remain authoritative.
+            let prior = context_prior(context.get(&index).copied().unwrap_or(0));
             values.push(Scored {
                 word: entry.word,
-                score: prefix_bonus + entry.frequency as f32 / 80.0 + personal - distance,
-                appropriate: distance > 0.0 && distance <= 1.25,
+                score: bonus + entry.frequency as f32 / 80.0 + personal + prior - distance,
+                appropriate,
             });
-            for (shortcut, probability) in entry.shortcuts.iter() {
-                if shortcut.eq_ignore_ascii_case(typed) {
-                    values.push(Scored {
-                        word: entry.word,
-                        score: 8.0 + probability as f32,
-                        appropriate: false,
-                    });
-                }
-            }
         }
         // Borrow dictionary strings through ranking; allocate only the winners.
         values.sort_by(|a, b| {
@@ -385,89 +602,21 @@ impl LatinEngine {
     #[cfg(test)]
     fn rank_exhaustive(&self, typed: &str, input: &[(i32, i32)], limit: usize) -> Vec<Ranked> {
         let folded = crate::dictionary::fold_case(&lower_for_locale(typed, &self.session.locale));
-        let mut values = Vec::new();
-        if self.personalizes() {
-            if let Some(expansion) = self.personal.shortcut(&self.session.locale, typed) {
-                values.push(Ranked {
-                    word: expansion.into(),
-                    score: 10_000.0,
-                    appropriate: false,
-                });
-            }
-            for (word, score) in self.personal.prefix_words(&self.session.locale, typed) {
-                values.push(Ranked {
-                    word: word.to_owned(),
-                    score: score as f32,
-                    appropriate: false,
-                });
-            }
-        }
         let mut scorer = SpellingDistance::new(&folded, input, &self.geometry);
         let mut seen = std::collections::HashSet::new();
-        for index in self
+        let matches = self
             .dictionary
             .prefix_indices(&folded)
             .into_iter()
             .chain(self.dictionary.length_indices(folded.chars().count()))
             .filter(|&i| seen.insert(i))
-        {
-            let distance = scorer.measure(self.dictionary.spelling.folded(index));
-            let entry = self.dictionary.entry(index);
-            if entry.not_a_word
-                || (entry.possibly_offensive && self.settings.block_potentially_offensive)
-            {
-                continue;
-            }
-            let entry_folded = self.dictionary.spelling.folded(index);
-            let contraction = entry_folded.contains(['\'', '’'])
-                && entry_folded
-                    .chars()
-                    .filter(|c| !matches!(c, '\'' | '’'))
-                    .eq(folded.chars().filter(|c| !matches!(c, '\'' | '’')));
-            if distance > 2.25 && !entry_folded.starts_with(&folded) && !contraction {
-                continue;
-            }
-            let prefix_bonus = if contraction {
-                4.0
-            } else if entry_folded.starts_with(&folded) {
-                2.2
-            } else {
-                0.0
-            };
-            let personal = if self.personalizes() {
-                self.personal
-                    .word_score(&self.session.locale, entry.word)
-                    .unwrap_or(0) as f32
-                    / 300.0
-            } else {
-                0.0
-            };
-            values.push(Ranked {
-                word: entry.word.to_owned(),
-                score: prefix_bonus + entry.frequency as f32 / 80.0 + personal - distance,
-                appropriate: distance > 0.0 && distance <= 1.25,
+            .map(|index| {
+                (
+                    index,
+                    scorer.measure(self.dictionary.spelling.folded(index)),
+                )
             });
-            for (shortcut, probability) in entry.shortcuts.iter() {
-                if shortcut.eq_ignore_ascii_case(typed) {
-                    values.push(Ranked {
-                        word: entry.word.to_owned(),
-                        score: 8.0 + probability as f32,
-                        appropriate: false,
-                    });
-                }
-            }
-        }
-        rank(
-            &mut values,
-            limit,
-            |a, b| {
-                b.score
-                    .total_cmp(&a.score)
-                    .then_with(|| a.word.len().cmp(&b.word.len()))
-            },
-            |value| value.word.to_lowercase(),
-        );
-        values
+        self.rank_matches(typed, &folded, limit, matches, &self.context_links())
     }
     fn email_candidates(&self, typed: &str) -> Vec<Ranked> {
         let mut values = vec![Ranked {
@@ -523,6 +672,95 @@ impl LatinEngine {
         });
         values
     }
+    // Use the same history boundary as continuation prediction. Do not
+    // cross punctuation or the start of a line to infer a name.
+    fn history_words(&self) -> impl Iterator<Item = &str> {
+        self.recorrection
+            .as_ref()
+            .map_or(self.context_before.as_str(), |r| r.context.as_str())
+            .rsplit(['\n', '\r'])
+            .next()
+            .unwrap_or_default()
+            .split_whitespace()
+            .rev()
+    }
+    fn continuation_spelling(&self, word: &str) -> Option<&str> {
+        let phrase = self
+            .dictionary
+            .pair_spelling(self.history_words().next()?, word)?;
+        Some(phrase.split_once(' ')?.1)
+    }
+    /// Lexical search merges case variants. Recover a distinct display
+    /// spelling from the exact index before building the visible strip.
+    fn case_alternative(&self, typed: &str) -> Option<Ranked> {
+        if self.settings.lowercase_suggestions
+            || self.session.kind != EditorKind::Text
+            || !typed.starts_with(char::is_alphabetic)
+            || !typed
+                .chars()
+                .skip(1)
+                .all(|c| c.is_lowercase() || matches!(c, '\'' | '’' | '-'))
+        {
+            return None;
+        }
+        // Saved spellings and contacts take precedence, including names
+        // absent from the bundled vocabulary. Require an explicit tap.
+        if self.personalizes()
+            && let Some((spelling, score)) = self.personal.word_match(&self.session.locale, typed)
+        {
+            return (spelling != typed).then(|| Ranked {
+                word: spelling.into(),
+                score: score as f32,
+                appropriate: false,
+            });
+        }
+        let mut literal = false;
+        let mut best = None;
+        let mut allowed = false;
+        let folded = lower_for_locale(typed, &self.session.locale);
+        for id in self.dictionary.entry_indices(typed) {
+            let entry = self.dictionary.entry(id);
+            // Zero-weight forms in the dictionary validate spelling but
+            // supply no positive evidence for how to display it.
+            if entry.not_a_word || entry.frequency == 0 {
+                continue;
+            }
+            allowed |= !entry.possibly_offensive || !self.settings.block_potentially_offensive;
+            if entry.word == typed {
+                literal = true;
+            } else if !(entry.possibly_offensive && self.settings.block_potentially_offensive)
+                && entry.word.chars().any(char::is_uppercase)
+                && lower_for_locale(entry.word, &self.session.locale) == folded
+                && best.is_none_or(|(frequency, _)| entry.frequency > frequency)
+            {
+                best = Some((entry.frequency, entry.word));
+            }
+        }
+        let contextual = allowed.then(|| self.continuation_spelling(typed)).flatten();
+        let spelling = contextual.or_else(|| best.map(|(_, spelling)| spelling))?;
+        if spelling == typed {
+            return None;
+        }
+        // A lowercase alternative, an initialism or a leading lowercase
+        // brand spelling needs an explicit tap. Capitalized words and names
+        // with several capitalized parts are eligible for correction.
+        let mut previous_upper = false;
+        let capitalized = spelling.starts_with(char::is_uppercase)
+            && spelling.chars().all(|c| {
+                let upper = c.is_uppercase();
+                let consecutive = upper && previous_upper;
+                previous_upper = upper;
+                !consecutive
+            });
+        Some(Ranked {
+            word: spelling.into(),
+            score: best.map_or(0., |(frequency, _)| f32::from(frequency) / 80.),
+            appropriate: self.settings.auto_capitalization
+                && typed == folded
+                && (contextual.is_some() || (!literal && capitalized)),
+        })
+    }
+
     fn word_candidates(&self, word: &str, input: &[(i32, i32)]) -> Vec<Ranked> {
         if self.session.kind == EditorKind::Email {
             return self.email_candidates(word);
@@ -536,7 +774,8 @@ impl LatinEngine {
         unique(&mut values, self.settings.candidate_count.max(1), |value| {
             value.word.to_lowercase()
         });
-        for value in &mut values {
+        // The literal is also a selectable candidate. Never recase it.
+        for value in values.iter_mut().skip(1) {
             value.word = preserve_case(
                 word,
                 &value.word,
@@ -544,10 +783,70 @@ impl LatinEngine {
                 &self.session.locale,
             );
         }
+        if self.settings.candidate_count > 1
+            && let Some(mut alternative) = self.case_alternative(word)
+        {
+            let saved = !self.personalizes()
+                && !self.session.private_mode
+                && self
+                    .personal
+                    .word_score(&self.session.locale, word)
+                    .is_some();
+            alternative.appropriate &= !saved;
+            // Keep a user-defined expansion or a contextual contraction
+            // directly beside the literal if it already has priority.
+            let priority = values.get(1).is_some_and(|v| {
+                (v.appropriate && v.word.contains(' '))
+                    || self.contextual_contraction(&v.word)
+                    || (self.personalizes()
+                        && self.personal.shortcut(&self.session.locale, word).is_some())
+            });
+            values.insert(if priority { 2 } else { 1 }, alternative);
+            values.truncate(self.settings.candidate_count);
+        }
         values
     }
+    // Use the one-word distribution as a prior for two-word predictions.
+    // Raw support for a common final word can otherwise overwhelm a much
+    // more specific phrase. Keep the correction model on its own scale.
+    fn prediction_links(&self) -> impl Iterator<Item = (usize, u32)> {
+        // Invert the dictionary's rounded 16 * log2(1 + count) encoding.
+        fn observations(weight: u32) -> f32 {
+            ((weight as f32 / 16.).exp2() - 1.).round()
+        }
+        let mut links = BTreeMap::new();
+        let mut specific = false;
+        self.visit_history(64, |id, weight, depth| {
+            let entry = links.entry(id).or_insert((0, 0));
+            if depth == 1 {
+                entry.0 = weight;
+            } else {
+                specific = true;
+                entry.1 = weight;
+            }
+        });
+        // Spread eight observations over the shorter history. With no
+        // longer match retain the exact original ranking and score scale.
+        let prior = if specific {
+            let total: f32 = links.values().map(|&(w, _)| observations(w)).sum();
+            8. / total.max(1.)
+        } else {
+            0.
+        };
+        links.into_iter().map(move |(id, (short, long))| {
+            let score = if specific {
+                let count = observations(long) + prior * observations(short);
+                // Stay above the fallback and below learned words (1000+).
+                ((1. + count).log2() * 32.).round().max(1.) as u32
+            } else {
+                short
+            };
+            (id, score)
+        })
+    }
+
     fn predictions(&self) -> Vec<Ranked> {
-        if self.session.kind == EditorKind::Email {
+        if !self.settings.next_word_predictions || self.session.kind == EditorKind::Email {
             return Vec::new();
         }
         let previous = previous_word(&self.context_before);
@@ -562,51 +861,60 @@ impl LatinEngine {
                 .into_iter()
                 .take(self.settings.candidate_count)
             {
-                values.push((word.to_owned(), 1000 + count));
+                values.push((word.to_owned(), 1000 + count, 0));
             }
         }
-        if let Some(index) = self.dictionary.entry_index(previous) {
-            for (target, probability) in self.dictionary.next_indices(index) {
-                let entry = self.dictionary.entry(target);
-                if !(entry.not_a_word
-                    || (entry.possibly_offensive && self.settings.block_potentially_offensive))
-                {
-                    values.push((entry.word.to_owned(), probability as u32));
-                }
+        for (target, weight) in self.prediction_links() {
+            let entry = self.dictionary.entry(target);
+            if !(entry.not_a_word
+                || (entry.possibly_offensive && self.settings.block_potentially_offensive))
+            {
+                values.push((entry.word.to_owned(), weight, entry.frequency));
             }
         }
-        // The seven AOSP v202 dictionaries in this source snapshot carry complete unigram
-        // vocabularies but no encoded bigrams. Until learning adds contextual counts, expose
-        // their highest-frequency valid entries as dictionary-backed predictions.
-        if values.is_empty() {
+        // Fill a sparse visible strip without outranking learned or contextual links.
+        let fallback = values.is_empty();
+        let limit = if fallback {
+            self.settings.candidate_count
+        } else {
+            3.min(self.settings.candidate_count)
+        };
+        if values.len() < limit {
             values.extend(
                 self.dictionary
                     .spelling
-                    .common(
-                        self.settings.block_potentially_offensive,
-                        self.settings.candidate_count,
-                    )
+                    .common(self.settings.block_potentially_offensive, limit)
                     .map(|i| self.dictionary.entry(i))
                     .filter(|entry| {
                         !(entry.not_a_word
                             || (entry.possibly_offensive
                                 && self.settings.block_potentially_offensive))
                     })
-                    .take(self.settings.candidate_count)
-                    .map(|entry| (entry.word.to_owned(), entry.frequency as u32)),
+                    .take(limit)
+                    .map(|entry| {
+                        (
+                            entry.word.to_owned(),
+                            if fallback { entry.frequency as u32 } else { 0 },
+                            entry.frequency,
+                        )
+                    }),
             );
         }
         rank(
             &mut values,
             self.settings.candidate_count,
-            |a, b| b.1.cmp(&a.1),
+            |a, b| (b.1, b.2).cmp(&(a.1, a.2)),
             |value| value.0.to_lowercase(),
         );
         values
             .into_iter()
-            .map(|(word, score)| Ranked {
+            .map(|(word, score, _)| Ranked {
                 word: if self.settings.lowercase_suggestions {
                     word.to_lowercase()
+                } else if score < 1000
+                    && let Some(spelling) = self.continuation_spelling(&word)
+                {
+                    spelling.to_owned()
                 } else {
                     word
                 },
@@ -624,20 +932,94 @@ impl LatinEngine {
             (candidate, value)
         }));
     }
+    /// An omitted apostrophe can produce a real word. Only prefer the
+    /// contraction when the history supports it strongly and offers no
+    /// evidence for the literal. Respect names, saved spellings and undo.
+    fn contextual_contraction(&self, candidate: &str) -> bool {
+        let typed = self.composing.as_str();
+        if !candidate.contains(['\'', '’'])
+            || !typed.chars().all(char::is_lowercase)
+            || !candidate
+                .chars()
+                .flat_map(char::to_lowercase)
+                .filter(|c| !matches!(c, '\'' | '’'))
+                .eq(typed.chars())
+        {
+            return false;
+        }
+        let candidate = candidate.to_lowercase();
+        // A common history can have thousands of different continuations.
+        // Inspect all evidence for the two spellings, including the literal
+        // when it falls outside the bounded prediction strip search.
+        let mut literal = false;
+        let mut support = 0;
+        self.visit_history(usize::MAX, |id, weight, depth| {
+            let word = self.dictionary.spelling.folded(id);
+            literal |= word == typed;
+            if word == candidate {
+                support += weight * depth;
+            }
+        });
+        // A weight of 48 corresponds to seven weighted pair observations
+        // or repeated evidence from a more specific three-word history.
+        if literal || support < 48 {
+            return false;
+        }
+        if !self.session.private_mode
+            && (self
+                .personal
+                .word_score(&self.session.locale, typed)
+                .is_some()
+                || self
+                    .personal
+                    .shortcut(&self.session.locale, typed)
+                    .is_some())
+        {
+            return false;
+        }
+        !self.personalizes()
+            || !self
+                .personal
+                .learned_next(&self.session.locale, previous_word(&self.context_before))
+                .iter()
+                .any(|(word, _)| *word == typed)
+    }
     fn should_correct(&self, candidate: Option<&Ranked>) -> bool {
         self.settings.auto_correction
+            && !self.correction_undone
             && self.session.allow_auto_correction
             && self.suggests()
             && !matches!(self.session.kind, EditorKind::Url | EditorKind::Email)
             && candidate.is_some_and(|c| {
-                c.appropriate
-                    && !self.is_valid(self.composing.as_str())
+                // A contraction may be represented by a manual dictionary
+                // shortcut even when the apostrophized entry also exists.
+                ((c.appropriate
+                    && (!self.is_valid(self.composing.as_str())
+                        || lower_for_locale(&c.word, &self.session.locale)
+                            .chars()
+                            .filter(|c| *c != ' ')
+                            .eq(self.composing.as_str().chars())))
+                    || self.contextual_contraction(&c.word))
                     && normalized_similarity(self.composing.as_str(), &c.word)
                         >= self.settings.auto_correction_threshold
             })
     }
     fn learn(&mut self, previous_context: &str, word: &str) {
         self.learn_with_origin(previous_context, word, false);
+    }
+    fn learn_token(&mut self, previous: &str, word: &str) {
+        // Preserve the display form of names, selected acronyms and user
+        // spellings. Keep the same folded reading for gesture learning.
+        self.personal.learn(ime_dictionary::UserEntry {
+            locale: self.session.locale.clone(),
+            reading: word.to_lowercase(),
+            text: word.into(),
+            previous: previous.to_lowercase(),
+            left_pos: 0,
+            right_pos: 0,
+            learned: true,
+            use_count: 1,
+        });
     }
     fn learn_with_origin(&mut self, previous_context: &str, word: &str, selected: bool) {
         let gesture = self.pending_gesture.take();
@@ -652,22 +1034,23 @@ impl LatinEngine {
                 if !is_email_address(word) {
                     return;
                 }
-                self.personal.learn(ime_dictionary::UserEntry {
-                    locale: self.session.locale.clone(),
-                    reading: word.to_lowercase(),
-                    text: word.into(),
-                    previous: String::new(),
-                    left_pos: 0,
-                    right_pos: 0,
-                    learned: true,
-                    use_count: 1,
-                });
+                self.learn_token("", word);
+            } else if word.contains(' ')
+                && self
+                    .candidates
+                    .values()
+                    .any(|c| c.appropriate && c.word == word)
+            {
+                // A spelling correction may span multiple tokens. Keep the
+                // same prediction history as typing those tokens individually.
+                // Personal shortcuts and explicit gesture remaps stay intact.
+                let mut previous = previous_word(previous_context);
+                for token in word.split_whitespace() {
+                    self.learn_token(previous, token);
+                    previous = token;
+                }
             } else {
-                self.personal.learn_word(
-                    &self.session.locale,
-                    previous_word(previous_context),
-                    word,
-                );
+                self.learn_token(previous_word(previous_context), word);
             }
             let _ = self.personal.flush();
         }
@@ -684,10 +1067,15 @@ impl LatinEngine {
         let previous = self.context_before.clone();
         self.composing.clear();
         self.input.clear();
+        self.correction_undone = false;
         let committed = format!("{corrected}{separator}");
         self.context_before.push_str(&committed);
         if corrected != typed {
+            // Candidate list revisions are unique even across sessions. A late
+            // tap must never delete unrelated text or undo another correction.
+            let revision = &self.candidates.first().expect("correction candidate").id;
             self.last_correction = Some(Correction {
+                id: format!("undo:{revision}"),
                 original: typed,
                 committed,
             });
@@ -1428,6 +1816,21 @@ impl Decoder for LatinEngine {
         }
         candidates
     }
+    fn continuation_count(&self, word: &str) -> usize {
+        self.dictionary
+            .entry_index(word)
+            .map_or(0, |id| self.dictionary.next_indices(id).take(128).count())
+    }
+    fn undo_correction_id(&self) -> Option<&str> {
+        self.last_correction
+            .as_ref()
+            .filter(|c| {
+                self.composing.is_empty()
+                    && self.expressions.composition().is_none()
+                    && self.context_before.ends_with(&c.committed)
+            })
+            .map(|c| c.id.as_str())
+    }
     fn candidate(&self, id: &str) -> Option<&Candidate> {
         self.expressions
             .candidate(id)
@@ -1452,6 +1855,7 @@ impl Decoder for LatinEngine {
         self.context_before = self.session.surrounding_before.clone();
         self.context_after = self.session.surrounding_after.clone();
         self.last_correction = None;
+        self.correction_undone = false;
         self.recorrection = None;
         let _ = self.personal.refresh();
         let _ = self.gesture_memory.refresh();
@@ -1459,8 +1863,24 @@ impl Decoder for LatinEngine {
         Vec::new()
     }
     fn apply(&mut self, action: Action) -> Vec<Operation> {
+        if let Action::SelectCandidate { id } = &action
+            && id.starts_with("undo:")
+        {
+            return if self.undo_correction_id() == Some(id.as_str()) {
+                self.apply(Action::Delete)
+            } else {
+                Vec::new()
+            };
+        }
         if !matches!(action, Action::Swipe { .. } | Action::CancelSwipe { .. }) {
             self.retire_swipe();
+        }
+        if matches!(
+            action,
+            Action::Delete | Action::SelectCandidate { .. } | Action::Swipe { .. }
+        ) || matches!(&action, Action::Text {text,..} if text.chars().all(|c| is_token_char(c, self.session.kind)))
+        {
+            self.correction_undone = false;
         }
         if !matches!(action, Action::Delete) {
             self.last_correction = None;
@@ -1546,6 +1966,7 @@ impl Decoder for LatinEngine {
                     }
                     let committed_count = correction.committed.chars().count();
                     self.composing.set(correction.original);
+                    self.correction_undone = true;
                     self.input = vec![(-1, -1); self.composing.as_str().chars().count()];
 
                     vec![
@@ -1567,11 +1988,15 @@ impl Decoder for LatinEngine {
 
                     compose(self.composing.as_str().to_owned(), self.composing.cursor())
                 } else {
-                    if let Some((index, _)) = self.context_before.char_indices().next_back() {
-                        self.context_before.truncate(index)
+                    // Delete the whole grapheme (including tones, regional
+                    // indicators or ZWJ components) before reopening a word.
+                    // An empty surrounding snapshot may be truncated by the host.
+                    let count = ime_composition::character_deletion_count(&self.context_before, 1);
+                    for _ in 0..count {
+                        self.context_before.pop();
                     }
                     let mut operations = vec![Operation::DeleteSurrounding {
-                        before: 1,
+                        before: count.max(1),
                         after: 0,
                     }];
                     if let Some(reopen) = self.reopen_word() {
@@ -1667,6 +2092,7 @@ impl Decoder for LatinEngine {
         self.context_before = before.into();
         self.context_after = after.into();
         self.last_correction = None;
+        self.correction_undone = false;
         self.recorrection = find_token(before, after, self.session.kind);
         if had {
             vec![Operation::FinishComposition]
@@ -1736,6 +2162,9 @@ fn bundled_dictionary(
 pub(crate) fn source_bundled_dictionary(
     locale: &ime_core::Locale,
 ) -> Result<LatinDictionary, super::DictionaryError> {
+    if ime_data::pack_id_for(ime_core::Language::Latin, locale) == "en" {
+        return LatinDictionary::english_source();
+    }
     let bytes = crate::bundled_bytes::source(locale);
     if bytes.starts_with(b"FUMOLX02") {
         LatinDictionary::from_compact_for_language(bytes, locale.id.language.as_str())
@@ -1814,8 +2243,45 @@ fn preserve_case(
         suggestion.into()
     }
 }
+fn context_prior(weight: u32) -> f32 {
+    weight.min(192) as f32 / 128.
+}
+fn adjacent_swap(a: &str, b: &str) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let (mut left, mut right) = (a.chars(), b.chars());
+    while let (Some(x), Some(y)) = (left.next(), right.next()) {
+        if x != y {
+            return left.next() == Some(y)
+                && right.next() == Some(x)
+                && left.as_str() == right.as_str();
+        }
+    }
+    false
+}
+
+fn missing_double(typed: &str, candidate: &str) -> bool {
+    let mut chars = typed.chars();
+    let mut other = candidate.chars();
+    let mut previous = None;
+    while let Some(c) = other.next() {
+        let rest = chars.as_str();
+        if chars.next() != Some(c) {
+            return previous == Some(c) && rest == other.as_str();
+        }
+        previous = Some(c);
+    }
+    false
+}
+
 fn normalized_similarity(a: &str, b: &str) -> f32 {
-    let d = ime_lexicon::levenshtein(&a.to_lowercase(), &b.to_lowercase()) as f32;
+    let (a, b) = (a.to_lowercase(), b.to_lowercase());
+    let d = if adjacent_swap(&a, &b) {
+        1.0
+    } else {
+        ime_lexicon::levenshtein(&a, &b) as f32
+    };
     1.0 - d / a.chars().count().max(b.chars().count()).max(1) as f32
 }
 /// Query-local cost table: geometry is identical for every dictionary candidate.
@@ -1904,7 +2370,13 @@ fn find_token(before: &str, after: &str, kind: EditorKind) -> Option<Recorrectio
         .find(|(_, c)| !is_token_char(*c, kind))
         .map(|(i, _)| i)
         .unwrap_or(after.len());
-    let word = format!("{}{}", &before[start..], &after[..end]);
+    // A symbol can end in variation selectors or enclosing marks. Those
+    // belong to its grapheme, even if a word immediately follows it.
+    let suffix = before[start..].trim_start_matches(|c| {
+        unicode_normalization::char::is_combining_mark(c) || matches!(c, '\u{200c}' | '\u{200d}')
+    });
+    let start = before.len() - suffix.len();
+    let word = format!("{suffix}{}", &after[..end]);
     (!word.is_empty() && word.chars().count() <= if kind == EditorKind::Email { 254 } else { 48 })
         .then(|| Recorrection {
             word,

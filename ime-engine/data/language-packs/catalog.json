@@ -3,25 +3,25 @@
   "packs": [
     {
       "id": "en",
-      "revision": "124b81508a3ded8b9cd2045c40644347bb556a921933f9e426fc3286cb3d966d",
-      "bytes": 10327236,
-      "download_bytes": 4882503,
+      "revision": "71166649114248cbe211a23dbf0bfb9b826f222304adef77c2de4fa7ebe406e5",
+      "bytes": 16225382,
+      "download_bytes": 7610168,
       "files": [
         {
           "path": "latin-dictionaries/en.bin",
-          "sha256": "f50ac020e26bc8b061f668d512b07124ba73072ebba759d110d652b0330f35a9",
-          "bytes": 10275536,
-          "gzip_sha256": "bf744e460f40b6bd5a5f9b0944d1f96d8c9310560034cef9a28278e44ef96496",
-          "gzip_bytes": 4846852,
-          "url": "language-data/v1/f50ac020e26bc8b061f668d512b07124ba73072ebba759d110d652b0330f35a9.gz"
+          "sha256": "38d56d6742334fed29806d8245b3460855481145e25fd494a4ec69194495593c",
+          "bytes": 16167675,
+          "gzip_sha256": "4c46767f4a9afc8af5b6e3b00659257bc5f78bede757c6c483eec89a86819f84",
+          "gzip_bytes": 7571089,
+          "url": "language-data/v1/38d56d6742334fed29806d8245b3460855481145e25fd494a4ec69194495593c.gz"
         },
         {
           "path": "latin-key-models/en.msgpack",
-          "sha256": "2797dff8797da323f53c09a35deceb37df6af360b1f8cc7d400a7c11f8467890",
-          "bytes": 51700,
-          "gzip_sha256": "c3998afb95446cdcc39a93706080760734ddbadc199bf31fac94ebc2020c9148",
-          "gzip_bytes": 35651,
-          "url": "language-data/v1/2797dff8797da323f53c09a35deceb37df6af360b1f8cc7d400a7c11f8467890.gz"
+          "sha256": "938f471db2bad491ade373b02d1c5db90051212a88eabf24e9632b0c6428da69",
+          "bytes": 57707,
+          "gzip_sha256": "5477d21583ef0dfc1899014c64ad1a5baff5f235b97ecaad8e202973920d55cd",
+          "gzip_bytes": 39079,
+          "url": "language-data/v1/938f471db2bad491ade373b02d1c5db90051212a88eabf24e9632b0c6428da69.gz"
         }
       ]
     },

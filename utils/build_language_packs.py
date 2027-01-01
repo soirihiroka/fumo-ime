@@ -3,7 +3,7 @@
 
 Only the small catalog is a build input. Compressed download objects and the
 published catalog copy are written beneath ignored dist/language-data.
-The three native-script packs are also shipped as verified runtime assets.
+English and the three native-script packs are also shipped as verified runtime assets.
 """
 
 from pathlib import Path
@@ -16,6 +16,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "ime-engine/data"
 CATALOG = DATA / "language-packs/catalog.json"
+BUNDLED = {"en", "he", "ar", "hi"}
 LATIN = "en de es fr it ru cs da el fi hr lt lv nb nl pl pt pt-PT ro sl sr sv tr he ar hi".split()
 
 
@@ -112,7 +113,7 @@ def build(output):
         revision = hashlib.sha256(
             json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()
-        if language in {"he", "ar", "hi"}:
+        if language in BUNDLED:
             for file in files:
                 # aapt transparently inflates and strips .gz assets. Keep these
                 # exact compressed bytes under an opaque .pack suffix instead.
@@ -139,7 +140,7 @@ def build(output):
     expected = {
         bundled_root / (file["url"].removesuffix(".gz") + ".pack")
         for pack in packs
-        if pack["id"] in {"he", "ar", "hi"}
+        if pack["id"] in BUNDLED
         for file in pack["files"]
     }
     for obsolete in [*bundled_root.rglob("*.gz"), *bundled_root.rglob("*.pack")]:

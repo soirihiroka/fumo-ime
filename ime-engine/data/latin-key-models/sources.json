@@ -2,7 +2,7 @@
   "format_version": 1,
   "algorithm": "CharNGramModel::train_weighted(order=3) from latin Decoder.key_training_samples; exact integer counts",
   "frequency": "Original u8 dictionary frequency, max(1); excludes offensive and shortcut-only words; locale-correct Unicode lowercase (Turkish I→ı and İ→i)",
-  "license": "Apache-2.0 and CC0-1.0; ime-engine/licenses/LatinIME-NOTICE and HPLT-CC0-NOTICE; pinned source receipts in data/latin/extra-sources.json and ime-engine/data/latin/sources.json",
+  "license": "See ime-engine/licenses/English-Supplement-NOTICE, LatinIME-NOTICE and HPLT-CC0-NOTICE; pinned source receipts in data/latin/extra-sources.json and ime-engine/data/latin/sources.json",
   "sources": [
     {
       "path": "ime-engine/data/latin/extra_ar.dict",
@@ -135,6 +135,11 @@
       "sha256": "a26e9f1af3df20d253d866d3816293e2baad26e3cfc9c0e52b33bfb839a83862"
     },
     {
+      "path": "ime-engine/data/latin/supplement_en.dict",
+      "bytes": 2209111,
+      "sha256": "95865923031242e6b3763465393b019e27fd9aa1f0c078b9ff79ced7ceb309f4"
+    },
+    {
       "path": "ime-engine/data/latin/extra-sources.json",
       "bytes": 16032,
       "sha256": "914bc3480271d485cbf02aaa0ab0ae4f0e07750c2fced98f6c401a25fb78c7da"
@@ -143,13 +148,18 @@
       "path": "ime-engine/data/latin/native-sources.json",
       "bytes": 2734,
       "sha256": "4cb8ba06da57003c6b3b0bbf94e547a7b1ca49336ac5561b39c4ead03155d0dc"
+    },
+    {
+      "path": "ime-engine/data/latin/supplement-en-sources.json",
+      "bytes": 2914,
+      "sha256": "c036cbbabda4a91a050fab28b2845f2c634a785a4d8fc9269d30d822b07c750f"
     }
   ],
   "generator_sources": [
     {
       "path": "utils/compile_alphabetic_key_models.py",
-      "bytes": 3235,
-      "sha256": "dc89bdcd9f8f2d7ba5bbb4b170ef53597cf3ef3ad602969c18ad77316d671b25"
+      "bytes": 3815,
+      "sha256": "ab0fd7bce429dafad2ff3b3eef088bda84f7441fe6933bff65d4cd979d6d4f83"
     },
     {
       "path": "ime-engine/crates/ime-latin/examples/compile_latin_key_models.rs",
@@ -158,13 +168,13 @@
     },
     {
       "path": "ime-engine/crates/ime-latin/src/engine.rs",
-      "bytes": 94235,
-      "sha256": "5e9173631f942c3ab0d461ee7a3b10e22d4d4a29b394d21adeccc10d088c05b8"
+      "bytes": 95296,
+      "sha256": "c25139e409c3bd64efacddaf25cffdaf59aa80b0e87ae32e29e36bf8aa34bb35"
     },
     {
       "path": "ime-engine/crates/ime-prediction/src/lib.rs",
-      "bytes": 7677,
-      "sha256": "172bb37c0a7dd0db22f2ea08a16737d571088b59b9538e25caecb18400a2a490"
+      "bytes": 7755,
+      "sha256": "84ea808782ecd08f8e471bfae3bc9bcfacb2201e526301896b23f3f83e016765"
     },
     {
       "path": "ime-engine/crates/ime-key/src/lib.rs",
@@ -173,21 +183,21 @@
     },
     {
       "path": "ime-engine/Cargo.lock",
-      "bytes": 165344,
-      "sha256": "99b05ea015d250c99aa6cd950d5e5759aa2d6a7d6362f1bbc17b5c42e16f6df2"
+      "bytes": 165368,
+      "sha256": "58b29d1cf1acd620d11878d662099273b9ce5a4faea75886c80fa54037c6ebd6"
     },
     {
       "path": "ime-engine/crates/ime-latin/src/dictionary.rs",
-      "bytes": 34971,
-      "sha256": "f7374f38de03753cbfaefad6ccc08c438990aa5504467f18789b46fed1801f67"
+      "bytes": 40691,
+      "sha256": "e266e6aedca738074bc4702734d7d5a10843414169118410e996a4cc600e0380"
     }
   ],
   "models": {
     "en": {
       "path": "ime-engine/data/latin-key-models/en.msgpack",
-      "bytes": 51700,
-      "sha256": "2797dff8797da323f53c09a35deceb37df6af360b1f8cc7d400a7c11f8467890",
-      "weighted_samples": 164146
+      "bytes": 57707,
+      "sha256": "938f471db2bad491ade373b02d1c5db90051212a88eabf24e9632b0c6428da69",
+      "weighted_samples": 210303
     },
     "he": {
       "path": "ime-engine/data/latin-key-models/he.msgpack",

@@ -23,6 +23,8 @@ pub enum Error {
     LayoutControl(ControlKey),
     #[error("The selected text is not a Unicode emoji")]
     InvalidEmoji,
+    #[error("Unknown text face")]
+    InvalidKaomoji,
     #[error("{0}")]
     InputScheme(String),
 }
@@ -73,6 +75,9 @@ pub enum Request {
     Emoji {
         category: Category,
         query: String,
+    },
+    InsertKaomoji {
+        text: String,
     },
     InsertEmoji {
         text: String,
@@ -264,7 +269,10 @@ impl ImeEngine {
         // The layout owns touch selection. Reinterpreting rounded coordinates here
         // can cross its borders, especially for keys with different sizes.
         let (decoder, prediction) = self.active_parts();
-        if matches!(action, Action::Swipe { .. } | Action::CancelSwipe { .. }) {
+        if matches!(
+            action,
+            Action::Swipe { .. } | Action::CancelSwipe { .. } | Action::Delete
+        ) {
             let update = decoder.process(action);
             let (before, after) = decoder.key_context();
             prediction.sync_context(&before, &after);
@@ -389,6 +397,22 @@ impl ImeEngine {
         Ok(response)
     }
 
+    fn commit_expression(&mut self, text: String) -> Update {
+        let mut operations = self.finish().operations;
+        // The host acknowledges our own commits without sending a new
+        // selection. Keep the decoder at the same caret as the editor.
+        let (decoder, prediction) = self.active_parts();
+        let (before, after) = decoder.surrounding_text();
+        let before = format!("{before}{text}");
+        let after = after.to_owned();
+        let mut update = decoder.selection_changed(&before, &after);
+        let (prefix, suffix) = decoder.key_context();
+        prediction.sync_context(&prefix, &suffix);
+        operations.push(ime_core::Operation::Commit { text });
+        update.operations = operations;
+        update
+    }
+
     pub fn request(&mut self, request: Request) -> Result<Response, Error> {
         self.latin.user_dictionary().refresh()?;
         self.japanese.user_dictionary().refresh()?;
@@ -466,9 +490,13 @@ impl ImeEngine {
                 if !self.emoji.select(&text, personalized)? {
                     return Err(Error::InvalidEmoji);
                 }
-                let mut update = self.finish();
-                update.operations.push(ime_core::Operation::Commit { text });
-                Response::Update(update)
+                Response::Update(self.commit_expression(text))
+            }
+            Request::InsertKaomoji { text } => {
+                if !ime_emoji::faces::contains(&text) {
+                    return Err(Error::InvalidKaomoji);
+                }
+                Response::Update(self.commit_expression(text))
             }
             Request::Configure { settings } => {
                 self.prediction.enabled = settings.adaptive_keys;

@@ -23,6 +23,8 @@ pub struct FrameLayout {
     pub clause_height: f32,
     pub search_top: f32,
     pub search_height: f32,
+    pub quick_height: f32,
+    pub reserved_height: f32,
 }
 fn one_handed_enabled(config: &SurfaceConfiguration) -> bool {
     config.style.one_handed != OneHanded::Off
@@ -209,12 +211,72 @@ pub(super) fn allows_glide(config: &SurfaceConfiguration) -> bool {
                 | Arrangement::Cyrillic
         )
 }
+fn number_row(config: &SurfaceConfiguration) -> bool {
+    use ime_core::EditorKind;
+    let request = &config.request;
+    matches!(
+        config.style.mode,
+        SurfaceMode::Keyboard | SurfaceMode::LayoutPreview
+    ) && matches!(
+        request.arrangement,
+        Arrangement::Qwerty | Arrangement::Qwertz | Arrangement::Azerty
+    ) && !matches!(
+        request.editor,
+        EditorKind::Number | EditorKind::Phone | EditorKind::DateTime | EditorKind::Raw
+    ) && if request.editor == EditorKind::Password {
+        config.style.key_options.password_number_row
+    } else {
+        config.style.key_options.number_row
+    }
+}
+
+fn emoji_row(config: &SurfaceConfiguration) -> bool {
+    config.style.mode == SurfaceMode::Keyboard
+        && config.request.editor == ime_core::EditorKind::Text
+        && match config.request.page {
+            ime_layout::Page::Letters => config.style.key_options.emoji_row,
+            ime_layout::Page::Symbols | ime_layout::Page::MoreSymbols => {
+                config.style.key_options.symbols_emoji_row
+            }
+            _ => false,
+        }
+}
+
 pub(super) fn native_layout(config: &SurfaceConfiguration, width: f32) -> Layout {
     let mut layout = resolve_layout_for_form(
         config.request.clone(),
         form_factor(config, width),
         effective_split(config, width),
     );
+    if config.request.page == ime_layout::Page::Letters
+        && matches!(
+            config.style.mode,
+            SurfaceMode::Keyboard | SurfaceMode::LayoutPreview
+        )
+        && matches!(
+            config.request.editor,
+            ime_core::EditorKind::Text
+                | ime_core::EditorKind::Password
+                | ime_core::EditorKind::Email
+                | ime_core::EditorKind::Url
+        )
+        && ordinary_tablet_layout(config)
+    {
+        let options = config.style.key_options;
+        let utility = match options.utility {
+            UtilityKey::Language => Some(LayoutAction::Language),
+            UtilityKey::Emoji => Some(LayoutAction::Emoji),
+            UtilityKey::None => None,
+        };
+        let address = matches!(
+            config.request.editor,
+            ime_core::EditorKind::Email | ime_core::EditorKind::Url
+        );
+        layout.customize_footer(utility, options.comma, options.period || address);
+        if number_row(config) {
+            layout.add_number_row();
+        }
+    }
     if config.style.mode == SurfaceMode::EffectPreview {
         let keys: Vec<_> = layout.rows.iter().flatten().cloned().collect();
         layout.rows = vec![
@@ -334,6 +396,8 @@ pub fn frame_layout(
             clause_height: 0.,
             search_top: 0.,
             search_height: 0.,
+            quick_height: 0.,
+            reserved_height: 0.,
         };
     }
     if s.mode == SurfaceMode::ClipboardEditor {
@@ -365,6 +429,8 @@ pub fn frame_layout(
             clause_height: 0.,
             search_top: 0.,
             search_height: 0.,
+            quick_height: 0.,
+            reserved_height: 0.,
         };
     }
     if s.mode == SurfaceMode::MediaLibrary {
@@ -397,6 +463,8 @@ pub fn frame_layout(
             clause_height: 0.,
             search_top: 0.,
             search_height: 0.,
+            quick_height: 0.,
+            reserved_height: 0.,
         };
     }
     let landscape = s.screen_width_dp > s.screen_height_dp;
@@ -404,28 +472,26 @@ pub fn frame_layout(
     let tablet = form != FormFactor::Compact;
     let split = effective_split(config, width);
     let rows = layout.rows.len().max(1) as f32;
-    // Use a four-row viewport for compact layouts except five-row Zhuyin.
-    let reference_rows = if s.mode == SurfaceMode::EffectPreview {
-        rows
+    let row_dp = if form == FormFactor::LargeTablet {
+        66.
+    } else if tablet {
+        56.
+    } else if landscape {
+        43.
     } else {
-        4.
+        50.2
     };
+    let scale = s.height_scale.clamp(0.7, 1.5) * d;
     let zhuyin = compact_zhuyin(config, width);
-    let grid_dp = if zhuyin {
-        228.
+    let baseline = if zhuyin { 228. } else { 4. * row_dp } * scale;
+    // Keep the same viewport on Symbols, which already has digits.
+    let grid = if s.mode == SurfaceMode::EffectPreview {
+        rows * row_dp * scale
+    } else if number_row(config) && (!landscape || tablet) && !zhuyin {
+        4.8 * row_dp * scale
     } else {
-        reference_rows
-            * if form == FormFactor::LargeTablet {
-                66.
-            } else if tablet {
-                56.
-            } else if landscape {
-                43.
-            } else {
-                50.2
-            }
+        baseline
     };
-    let grid = grid_dp * s.height_scale.clamp(0.7, 1.5) * d;
     let preview = s.mode != SurfaceMode::Keyboard && s.mode != SurfaceMode::MediaLibrary;
     let margin = if preview && s.mode != SurfaceMode::EffectPreview {
         0.
@@ -464,11 +530,38 @@ pub fn frame_layout(
     };
     let inline = if preview { 0. } else { s.inline_height.max(0.) };
     let search_height = if search && !preview { 44. * d } else { 0. };
-    let height = margin + clause + inline + toolbar + search_height + grid + bottom;
+    let quick_height = if !search && emoji_row(config) {
+        44. * d
+    } else {
+        0.
+    };
+    let height = margin + clause + inline + toolbar + quick_height + search_height + grid + bottom;
+    // The optional rows fit in the portrait tray's existing expansion.
+    // Growing the SurfaceView each time a row appears shifts the old pixels
+    // down for a frame before Android applies the new buffer dimensions.
+    let reserved_height = if !preview && s.viewport_height > 0. {
+        let chrome = margin + clause + inline + toolbar + bottom;
+        let tray = if landscape {
+            0.
+        } else {
+            (chrome + baseline + 124. * scale).min(s.viewport_height - s.status_top)
+        };
+        tray.max(chrome + grid + 44. * d)
+    } else {
+        height
+    };
     let mut tree: TaffyTree<()> = TaffyTree::new();
     tree.disable_rounding();
     let mut children = Vec::new();
-    for h in [margin, clause, inline, toolbar, search_height, grid, bottom] {
+    for h in [
+        margin,
+        clause,
+        inline,
+        toolbar,
+        search_height + quick_height,
+        grid,
+        bottom,
+    ] {
         children.push(
             tree.new_leaf(Style {
                 size: Size {
@@ -521,7 +614,7 @@ pub fn frame_layout(
         if landscape { 20. * d } else { 10. * d }
     } else if tablet {
         if landscape { 19. * d } else { 7. * d }
-    } else if grid_dp / rows > 50. {
+    } else if grid > rows * 50. * scale {
         2. * d
     } else {
         0.
@@ -562,6 +655,61 @@ pub fn frame_layout(
         clause_height: clause,
         search_top: toolbar_box.location.y + toolbar,
         search_height,
+        quick_height,
+        reserved_height,
+    }
+}
+
+/// Put the strongest next word in the middle of a three-column strip.
+/// Preserve the original order if both word choices would not be visible.
+/// Candidate IDs and the expanded list always stay in engine order.
+#[cfg(any(target_os = "android", test))]
+pub(crate) fn center_prediction(
+    update: &ime_core::Update,
+    sizes: &[(f32, f32)],
+    width: f32,
+) -> bool {
+    update.predicting
+        && update.composition.text.is_empty()
+        && sizes.len() >= 3
+        && sizes[0].0 + sizes[1].0 <= width
+        && update
+            .candidates
+            .iter()
+            .take(2)
+            .all(|c| c.annotation.is_empty() && !c.is_correction && !ime_emoji::is_emoji(&c.text))
+}
+
+/// Fit the first three choices across the toolbar. Two emoji can share the
+/// final column. Long labels borrow space from shorter neighbours, and if
+/// the minimum widths cannot fit the whole row stays horizontally scrollable.
+#[cfg(any(target_os = "android", test))]
+pub(crate) fn balance_suggestions(sizes: &mut [(f32, f32)], width: f32, emoji_pair: bool) {
+    if sizes.is_empty() {
+        return;
+    }
+    let split = emoji_pair && sizes.len() >= 4;
+    let count = sizes.len().min(if split { 4 } else { 3 });
+    let mut remaining = width;
+    let mut pending = [true; 4];
+    let mut weight = count as f32 - if split { 1. } else { 0. };
+    let share = |i| if split && i >= 2 { 0.5 } else { 1. };
+    loop {
+        let unit = remaining / weight;
+        let Some(i) = (0..count).find(|&i| pending[i] && sizes[i].0 > unit * share(i)) else {
+            for i in 0..count {
+                if pending[i] {
+                    sizes[i].0 = unit * share(i);
+                }
+            }
+            break;
+        };
+        pending[i] = false;
+        remaining -= sizes[i].0;
+        weight -= share(i);
+        if remaining <= 0. || weight <= 0. {
+            break;
+        }
     }
 }
 
@@ -642,16 +790,22 @@ pub(super) fn emoji_browse_frame(
     config: &SurfaceConfiguration,
     browsing: bool,
 ) -> FrameLayout {
+    if browsing {
+        // The full picker uses the quick strip's space for its scrolling grid.
+        frame.grid_top -= frame.quick_height;
+        frame.grid_height += frame.quick_height;
+        frame.quick_height = 0.;
+    }
     if browsing && config.style.mode == SurfaceMode::Keyboard && config.style.viewport_height > 0. {
-        // Expand the emoji tray only in portrait, within the available height.
         let s = &config.style;
-        let extra = if s.screen_width_dp <= s.screen_height_dp {
-            124. * s.density * s.height_scale.clamp(0.7, 1.5)
+        let height = if s.screen_width_dp <= s.screen_height_dp {
+            frame
+                .reserved_height
+                .min(s.viewport_height - s.status_top)
+                .max(frame.height)
         } else {
-            0.
+            frame.height
         };
-        let available = (s.viewport_height - s.status_top).max(frame.height);
-        let height = (frame.height + extra).min(available);
         frame.grid_height += height - frame.height;
         frame.height = height;
     }

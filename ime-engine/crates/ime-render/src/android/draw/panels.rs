@@ -28,6 +28,63 @@ fn round_mask(r: Rect, radius: f32) -> UiShape {
 }
 
 impl Painter {
+    fn candidate_width(&mut self, text: &str, correction: bool, style: &SurfaceStyle) -> f32 {
+        let role = if correction {
+            TextRole::Correction
+        } else {
+            TextRole::Typing
+        };
+        self.paragraph_for_role(
+            text,
+            18. * style.density * style.font_scale,
+            style.colors.foreground,
+            8192.,
+            1,
+            false,
+            role,
+        )
+        .max_intrinsic_width()
+        .ceil()
+    }
+
+    fn candidate_label(
+        &mut self,
+        canvas: &Canvas,
+        scene: &DrawScene,
+        text: &str,
+        rect: Rect,
+        correction: bool,
+    ) {
+        let style = &scene.config.style;
+        let role = if correction {
+            TextRole::Correction
+        } else {
+            TextRole::Typing
+        };
+        // Reserve the full bold width from frame one. Only the glyphs
+        // animate, so adjacent targets never slide under a moving finger.
+        let reveal = correction && scene.correction_reveal < 1.;
+        if reveal {
+            let scale = 0.94 + 0.06 * scene.correction_reveal;
+            canvas.save();
+            canvas.translate(rect.center());
+            canvas.scale((scale, scale));
+            canvas.translate((-rect.center_x(), -rect.center_y()));
+        }
+        self.label_for_role(
+            canvas,
+            text,
+            rect,
+            18. * style.density * style.font_scale,
+            style.colors.foreground,
+            1,
+            role,
+        );
+        if reveal {
+            canvas.restore();
+        }
+    }
+
     pub(super) fn one_handed_controls(
         &mut self,
         canvas: &Canvas,
@@ -218,7 +275,7 @@ impl Painter {
                 left: 0.,
                 top: f.toolbar_top,
                 right: f.width,
-                bottom: f.grid_top,
+                bottom: f.toolbar_top + h,
             },
             &[(h, h), ((f.width - 2. * h).max(0.), h), (h, h)],
             false,
@@ -322,27 +379,36 @@ impl Painter {
                 );
             }
         } else {
-            let sizes: Vec<_> = scene
-                .engine
-                .candidates
+            let suggestions = &scene.engine.candidates;
+            let balanced = s.language == "LATIN"
+                && !scene.engine.composition.text.starts_with(':')
+                && suggestions[0].annotation.is_empty();
+            let mut sizes: Vec<_> = suggestions
                 .iter()
                 .map(|candidate| {
-                    let text = if candidate.text == scene.engine.composition.text {
+                    let text = if !balanced && candidate.text == scene.engine.composition.text {
                         format!("\"{}\"", candidate.text)
                     } else {
                         candidate.text.clone()
                     };
                     (
-                        (self.typing_text_width(
-                            &text,
-                            18. * d * s.font_scale,
-                            s.colors.foreground,
-                        ) + 12. * d)
+                        (self.candidate_width(&text, candidate.is_correction, s) + 12. * d)
                             .clamp(48. * d, 200. * d),
                         h,
                     )
                 })
                 .collect();
+            let center =
+                balanced && crate::scene::center_prediction(&scene.engine, &sizes, middle.width());
+            if center {
+                sizes.swap(0, 1);
+            }
+            if balanced {
+                let pair = suggestions
+                    .get(2..4)
+                    .is_some_and(|c| c.iter().all(|v| ime_emoji::is_emoji(&v.text)));
+                crate::scene::balance_suggestions(&mut sizes, middle.width(), pair);
+            }
             let cells = self.flow(
                 Bounds {
                     left: middle.left,
@@ -366,18 +432,14 @@ impl Painter {
             } else {
                 ScrollLayer::Candidates
             });
-            for (index, (candidate, cell)) in scene
-                .engine
-                .candidates
-                .iter()
-                .zip(cells.iter().copied())
-                .enumerate()
-            {
+            for (slot, cell) in cells.iter().copied().enumerate() {
+                let index = if center && slot < 2 { 1 - slot } else { slot };
+                let candidate = &suggestions[index];
                 let r = mirror(bounds(cell).with_offset((-scene.candidate_scroll, 0.)));
-                if r.right < middle.left || r.left > middle.right {
+                if r.right <= middle.left + 0.01 || r.left >= middle.right - 0.01 {
                     continue;
                 }
-                if index > 0 {
+                if slot > 0 {
                     let mut border = paint(s.colors.outline);
                     border.set_stroke_width(d);
                     let edge = if rtl { r.right } else { r.left };
@@ -392,22 +454,34 @@ impl Painter {
                 } else {
                     candidate.text.clone()
                 };
-                self.typing_label(
-                    canvas,
-                    &text,
-                    r,
-                    18. * d * s.font_scale,
-                    s.colors.foreground,
-                    1,
-                );
+                // Speech keeps the literal distinct from letter keys. Only
+                // the painted label drops quotation marks on the Latin strip.
+                let display = if balanced { &candidate.text } else { &text };
+                let reveal = scene.inline_emoji_reveal.get(index).copied().unwrap_or(1.);
+                let animate = reveal != 1. && ime_emoji::is_emoji(display);
+                if animate {
+                    let scale = 0.80 + 0.20 * reveal;
+                    canvas.save();
+                    canvas.translate((r.center_x(), r.center_y() + 3. * d * (1. - reveal)));
+                    canvas.scale((scale, scale));
+                    canvas.translate((-r.center_x(), -r.center_y()));
+                }
+                self.candidate_label(canvas, scene, display, r, candidate.is_correction);
+                if animate {
+                    canvas.restore();
+                }
                 let mut clipped = r;
                 clipped.intersect(middle);
                 nodes.push((
                     SemanticNode {
-                        id: 2000 + index as u32,
+                        id: 2000 + slot as u32,
                         label: text.clone(),
                         text,
-                        state: String::new(),
+                        state: if candidate.is_correction {
+                            s.text("Auto-correction").into()
+                        } else {
+                            String::new()
+                        },
                         left: clipped.left,
                         top: clipped.top,
                         right: clipped.right,
@@ -451,7 +525,19 @@ impl Painter {
             0.
         };
         let open = unfold > 0.;
-        canvas.save_layer_alpha_f(mic, 1. - unfold);
+        // Keep one stable hit region and expose only the current action.
+        // Crossfade the glyphs independently so interrupted transitions reverse.
+        let can_undo = scene.content.panel == Panel::Keys
+            && !scene.content.recording
+            && !scene.content.transcribing
+            && scene.content.recording_message.is_empty();
+        let undo = scene
+            .engine
+            .undo_correction_id
+            .as_ref()
+            .filter(|_| can_undo);
+        let reveal = if can_undo { scene.undo_reveal } else { 0. };
+        canvas.save_layer_alpha_f(mic, (1. - unfold) * (1. - reveal));
         self.control(
             canvas,
             s,
@@ -459,6 +545,8 @@ impl Painter {
             1001,
             if open {
                 s.text("Collapse suggestions")
+            } else if undo.is_some() {
+                s.text("Undo correction")
             } else if scene.content.recording {
                 s.text("Stop recording")
             } else if scene.content.transcribing {
@@ -469,13 +557,29 @@ impl Painter {
             Some("mic"),
             if open {
                 UiCommand::CollapseCandidates
+            } else if let Some(id) = undo {
+                UiCommand::SelectCandidate { id: id.clone() }
             } else {
                 UiCommand::Voice
             },
-            open || !scene.content.private_mode,
+            open || undo.is_some() || !scene.content.private_mode,
             nodes,
         );
         canvas.restore();
+        if reveal > 0. && unfold < 1. {
+            let side = (18. + 6. * reveal) * d;
+            self.icon(
+                canvas,
+                "undo",
+                Rect::from_xywh(
+                    mic.center_x() - side / 2.,
+                    mic.center_y() - side / 2.,
+                    side,
+                    side,
+                ),
+                alpha(s.colors.foreground, reveal * (1. - unfold)),
+            );
+        }
         if unfold > 0. {
             let side = 24. * d;
             self.icon(
@@ -510,7 +614,12 @@ impl Painter {
         let s = &scene.config.style;
         let f = scene.frame;
         let d = s.density;
-        let body = Rect::new(0., f.grid_top, f.width, f.grid_top + f.grid_height);
+        let body = Rect::new(
+            0.,
+            f.grid_top - f.quick_height,
+            f.width,
+            f.grid_top + f.grid_height,
+        );
         match scene.content.panel {
             Panel::Keys => {}
             Panel::Tools => {
@@ -813,7 +922,12 @@ impl Painter {
         let s = &scene.config.style;
         let d = s.density;
         let f = scene.frame;
-        let body = Rect::new(0., f.grid_top, f.width, f.grid_top + f.grid_height);
+        let body = Rect::new(
+            0.,
+            f.grid_top - f.quick_height,
+            f.width,
+            f.grid_top + f.grid_height,
+        );
         let clip = Rect::new(
             body.left,
             body.top,
@@ -837,11 +951,7 @@ impl Painter {
             .iter()
             .map(|candidate| {
                 (
-                    (self.typing_text_width(
-                        &candidate.text,
-                        18. * d * s.font_scale,
-                        s.colors.foreground,
-                    ) + 24. * d)
+                    (self.candidate_width(&candidate.text, candidate.is_correction, s) + 24. * d)
                         .max(48. * d)
                         .min(f.width - 16. * d),
                     if candidate.reading.is_empty() {
@@ -879,8 +989,9 @@ impl Painter {
                 continue;
             }
             canvas.draw_round_rect(r, 12. * d, 12. * d, &paint(s.colors.cap));
-            self.typing_label(
+            self.candidate_label(
                 canvas,
+                scene,
                 &candidate.text,
                 Rect::new(
                     r.left,
@@ -893,9 +1004,7 @@ impl Painter {
                             18. * d
                         },
                 ),
-                18. * d * s.font_scale,
-                s.colors.foreground,
-                1,
+                candidate.is_correction,
             );
             if !candidate.reading.is_empty() {
                 self.typing_label(
@@ -912,7 +1021,11 @@ impl Painter {
                     id: 2200 + index as u32,
                     label: candidate.text.clone(),
                     text: candidate.text.clone(),
-                    state: String::new(),
+                    state: if candidate.is_correction {
+                        s.text("Auto-correction").into()
+                    } else {
+                        String::new()
+                    },
                     left: r.left,
                     top: r.top.max(clip.top),
                     right: r.right,

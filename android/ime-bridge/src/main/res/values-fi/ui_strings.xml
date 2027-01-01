@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Sammuta leikepöytä</string>
     <string name="native_turn_clipboard_on">Ota leikepöytä käyttöön</string>
     <string name="native_unpin">Irrota kiinnitys</string>
+    <string name="native_undo_correction">Kumoa korjaus</string>
+    <string name="native_auto_correction">Automaattinen korjaus</string>
     <string name="native_voice_typing">Äänikirjoitus</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d tarraa</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Ei vielä viimeksi käytettyjä emojeja</string>
     <string name="native_emoji_search_unavailable">Emojihaku ei ole käytettävissä</string>
     <string name="native_emoji_search_results">Hakutulokset</string>
+    <string name="native_face_kaomoji">Kaomojit</string>
+    <string name="native_face_classic">Klassiset</string>
+    <string name="native_face_smiling">Hymy</string>
+    <string name="native_face_love">Rakkaus</string>
+    <string name="native_face_hugging">Halaus</string>
+    <string name="native_face_flexing">Lihakset</string>
+    <string name="native_face_animals">Eläimet</string>
+    <string name="native_face_surprise">Yllätys</string>
+    <string name="native_face_dancing">Tanssi</string>
+    <string name="native_face_shrug">Olankohautus</string>
+    <string name="native_face_table_flip">Pöydän kaato</string>
+    <string name="native_face_disapproval">Paheksunta</string>
+    <string name="native_face_crying">Itku</string>
+    <string name="native_face_nervous">Hermostunut</string>
+    <string name="native_face_pointers">Osoittaminen</string>
+    <string name="native_face_waving">Vilkutus</string>
+    <string name="native_face_angry">Viha</string>
+    <string name="native_face_more">Lisää</string>
 </resources>

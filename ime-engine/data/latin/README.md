@@ -58,3 +58,119 @@ supplies painting, physical input and accessibility. Hebrew/Arabic toolbars and
 candidate-strip scrolling follow the locale's writing direction. Geresh,
 gershayim and typographic hyphens retain whole-word composition and persisted
 personal vocabulary, without changing recognition preprocessing or model bytes.
+
+## English supplement
+
+English uses a shared 211,719-entry offline pack across regions. The compiler
+appends 46,175 distinct spellings to the AOSP vocabulary before constructing
+the spelling, completion and gesture indexes. Original IDs, frequencies,
+nonword triggers, replacements and offensive flags take precedence on folded
+collisions. Personal words and history remain scoped to the selected locale.
+
+The source receipt in `supplement-en-sources.json` pins the SCOWL 2026.02.25
+Hunspell releases, CSpell dictionaries and models.dev catalog. The importer
+expands affixes without productive possessives, carries NOSUGGEST flags into
+the offensive bit, and combines US, British, Canadian and Australian forms.
+It uses SCOWL size 60 for short words and adds size 70 US forms of five or
+more characters. CSpell supplies slang, gaming, company, software and science
+terms. Only single tokens from provider, lab and model names are used.
+`current-english.txt` contains additional project vocabulary.
+
+The same Tatoeba training split used for continuation counts supplies
+names and initialisms of at least three letters. A spelling must occur in
+at least three distinct sentences away from the beginning of a word run
+and account for at least 90% of observed forms. Repetitions within a sentence
+count once per spelling. See `../../licenses/English-Context-NOTICE`.
+
+These lists lack comparable usage counts. The importer uses a fixed prior
+of 65 for regular additions and 25 for size 70 and corpus additions, on the existing
+0–255 scale. The licenses and required credits are in
+`../../licenses/English-Supplement-NOTICE`.
+
+Regenerate from the repository root with Python 3.14 and Rust. The first
+command downloads verified source archives into `ime-engine/target/vocab/`.
+The last command also copies the compressed English pack into the app's
+bundled assets for offline installation.
+
+```sh
+python3 utils/import_english.py
+python3 utils/import_english_context.py
+python3 utils/compile_latin_dictionaries.py --locales en
+PYTHONPATH=utils python3 -c 'from compile_alphabetic_key_models import compile_language; compile_language("latin")'
+python3 utils/build_language_packs.py
+cargo test --manifest-path ime-engine/Cargo.toml --locked --release -p ime-latin
+```
+
+## English continuation counts
+
+The dictionary uses an aggregated table of word pairs and triples from
+[Tatoeba’s English CC0 export](https://tatoeba.org/en/downloads) and
+[Mozilla Common Voice English sentences](https://github.com/common-voice/common-voice/tree/1617e7b20ac5c8a45b22326bf7e4f7956967cd1a/server/data/en).
+The Tatoeba archive changes periodically. For reproducible imports supply
+the pinned archive with `--archive`. The checked-in counts and receipt suffice to rebuild
+the dictionary offline. The corpus importer rejects unreviewed revisions.
+
+The importer normalizes case, apostrophes and whitespace, removes duplicate
+sentences across all sources and reserves about 5% by sentence hash for
+evaluation. Each training sentence contributes at most one count per
+sequence. Punctuation interrupts
+a sequence. The importer keeps links seen at least twice in Tatoeba
+or Common Voice community submissions, counting each source independently.
+For the larger Common Voice encyclopedia files, eight separate sentences
+are required and the contribution is limited to `1 + floor(sqrt(n / 4))`.
+The three sources' weights are added before dictionary compilation. Only
+the aggregated statistics ship. The evaluation keeps one in 24 of the
+reserved encyclopedia sentences by hash and all other reserved sentences.
+
+The predictor examines up to 64 continuations per history. When two-word
+history has evidence, the shorter history supplies a prior equivalent to
+eight observations distributed in proportion to its counts. With a single
+history the original ordering is preserved. Learned preferences rank ahead
+of either source. Autocorrection uses separate context weights.
+
+Case is retained on a pair's second token when at least five Tatoeba training
+sentences use the spelling and at least 90% agree. For those pairs the first
+token can also retain its spelling under the same rule, excluding sentence
+starts. These forms supply capitalization for the current word, next-word
+predictions and joined-word repairs. Single-word case choices come from
+the dictionary's exact variants. Ambiguous lowercase spellings normally
+remain literal unless the pair provides evidence for a capitalized form.
+The capitalization audit types lowercase versions of alphabetic ASCII tokens
+inside held-out word runs and counts exact case changes, mistakes and top-three
+choices. It skips the first token in each run to exclude sentence-start shift.
+The preservation audit types those same tokens with their original case,
+checks that the highlighted correction agrees with what Space inserts, and
+reports case changes, inserted spaces and other changes separately. Review
+each change against the source text, which can itself contain spelling errors.
+
+After running the importer, compare first-choice and top-three hits against
+the unigram fallback with personalization disabled. These measure the ranked
+word list before emoji and display ordering. The typo audit uses adjacent
+transpositions and single deletions at rotating positions in held-out Tatoeba
+text to measure correct and incorrect automatic replacements separately.
+
+For an independent synthetic dialogue check, run
+`python3 utils/english_chat_eval.py` with DuckDB 1.4.4 installed and set
+`FUMO_PREDICTION_EVAL` to the absolute path printed by that command before
+running the tests below. The script verifies the pinned
+[Everyday Conversations](https://huggingface.co/datasets/HuggingFaceTB/everyday-conversations-llama3.1-2k)
+test split, deduplicates normalized messages and writes only to the ignored
+cache. Other evaluation files can use the same UTF-8 format with one or two
+previous words, a tab and the lowercase target on each line.
+
+The missing-space audit concatenates adjacent alphabetic English words from
+the same held-out sentences. It counts exact restorations, other phrase
+replacements and single-word replacements separately. Unchanged input is
+allowed, including when concatenation produces a valid compound. The decoder
+requires evidence of the pair from at least five weighted observations.
+For fewer than five letters, a one-letter component or a lowercase input
+matching only a capitalized dictionary form, it also requires a three-word
+sequence matching the preceding word. It preserves known lowercase words
+and deliberately capitalized names.
+The pair competes with single-word corrections on the usual frequency and
+context scales. Saved words, shortcut priority and editor correction settings
+still apply.
+
+```sh
+cargo test --manifest-path ime-engine/Cargo.toml --locked --release -p ime-latin --lib english_held_out -- --ignored --nocapture
+```

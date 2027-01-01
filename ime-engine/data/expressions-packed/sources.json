@@ -22,8 +22,8 @@
     },
     {
       "path": "ime-engine/data/expressions/README.md",
-      "bytes": 4783,
-      "sha256": "12e6bcfc1d12e4f7c3ab80d436e84135b908fc96a1d71432f77b44a2f86d1593"
+      "bytes": 5465,
+      "sha256": "aaeca0c54e5dd23b592d97de8604e60a0040061f5da4a455bb53f1d405cb21d9"
     },
     {
       "path": "utils/import_expressions.py",
@@ -32,8 +32,8 @@
     },
     {
       "path": "utils/import_native_emoji_keywords.py",
-      "bytes": 2627,
-      "sha256": "43cfe919ed9d08e53113b4b9d00e96eae612212d2be4ac4ce9f0b6cf7fbfb5c7"
+      "bytes": 2952,
+      "sha256": "4157e1d3918fb8a21b605b993740c3809ac01fe0708ddb5f86895ef5b3e81295"
     },
     {
       "path": "ime-engine/data/expressions/native-sources.json",
@@ -64,8 +64,8 @@
   "generator_sources": [
     {
       "path": "utils/compile_expression_indexes.py",
-      "bytes": 4246,
-      "sha256": "8ab581c64e365aed783579f624dfcc617adf83704e6acc4732b2893788e6e1a9"
+      "bytes": 4933,
+      "sha256": "cbc044d26cda476bffad8b3ee600896bd40b42dc996ab4481eeeee46b62b0757"
     },
     {
       "path": "ime-engine/crates/ime-emoji/examples/compile_expressions.rs",
@@ -74,8 +74,8 @@
     },
     {
       "path": "ime-engine/crates/ime-emoji/src/expressions.rs",
-      "bytes": 15945,
-      "sha256": "72f54e5895ba6406e7d2a8d23f0a8aa0cc0c7a1b3904f1eec00aa18b38275510"
+      "bytes": 20180,
+      "sha256": "d8ad6e03118c77ce7b62a8796dace3a177f350ced003729ff61031794219f41b"
     },
     {
       "path": "ime-engine/crates/ime-emoji/src/expressions/compile.rs",
@@ -84,8 +84,8 @@
     },
     {
       "path": "ime-engine/crates/ime-emoji/src/expressions/packed.rs",
-      "bytes": 9708,
-      "sha256": "5aa99b8a3de1353d81d3f966cf924fa01f9aa71241eff2f394228c25c96d9c70"
+      "bytes": 10101,
+      "sha256": "ab548331ee34a4d921b716c8786782e0e2bb1054211985e0192c1780dfe2f0b4"
     }
   ],
   "counts": {

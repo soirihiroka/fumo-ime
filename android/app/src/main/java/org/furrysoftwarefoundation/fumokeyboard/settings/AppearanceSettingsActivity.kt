@@ -2,7 +2,18 @@ package org.furrysoftwarefoundation.fumokeyboard.settings
 
 import org.furrysoftwarefoundation.fumokeyboard.i18n.formatUiPercent
 import org.furrysoftwarefoundation.fumokeyboard.R
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +31,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.furrysoftwarefoundation.fumokeyboard.core.KeyboardKeys
+import org.furrysoftwarefoundation.fumokeyboard.core.ShortcutKey
 import org.furrysoftwarefoundation.fumokeyboard.core.KeyboardProfile
 import org.furrysoftwarefoundation.fumokeyboard.core.KeyEffectStyle
 import org.furrysoftwarefoundation.fumokeyboard.core.TabletLayoutMode
@@ -38,6 +51,10 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         val scope = rememberCoroutineScope()
         val save: ((KeyboardSettings) -> KeyboardSettings) -> Unit = { transform ->
             scope.launch { preferences.update(transform) }
+        }
+        val keys = settings.keyboardKeys
+        fun saveKeys(change: KeyboardKeys.() -> KeyboardKeys) {
+            save { it.copy(keyboardKeys = it.keyboardKeys.change()) }
         }
         SettingsPageScaffold(title = getString(R.string.ui_appearance), onBack = { finish() }) {
             item {
@@ -235,6 +252,79 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                         }
                     }
                 }
+            }
+            item {
+                SettingsGroup {
+                    SwitchRow(getString(R.string.ui_number_row), keys.numberRow) { saveKeys { copy(numberRow = it) } }
+                    SwitchRow(getString(R.string.ui_password_number_row), keys.passwordNumberRow) {
+                        saveKeys { copy(passwordNumberRow = it) }
+                    }
+                    SwitchRow(getString(R.string.ui_emoji_key), keys.shortcut == ShortcutKey.EMOJI) {
+                        saveKeys { copy(shortcut = if (it) ShortcutKey.EMOJI else ShortcutKey.NONE) }
+                    }
+                    SwitchRow(getString(R.string.ui_language_key), keys.shortcut == ShortcutKey.LANGUAGE) {
+                        saveKeys { copy(shortcut = if (it) ShortcutKey.LANGUAGE else ShortcutKey.NONE) }
+                    }
+                    SwitchRow(getString(R.string.ui_comma_key), keys.comma) { saveKeys { copy(comma = it) } }
+                    SwitchRow(getString(R.string.ui_period_key), keys.period) { saveKeys { copy(period = it) } }
+                }
+            }
+            item {
+                SettingsGroup {
+                    SwitchRow(getString(R.string.ui_emoji_row), keys.emojiRow) { saveKeys { copy(emojiRow = it) } }
+                    SwitchRow(getString(R.string.ui_symbols_emoji_row), keys.symbolsEmojiRow) {
+                        saveKeys { copy(symbolsEmojiRow = it) }
+                    }
+                    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
+                        val label = getString(R.string.ui_emoji_size)
+                        Text("$label · " + formatUiPercent(keys.emojiScale.toDouble()))
+                        EmojiSizePreview(keys.emojiScale)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            @Composable
+                            fun step(delta: Float, symbol: String) {
+                                val target = (keys.emojiScale + delta).coerceIn(.75f, 1.35f)
+                                val action = "$label " + formatUiPercent(target.toDouble())
+                                IconButton(
+                                    enabled = kotlin.math.abs(target - keys.emojiScale) > .001f,
+                                    onClick = { saveKeys { copy(emojiScale = target) } },
+                                    modifier = Modifier.semantics { contentDescription = action }
+                                ) { Text(symbol, fontSize = 22.sp) }
+                            }
+                            step(-.05f, "−")
+                            Slider(
+                                keys.emojiScale, onValueChange = { saveKeys { copy(emojiScale = it) } },
+                                valueRange = .75f..1.35f, steps = 11,
+                                modifier = Modifier.weight(1f).semantics { contentDescription = label }
+                            )
+                            step(.05f, "+")
+                        }
+                        TextButton(
+                            onClick = { saveKeys { copy(emojiScale = 1f) } },
+                            enabled = kotlin.math.abs(keys.emojiScale - 1f) > .001f
+                        ) { Text(getString(R.string.ui_reset_emoji_size)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmojiSizePreview(scale: Float) {
+    val animated by animateFloatAsState(scale, label = "emojiSize")
+    val density = LocalDensity.current
+    val size = (34 * animated * density.fontScale.coerceIn(.85f, 1.15f)).dp
+    val samples = remember { listOf("😂", "❤️", "👍", "😭", "🥰", "🔥", "😊", "🙏", "🤣", "😍", "🎉", "😁") }
+    BoxWithConstraints(Modifier.fillMaxWidth().height(68.dp).clearAndSetSemantics { }) {
+        val count = (maxWidth / (size + 14.dp).coerceAtLeast(40.dp)).toInt().coerceIn(1, samples.size)
+        Row(
+            Modifier.fillMaxWidth().align(Alignment.Center),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val font = with(density) { size.toSp() }
+            for (symbol in samples.take(count)) {
+                Text(symbol, fontSize = font, lineHeight = font * 1.2f, maxLines = 1, softWrap = false)
             }
         }
     }

@@ -2,7 +2,15 @@
 mod expressions;
 #[cfg(feature = "compile-expressions")]
 pub use expressions::compile_expression_indexes;
-pub use expressions::expression_suggestions;
+pub use expressions::faces;
+pub use expressions::{
+    contextual_emoji, emoji_continuations, expression_suggestions, inline_emoji, phrase_emoji,
+};
+
+/// Match a single Unicode emoji, including skin tones and joined sequences.
+pub fn is_emoji(text: &str) -> bool {
+    emojis::get(text).is_some()
+}
 
 use ime_storage::{Mutation, Store};
 use serde::{Deserialize, Serialize};
@@ -63,6 +71,24 @@ impl From<&emojis::Emoji> for Emoji {
     }
 }
 
+const COMMON: &[&str] = &[
+    "😂", "❤️", "👍", "😭", "🥰", "🔥", "😊", "🙏", "🤣", "😍", "🎉", "😁", "😘", "😅", "🤔", "🙌",
+    "👋", "😎", "🥳", "🤗", "😢", "😬", "😄", "🥺", "💕", "😏", "😇", "🫶", "✨", "🤩", "😴", "🤯",
+];
+
+/// Fill available space with common expressions for an empty or private
+/// history. Each glyph comes from the same Unicode metadata as the picker.
+pub fn quick_access(mut recents: Vec<Emoji>) -> Vec<Emoji> {
+    for &text in COMMON {
+        if !recents.iter().any(|e| e.text == text)
+            && let Some(entry) = emojis::get(text)
+        {
+            recents.push(entry.into());
+        }
+    }
+    recents
+}
+
 struct Remember(String);
 impl Mutation<Vec<String>> for Remember {
     fn apply(&self, history: &mut Vec<String>) {
@@ -107,46 +133,60 @@ impl EmojiCatalog {
                 .map(Emoji::from)
                 .collect());
         }
-        let query_is_empty = query.is_empty();
+        if query.is_empty() {
+            return Ok(emojis::iter()
+                .filter(|e| Category::from(e.group()) == category)
+                .map(Emoji::from)
+                .collect());
+        }
+        // Keep only public Unicode metadata here. Rebuilding thousands of
+        // strings for every keypress blocks the renderer during live search.
+        static SEARCH: std::sync::LazyLock<Vec<(&emojis::Emoji, String)>> =
+            std::sync::LazyLock::new(|| {
+                emojis::iter()
+                    .flat_map(|emoji| {
+                        std::iter::once(emoji).chain(
+                            emoji
+                                .skin_tones()
+                                .into_iter()
+                                .flatten()
+                                .filter(move |variant| variant.as_str() != emoji.as_str()),
+                        )
+                    })
+                    .map(|e| {
+                        (
+                            e,
+                            format!(
+                                "{} {} {}",
+                                e.as_str(),
+                                e.name(),
+                                e.shortcodes()
+                                    .collect::<Vec<_>>()
+                                    .join(" ")
+                                    .replace('_', " ")
+                            )
+                            .to_lowercase(),
+                        )
+                    })
+                    .collect()
+            });
         let aliases: std::collections::HashSet<_> =
             expressions::emoji_matches(&query).into_iter().collect();
-        let mut matches: Vec<_> =
-            emojis::iter()
-                .flat_map(|emoji| {
-                    std::iter::once(emoji).chain(emoji.skin_tones().into_iter().flatten().filter(
-                        move |variant| !query_is_empty && variant.as_str() != emoji.as_str(),
-                    ))
-                })
-                .filter(|emoji| {
-                    if query.is_empty() {
-                        return Category::from(emoji.group()) == category;
-                    }
-                    let searchable = format!(
-                        "{} {} {}",
-                        emoji.as_str(),
-                        emoji.name(),
-                        emoji
-                            .shortcodes()
-                            .collect::<Vec<_>>()
-                            .join(" ")
-                            .replace('_', " ")
-                    )
-                    .to_lowercase();
-                    aliases.contains(emoji.as_str())
-                        || query
-                            .split_whitespace()
-                            .all(|term| searchable.contains(term))
-                })
-                .collect();
-        if !query.is_empty() {
-            matches.sort_by_key(|emoji| {
-                !(emoji.as_str() == query
-                    || emoji.name() == query
-                    || emoji
-                        .shortcodes()
-                        .any(|name| name.replace('_', " ") == query))
-            });
-        }
+        let terms: Vec<_> = query.split_whitespace().collect();
+        let mut matches: Vec<_> = SEARCH
+            .iter()
+            .filter(|(e, searchable)| {
+                aliases.contains(e.as_str()) || terms.iter().all(|term| searchable.contains(term))
+            })
+            .map(|(e, _)| *e)
+            .collect();
+        matches.sort_by_key(|emoji| {
+            !(emoji.as_str() == query
+                || emoji.name() == query
+                || emoji
+                    .shortcodes()
+                    .any(|name| name.replace('_', " ") == query))
+        });
         Ok(matches.into_iter().map(Emoji::from).collect())
     }
 

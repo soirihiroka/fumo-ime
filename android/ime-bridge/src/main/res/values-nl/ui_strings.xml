@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Schakel het klembord uit</string>
     <string name="native_turn_clipboard_on">Schakel het klembord in</string>
     <string name="native_unpin">Losmaken</string>
+    <string name="native_undo_correction">Correctie ongedaan maken</string>
+    <string name="native_auto_correction">Automatische correctie</string>
     <string name="native_voice_typing">Spraakgestuurd typen</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d stickers</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Nog geen recente emoji’s</string>
     <string name="native_emoji_search_unavailable">Emoji zoeken niet beschikbaar</string>
     <string name="native_emoji_search_results">Zoekresultaten</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klassiek</string>
+    <string name="native_face_smiling">Glimlachen</string>
+    <string name="native_face_love">Liefde</string>
+    <string name="native_face_hugging">Knuffelen</string>
+    <string name="native_face_flexing">Spierballen</string>
+    <string name="native_face_animals">Dieren</string>
+    <string name="native_face_surprise">Verrassing</string>
+    <string name="native_face_dancing">Dansen</string>
+    <string name="native_face_shrug">Schouders ophalen</string>
+    <string name="native_face_table_flip">Tafel omgooien</string>
+    <string name="native_face_disapproval">Afkeuring</string>
+    <string name="native_face_crying">Huilen</string>
+    <string name="native_face_nervous">Nerveus</string>
+    <string name="native_face_pointers">Wijzen</string>
+    <string name="native_face_waving">Zwaaien</string>
+    <string name="native_face_angry">Boos</string>
+    <string name="native_face_more">Meer</string>
 </resources>

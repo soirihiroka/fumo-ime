@@ -48,6 +48,7 @@ fn config() -> SurfaceConfiguration {
             trail_head: true,
             trail_glow: false,
             ui_locale: "en".into(),
+            key_options: KeyOptions::default(),
             ui_strings: Default::default(),
         },
     }

@@ -54,3 +54,6 @@ utils/uniffi-bindgen/target/
 # Local planning and migration notes.
 /TODO.md
 /ime-engine/PORTING.md
+
+# Atomic outputs while the Latin lexicon compiler is running.
+/ime-engine/data/latin-dictionaries/*.writing

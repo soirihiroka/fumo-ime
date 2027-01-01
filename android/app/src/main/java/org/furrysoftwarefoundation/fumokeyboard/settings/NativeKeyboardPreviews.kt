@@ -54,6 +54,7 @@ fun RustLayoutPreview(profile:KeyboardProfile,modifier:Modifier=Modifier) {
         }
     }},modifier=modifier.fillMaxWidth().then(sizing),
         onRelease={it.close()},update={it.render(KeyboardUiState(profile,keyPreview=false,keyEffectStyle=KeyEffectStyle.NONE,swipeTyping=false,
+            keyboardKeys=settings.keyboardKeys,
             tabletLayoutMode=settings.tabletLayoutMode,
             oneHandedMode=settings.oneHandedMode,
             split=settings.splitLandscape&&configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE),

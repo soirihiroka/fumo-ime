@@ -176,3 +176,45 @@ fn expanded_native_alphabets_accents_case_and_geometry() {
         assert!(upper.rows.iter().flatten().any(|k| k.label == label));
     }
 }
+
+#[test]
+fn regional_layouts_expose_local_letters_and_currency_actions() {
+    for (tag, arrangement, top, home, currency) in [
+        ("en-GB", Arrangement::Qwerty, 'q', 'a', "£"),
+        ("en-IN", Arrangement::Qwerty, 'q', 'a', "₹"),
+        ("nl-BE", Arrangement::Azerty, 'a', 'q', "€"),
+        ("fr-BE", Arrangement::Azerty, 'a', 'q', "€"),
+        ("fr-CH", Arrangement::Qwertz, 'è', 'é', "CHF"),
+        ("it-CH", Arrangement::Qwertz, 'è', 'à', "CHF"),
+        ("de-CH", Arrangement::Qwertz, 'ü', 'ö', "CHF"),
+        ("ar-MA", Arrangement::Qwerty, 'ض', 'ش', "د.م."),
+        ("ar-EG", Arrangement::Qwerty, 'ض', 'ش', "ج.م"),
+    ] {
+        let mut config = request(tag, arrangement);
+        let layout = resolve_layout(config.clone());
+        for (row, letter) in [top, home].into_iter().enumerate() {
+            assert!(
+                layout.rows[row]
+                    .iter()
+                    .filter_map(text)
+                    .any(|t| t == letter.to_string()),
+                "{tag}"
+            );
+        }
+        config.page = Page::Symbols;
+        let symbols = resolve_layout(config);
+        let choices = &symbols
+            .rows
+            .iter()
+            .flatten()
+            .find(|k| k.label == "$")
+            .unwrap()
+            .alternatives;
+        assert_eq!(
+            choices[0].action,
+            LayoutAction::Input(Action::text(currency)),
+            "{tag}"
+        );
+        assert_eq!(choices.iter().filter(|a| a.label == currency).count(), 1);
+    }
+}

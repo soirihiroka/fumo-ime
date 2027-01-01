@@ -40,6 +40,7 @@ pub struct PickerSection {
 }
 #[derive(Clone, Default)]
 pub struct PickerView {
+    pub faces: bool,
     pub searching: bool,
     pub page: Option<ime_layout::Page>,
     pub shift: u32,
@@ -89,7 +90,34 @@ impl EmojiPicker {
         Self::default()
     }
 }
+pub(crate) fn quick_entries(recents: Vec<ime_emoji::Emoji>) -> Arc<Vec<SurfaceEmoji>> {
+    Arc::new(
+        ime_emoji::quick_access(recents)
+            .into_iter()
+            .map(|entry| SurfaceEmoji {
+                text: entry.text,
+                name: entry.name,
+                variants: entry.variants,
+            })
+            .collect(),
+    )
+}
+
 impl EmojiPicker {
+    pub fn quick_access(&self, personalized: bool) -> Arc<Vec<SurfaceEmoji>> {
+        let host = self.state.lock().unwrap().host.clone();
+        let recents = if personalized
+            && let Some(host) = host
+            && let Ok(Response::Emoji(entries)) = host.request(Request::Emoji {
+                category: Category::Recent,
+                query: String::new(),
+            }) {
+            entries
+        } else {
+            Vec::new()
+        };
+        quick_entries(recents)
+    }
     pub fn searching(&self) -> bool {
         self.state.lock().unwrap().view.searching
     }
@@ -116,8 +144,37 @@ impl EmojiPicker {
     pub fn close(&self) {
         let mut p = self.state.lock().unwrap();
         p.open = false;
+        p.view.faces = false;
         p.clear();
         p.view.searching = false;
+    }
+    pub fn show_faces(&self, enabled: bool) {
+        let mut p = self.state.lock().unwrap();
+        p.clear();
+        p.view.searching = false;
+        p.view.faces = enabled;
+        p.view.category = if enabled { "Classic" } else { "RECENT" }.into();
+        if enabled {
+            let mut items = Vec::new();
+            let mut sections = Vec::new();
+            for group in ime_emoji::faces::groups() {
+                let start = items.len();
+                items.extend(group.entries.iter().map(|text| SurfaceEmoji {
+                    name: text.clone(),
+                    text: text.clone(),
+                    variants: Vec::new(),
+                }));
+                sections.push(PickerSection {
+                    category: group.title.into(),
+                    start,
+                    end: items.len(),
+                });
+            }
+            p.view.items = Arc::new(items);
+            p.view.sections = Arc::new(sections);
+        } else {
+            p.refresh();
+        }
     }
     pub fn refresh(&self) {
         self.state.lock().unwrap().refresh();
@@ -139,13 +196,6 @@ impl EmojiPicker {
     pub fn clear(&self) {
         let mut p = self.state.lock().unwrap();
         p.clear();
-        p.refresh();
-    }
-    pub fn select_category(&self, name: &str) {
-        let mut p = self.state.lock().unwrap();
-        p.clear();
-        p.view.category = name.into();
-        p.view.searching = false;
         p.refresh();
     }
     pub fn request(&self, request: Request) {
@@ -315,6 +365,9 @@ impl Picker {
         self.view.error = None;
     }
     fn refresh(&mut self) {
+        if self.view.faces {
+            return;
+        }
         let Some(host) = &self.host else {
             return;
         };
@@ -384,7 +437,17 @@ pub struct EmojiLayout {
     pub glyph_size: f32,
 }
 impl EmojiLayout {
-    pub fn new(frame: crate::FrameLayout, density: f32, font_scale: f32) -> Self {
+    /// Shrink the search pill to its icon while browsing, sharing the
+    /// reclaimed space across the category tabs on phone-size screens.
+    pub fn category_width(&mut self, progress: f32, d: f32) -> f32 {
+        let shrink = (self.search.right - self.search.left - 44. * d).max(0.) * progress;
+        self.search.right -= shrink;
+        self.categories.left -= shrink;
+        let fit = (self.categories.right - self.categories.left) / CATEGORIES.len() as f32;
+        36. * d + (fit.clamp(29. * d, 48. * d) - 36. * d) * progress
+    }
+    pub fn new(frame: crate::FrameLayout, style: &crate::SurfaceStyle) -> Self {
+        let density = style.density;
         use ime_layout::Bounds;
         let d = density.max(0.1);
         let width = frame.width;
@@ -430,8 +493,9 @@ impl EmojiLayout {
             right: width,
             bottom: footer.top,
         };
-        let glyph_size = 34. * d * font_scale.clamp(0.85, 1.15);
-        let cell_height = (glyph_size + 14. * d).max(48. * d);
+        let scale = style.key_options.emoji_scale.clamp(0.75, 1.35);
+        let glyph_size = 34. * d * scale * style.font_scale.clamp(0.85, 1.15);
+        let cell_height = (glyph_size + 14. * d).max(40. * d);
         let columns = (width / cell_height).floor().max(1.);
         Self {
             header,
@@ -457,6 +521,7 @@ impl EmojiLayout {
     )
 )]
 pub struct SectionLayout {
+    pub columns: usize,
     pub category: String,
     pub heading: ime_layout::Bounds,
     pub cells: ime_layout::Bounds,
@@ -464,11 +529,61 @@ pub struct SectionLayout {
     pub end: usize,
 }
 impl EmojiLayout {
+    pub fn for_picker(
+        frame: crate::FrameLayout,
+        style: &crate::SurfaceStyle,
+        view: &PickerView,
+    ) -> Self {
+        let mut layout = Self::new(frame, style);
+        if view.faces {
+            let d = style.density.max(0.1);
+            let scale = style.font_scale.clamp(0.9, 1.4);
+            layout.glyph_size = 18. * d * scale;
+            layout.cell_height = 62. * d * scale;
+            let columns = (frame.width / (88. * d * scale)).floor().max(1.);
+            layout.cell_width = frame.width / columns;
+            layout.categories = ime_layout::Bounds {
+                left: 10. * d,
+                right: (frame.width - 10. * d).max(11. * d),
+                ..layout.header
+            };
+        }
+        layout
+    }
+    /// Localized text tabs share their coordinates with the moving indicator,
+    /// gesture limits and accessibility, including at large font scales.
+    pub fn face_tabs(&self, style: &crate::SurfaceStyle) -> Vec<ime_layout::Bounds> {
+        let d = style.density.max(0.1);
+        let mut left = self.categories.left;
+        let available = (self.categories.right - left).max(d);
+        ime_emoji::faces::groups()
+            .iter()
+            .map(|group| {
+                let units: f32 = style
+                    .text(group.title)
+                    .chars()
+                    .map(|c| if c as u32 >= 0x2e80 { 1. } else { 0.54 })
+                    .sum();
+                let width = (units * 16. * style.font_scale.clamp(0.9, 1.4) + 22.).max(60.) * d;
+                let right = left + width.min(available);
+                let r = ime_layout::Bounds {
+                    left,
+                    right,
+                    ..self.categories
+                };
+                left = right;
+                r
+            })
+            .collect()
+    }
+    pub fn columns(&self) -> usize {
+        ((self.grid.right - self.grid.left) / self.cell_width)
+            .round()
+            .max(1.) as usize
+    }
     pub fn sections(&self, view: &PickerView, density: f32) -> Vec<SectionLayout> {
         let d = density.max(0.1);
-        let columns = ((self.grid.right - self.grid.left) / self.cell_width)
-            .round()
-            .max(1.) as usize;
+        let columns = self.columns();
         let mut top = self.grid.top;
         let mut result = Vec::new();
         for section in view.sections.iter() {
@@ -478,6 +593,12 @@ impl EmojiLayout {
                 right: self.grid.right - 12. * d,
                 bottom: top + 32. * d,
             };
+            let columns =
+                if view.faces && matches!(section.category.as_str(), "More" | "Table flip") {
+                    (columns / 2).max(1)
+                } else {
+                    columns
+                };
             let rows = (section.end - section.start).div_ceil(columns);
             let bottom = heading.bottom + rows as f32 * self.cell_height;
             let cells = ime_layout::Bounds {
@@ -487,6 +608,7 @@ impl EmojiLayout {
                 bottom,
             };
             result.push(SectionLayout {
+                columns,
                 category: section.category.clone(),
                 heading,
                 cells,

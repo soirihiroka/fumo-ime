@@ -1,0 +1,6 @@
+English continuation frequencies are derived from the CC0 English sentence
+export contributed by the Tatoeba community (https://tatoeba.org/en/downloads)
+and the English text corpus from Mozilla Common Voice contributors
+(https://github.com/common-voice/common-voice/tree/1617e7b20ac5c8a45b22326bf7e4f7956967cd1a/server/data/en).
+Only aggregated word counts are included. See the CC0 1.0 Universal dedication
+at https://creativecommons.org/publicdomain/zero/1.0/ or HPLT-CC0-1.0.txt.

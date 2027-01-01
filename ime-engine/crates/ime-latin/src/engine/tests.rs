@@ -792,7 +792,11 @@ fn user_shortcuts_history_contacts_and_privacy_are_separate() {
     engine.start(Session::default());
     engine.import_contacts(["Zaphod Beeblebrox".into()]);
     let update = engine.process(Action::text("zaph"));
-    assert!(update.candidates.iter().any(|value| value.text == "zaphod"));
+    assert!(update.candidates.iter().any(|value| value.text == "Zaphod"));
+    let full = engine.process(Action::text("od"));
+    assert_eq!(full.candidates[0].text, "zaphod");
+    assert_eq!(full.candidates[1].text, "Zaphod");
+    assert!(!full.candidates[1].is_correction);
 
     let private = Session {
         private_mode: true,
@@ -874,4 +878,307 @@ fn spacing_recorrection_and_spellcheck_behave_like_latin_ime() {
             .iter()
             .any(|value| value.text == "keyboard")
     );
+}
+
+#[test]
+fn english_predictions_use_context_and_preserve_persisted_preferences() {
+    let dir = tempfile::tempdir().unwrap();
+    let session = Session {
+        surrounding_before: "Thank ".into(),
+        ..Default::default()
+    };
+    let mut engine = LatinEngine::bundled(Some(dir.path().into())).unwrap();
+    engine.start(session.clone());
+    assert_eq!(engine.predictions()[0].word, "you");
+    engine.context_before = "Thank you ".into();
+    assert_eq!(engine.predictions()[0].word, "for");
+    for prefix in ["t", "w", "fo"] {
+        let input = vec![(-1, -1); prefix.len()];
+        let indexed = engine.rank(prefix, &input, 3);
+        let complete = engine.rank_exhaustive(prefix, &input, 3);
+        assert!(
+            indexed
+                .iter()
+                .map(|r| (&r.word, r.score))
+                .eq(complete.iter().map(|r| (&r.word, r.score))),
+            "{prefix}"
+        );
+    }
+    for history in ["thank. ", "thank\n", "thank! "] {
+        engine.context_before = history.into();
+        assert!(engine.context_links().is_empty(), "{history:?}");
+    }
+    engine
+        .personal
+        .learn_word(&session.locale, "thank", "everyone");
+    engine.flush().unwrap();
+    drop(engine);
+
+    let mut engine = LatinEngine::bundled(Some(dir.path().into())).unwrap();
+    engine.settings.personalized_suggestions = true;
+    engine.start(session);
+    assert_eq!(engine.predictions()[0].word, "everyone");
+    engine.settings.personalized_suggestions = false;
+    assert_eq!(engine.predictions()[0].word, "you");
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate the held-out split"]
+fn english_held_out_predictions_improve_on_unigram_fallback() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/vocab");
+    prediction_audit(&root.join("english-held-out.tsv"));
+    if let Some(path) = std::env::var_os("FUMO_PREDICTION_EVAL") {
+        for file in std::env::split_paths(&path) {
+            prediction_audit(&file);
+        }
+    }
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate Common Voice evaluation splits"]
+fn english_held_out_common_voice_predictions() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/vocab");
+    for source in ["spoken-eval.tsv", "wiki-eval.tsv"] {
+        prediction_audit(&root.join(source));
+    }
+}
+
+fn prediction_audit(path: &std::path::Path) {
+    let rows = std::fs::read_to_string(path).unwrap();
+    let mut engine = engine();
+    engine.settings.personalized_suggestions = false;
+    engine.settings.candidate_count = 3;
+    engine.start(Session::default());
+    engine.context_before = "unknownnonword ".into();
+    assert!(engine.context_links().is_empty());
+    let baseline = engine.predictions();
+    assert_eq!(baseline.len(), 3);
+    let mut counts = [[0; 2]; 2];
+    for row in rows.lines() {
+        let (history, target) = row.split_once('\t').unwrap();
+        engine.context_before = format!("{history} ");
+        for (index, candidates) in [&baseline, &engine.predictions()].into_iter().enumerate() {
+            if let Some(rank) = candidates
+                .iter()
+                .position(|r| r.word.to_lowercase() == target)
+            {
+                counts[index][0] += usize::from(rank == 0);
+                counts[index][1] += 1;
+            }
+        }
+    }
+    eprintln!(
+        "{}: {} targets, [top one, top three] unigram and contextual: {counts:?}",
+        path.file_name().unwrap().to_string_lossy(),
+        rows.lines().count()
+    );
+    for i in 0..2 {
+        assert!(counts[1][i] > counts[0][i]);
+    }
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate the held-out split"]
+fn english_held_out_capitalization() {
+    let rows = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../target/vocab/english-case-held-out.tsv"
+    ))
+    .unwrap();
+    let mut engine = engine();
+    engine.settings.personalized_suggestions = false;
+    engine.settings.emoji_suggestions = false;
+    let mut needed = 0;
+    let mut correct = 0;
+    let mut wrong = 0;
+    let mut offered = 0;
+    for row in rows.lines() {
+        let (history, target) = row.split_once('\t').unwrap();
+        let typed = target.to_ascii_lowercase();
+        engine.start(Session {
+            surrounding_before: format!("{history} "),
+            ..Default::default()
+        });
+        let update = engine.process(Action::text(&typed));
+        if typed != target {
+            needed += 1;
+            if update.candidates.iter().take(3).any(|c| c.text == target) {
+                offered += 1;
+            }
+        }
+        if let Some(c) = update.candidates.iter().find(|c| c.is_correction)
+            && c.text.eq_ignore_ascii_case(&typed)
+        {
+            if c.text == target {
+                correct += 1;
+            } else {
+                wrong += 1;
+            }
+        }
+    }
+    eprintln!(
+        "{} tokens, {needed} need casing, {correct} correct automatic changes, {wrong} incorrect, {offered} correct in top three",
+        rows.lines().count()
+    );
+    assert!(correct > wrong);
+    assert!(offered >= correct);
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate the held-out split"]
+fn english_held_out_correctly_typed_words() {
+    let rows = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../target/vocab/english-case-held-out.tsv"
+    ))
+    .unwrap();
+    let mut engine = engine();
+    engine.settings.personalized_suggestions = false;
+    engine.settings.emoji_suggestions = false;
+    let mut changes = [0usize; 3];
+    let mut examples = BTreeMap::new();
+    for row in rows.lines() {
+        let (history, target) = row.split_once('\t').unwrap();
+        engine.start(Session {
+            surrounding_before: format!("{history} "),
+            ..Default::default()
+        });
+        let update = engine.process(Action::text(target));
+        let expected = update
+            .candidates
+            .iter()
+            .find(|c| c.is_correction)
+            .map_or(target, |c| c.text.as_str());
+        let committed = engine.process(Action::Space);
+        let word = committed
+            .operations
+            .iter()
+            .find_map(|op| match op {
+                Operation::Commit { text } => Some(text.as_str()),
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(word, expected, "preview disagrees with Space for {row}");
+        if word != target {
+            let class = if word.eq_ignore_ascii_case(target) {
+                0
+            } else if word.contains(' ') {
+                1
+            } else {
+                2
+            };
+            changes[class] += 1;
+            *examples.entry((target, word.to_owned())).or_insert(0usize) += 1;
+        }
+    }
+    let mut examples: Vec<_> = examples.into_iter().collect();
+    examples.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
+    eprintln!(
+        "{} original tokens, changes [case, split, other]: {changes:?}, most common: {:?}",
+        rows.lines().count(),
+        &examples[..examples.len().min(15)]
+    );
+    assert!(!rows.is_empty());
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate the held-out split"]
+fn english_held_out_missing_spaces() {
+    let rows = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../target/vocab/english-held-out.tsv"
+    ))
+    .unwrap();
+    let mut engine = engine();
+    engine.settings.personalized_suggestions = false;
+    let mut trials = 0;
+    let mut correct = 0;
+    let mut other = 0;
+    let mut wrong_boundary = 0;
+    for row in rows.lines() {
+        let (history, right) = row.split_once('\t').unwrap();
+        let (prefix, left) = history.rsplit_once(' ').unwrap_or(("", history));
+        let joined = format!("{left}{right}");
+        if !joined.bytes().all(|b| b.is_ascii_lowercase()) {
+            continue;
+        }
+        trials += 1;
+        engine.start(Session {
+            surrounding_before: format!("{prefix} "),
+            ..Default::default()
+        });
+        let update = engine.process(Action::text(joined));
+        if let Some(candidate) = update.candidates.iter().find(|c| c.is_correction) {
+            let replacement = &candidate.text;
+            if replacement.eq_ignore_ascii_case(&format!("{left} {right}")) {
+                correct += 1;
+            } else if replacement.contains(' ') {
+                wrong_boundary += 1;
+            } else {
+                other += 1;
+            }
+        }
+    }
+    eprintln!(
+        "{trials} joined pairs, {correct} restored, {wrong_boundary} other phrases, {other} single-word replacements"
+    );
+    assert!(correct > wrong_boundary);
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate the held-out split"]
+fn english_held_out_contextual_typo_audit() {
+    let rows = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../target/vocab/english-held-out.tsv"
+    ))
+    .unwrap();
+    let mut engine = engine();
+    engine.settings.personalized_suggestions = false;
+    engine.start(Session::default());
+    let mut results = [[0usize; 3]; 2];
+    let mut trials = 0;
+    for (i, row) in rows.lines().enumerate() {
+        let (history, target) = row.split_once('\t').unwrap();
+        if target.len() < 4 || !target.bytes().all(|b| b.is_ascii_lowercase()) {
+            continue;
+        }
+        // Rotate the error position independently of dictionary membership.
+        // Include ambiguous edits that yield another valid word.
+        let mut bytes = target.as_bytes().to_vec();
+        let position = (i / 2) % (bytes.len() - 1);
+        if i % 2 == 0 {
+            bytes.swap(position, position + 1);
+        } else {
+            bytes.remove(position);
+        }
+        let typo = String::from_utf8(bytes).unwrap();
+        if typo == target {
+            continue;
+        }
+        engine.composing.set(typo.clone());
+        let points = vec![(-1, -1); typo.len()];
+        for (counts, context) in results.iter_mut().zip(["", history]) {
+            engine.context_before = format!("{context} ");
+            let ranked = engine.rank(&typo, &points, 3);
+            if engine.should_correct(ranked.first()) {
+                if ranked[0].word.eq_ignore_ascii_case(target) {
+                    counts[0] += 1;
+                } else {
+                    counts[1] += 1;
+                }
+            }
+            if ranked.iter().any(|r| r.word.eq_ignore_ascii_case(target)) {
+                counts[2] += 1;
+            }
+        }
+        trials += 1;
+    }
+    eprintln!(
+        "{trials} typos, [correct replacements, wrong replacements, top three] unigram and contextual: {results:?}"
+    );
+    assert!(trials > 0);
+    assert!(results[1][0] >= results[0][0]);
+    assert!(results[1][1] <= results[0][1]);
+    assert!(results[1][2] >= results[0][2]);
 }

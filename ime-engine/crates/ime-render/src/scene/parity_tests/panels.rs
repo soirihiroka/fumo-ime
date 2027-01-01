@@ -128,7 +128,7 @@ fn emoji_sections_share_one_continuous_grid_and_category_navigation() {
             .all(|pair| pair[0].end == pair[1].start)
     );
     assert_eq!(view.sections.last().unwrap().end, view.items.len());
-    let layout = crate::emoji::EmojiLayout::new(scene.frame, 1., 1.);
+    let layout = crate::emoji::EmojiLayout::new(scene.frame, &scene.config.style);
     let sections = layout.sections(&view, 1.);
     assert!(
         sections
@@ -139,7 +139,27 @@ fn emoji_sections_share_one_continuous_grid_and_category_navigation() {
     scene.command(UiCommand::EmojiCategory {
         name: "FOOD".into(),
     });
+    assert!(scene.animate(1));
     assert!(scene.panel_scroll > 0.);
+    let start = scene.panel_scroll;
+    assert!(scene.animate(17));
+    assert!(scene.panel_scroll > start);
+    assert!((0.0..1.0).contains(&scene.picker_motion.compact.value));
+    assert!(scene.picker_motion.indicator.value > 0.);
+    for n in 2..60 {
+        scene.animate(1 + n * 16);
+    }
+    assert!(!scene.animate(1000));
+    assert_eq!(scene.picker_motion.compact.value, 1.);
+    assert_eq!(scene.picker_motion.indicator.value, 4.);
+    assert_eq!(
+        scene.panel_scroll,
+        sections[4].heading.top - layout.grid.top - 4.
+    );
+    let position = scene.panel_scroll;
+    scene.emoji_variants = view.items.iter().find(|e| e.variants.len() > 1).cloned();
+    scene.command(UiCommand::ClosePopup);
+    assert_eq!(scene.panel_scroll, position);
     assert_eq!(scene.emoji_picker.view().items.len(), view.items.len());
     assert_eq!(scene.emoji_picker.view().category, "FOOD");
     scene.command(UiCommand::SearchEmoji);
@@ -292,7 +312,7 @@ fn emoji_layout_has_disjoint_regions_and_bounded_glyphs_on_small_and_large_scree
         c.style.height_scale = scale;
         c.style.font_scale = font;
         let scene = Scene::new(c, width as f32);
-        let layout = crate::emoji::EmojiLayout::new(scene.frame, 1., font);
+        let layout = crate::emoji::EmojiLayout::new(scene.frame, &scene.config.style);
         assert!(layout.header.bottom <= layout.grid.top);
         assert!(layout.categories.bottom <= layout.grid.top);
         assert!(layout.search.right <= layout.categories.left);
@@ -671,4 +691,544 @@ fn accessible_alternatives_hide_base_keys_and_commit_selected_choice() {
     assert!(events.iter().any(|e|matches!(e,Notification::Layout(LayoutAction::Input(Action::Text{text,..})) if text==&label)));
     assert!(scene.touch.popup.is_none());
     assert!(scene.touch.pressed.is_empty());
+}
+
+#[test]
+fn emoji_reduced_motion_and_direct_manipulation_stop_category_animation() {
+    for scale in [0., 1.] {
+        let mut c = config();
+        c.style.animator_scale = scale;
+        let mut scene = Scene::new(c, 390.);
+        scene
+            .emoji_picker
+            .attach(Arc::new(ime_engine::SharedInputEngine::new(None).unwrap()));
+        scene.content(SurfaceContent {
+            panel: Panel::Emoji,
+            ..Default::default()
+        });
+        let layout = crate::emoji::EmojiLayout::new(scene.frame, &scene.config.style);
+        let sections = layout.sections(&scene.emoji_picker.view(), 1.);
+        scene.panel_limit = sections.last().unwrap().cells.bottom - layout.grid.bottom;
+        scene.command(UiCommand::EmojiCategory {
+            name: "TRAVEL".into(),
+        });
+        scene.animate(1);
+        let target = sections[5].heading.top - layout.grid.top - 4.;
+        if scale == 0. {
+            assert_eq!(scene.panel_scroll, target);
+            assert_eq!(scene.picker_motion.reveal.value, 1.);
+            assert_eq!(scene.picker_motion.indicator.value, 5.);
+            assert!(!scene.animate(17));
+        } else {
+            assert!(scene.panel_scroll < target);
+            let before = scene.panel_scroll;
+            scene.screen_pointer(
+                PointerEvent::Down {
+                    id: 1,
+                    x: 110.,
+                    y: scene.frame.grid_top + 80.,
+                    time: 5,
+                },
+                5,
+            );
+            scene.animate(17);
+            assert_eq!(scene.panel_scroll, before);
+            assert!(scene.picker_motion.reveal.value > 0. && scene.picker_motion.reveal.value < 1.);
+        }
+    }
+}
+
+#[test]
+fn emoji_long_press_can_slide_to_tone_or_release_to_latch() {
+    let mut scene = Scene::new(config(), 390.);
+    scene
+        .emoji_picker
+        .attach(Arc::new(ime_engine::SharedInputEngine::new(None).unwrap()));
+    scene.content(SurfaceContent {
+        panel: Panel::Emoji,
+        ..Default::default()
+    });
+    for slide in [false, true] {
+        let mut grid = node(
+            60000,
+            UiCommand::SelectEmoji {
+                text: "👍".into()
+            },
+        );
+        grid.0.top = scene.frame.grid_top;
+        grid.0.bottom = grid.0.top + 48.;
+        let y = grid.0.top + 24.;
+        set_controls(&mut scene, vec![grid]);
+        scene.screen_pointer(
+            PointerEvent::Down {
+                id: 8,
+                x: 24.,
+                y,
+                time: 100,
+            },
+            100,
+        );
+        scene.timers(501);
+        assert!(scene.emoji_variants.is_some());
+        assert_eq!(scene.picker_motion.drag, Some(8));
+        set_controls(
+            &mut scene,
+            vec![node(
+                8103,
+                UiCommand::SelectEmoji {
+                    text: "👍🏽".into()
+                },
+            )],
+        );
+        if slide {
+            scene.screen_pointer(
+                PointerEvent::Move {
+                    id: 8,
+                    x: 22.,
+                    y: 20.,
+                    time: 530,
+                },
+                530,
+            );
+            assert_eq!(scene.picker_motion.hover, Some(3));
+        }
+        let notices = scene.screen_pointer(
+            PointerEvent::Up {
+                id: 8,
+                x: 22.,
+                y: if slide { 20. } else { y },
+                time: 550,
+            },
+            550,
+        );
+        assert_eq!(scene.picker_motion.drag, None);
+        assert_eq!(scene.emoji_variants.is_none(), slide);
+        assert_eq!(
+            notices
+                .iter()
+                .filter(|n| matches!(n, Notification::Swipe(..)))
+                .count(),
+            usize::from(slide)
+        );
+        scene.command(UiCommand::ClosePopup);
+    }
+}
+
+#[test]
+fn center_only_visible_word_predictions() {
+    let sizes = [(80., 52.); 4];
+    let mut update = ime_core::Update {
+        predicting: true,
+        candidates: ["you", "they", "👍", "🙏"]
+            .into_iter()
+            .map(|text| ime_core::Candidate {
+                text: text.into(),
+                ..Default::default()
+            })
+            .collect(),
+        ..Default::default()
+    };
+    assert!(center_prediction(&update, &sizes, 312.));
+    assert!(!center_prediction(&update, &sizes, 155.));
+    assert!(!center_prediction(&update, &sizes[..2], 312.));
+    update.predicting = false;
+    assert!(!center_prediction(&update, &sizes, 312.));
+    update.predicting = true;
+    update.composition.text = "yo".into();
+    assert!(!center_prediction(&update, &sizes, 312.));
+    update.composition.text.clear();
+    update.candidates.swap(1, 2);
+    assert!(!center_prediction(&update, &sizes, 312.));
+}
+
+#[test]
+fn suggestion_cells_share_space_without_shrinking_long_labels_or_overflow() {
+    let mut sizes = [(48., 52.); 6];
+    balance_suggestions(&mut sizes, 312., false);
+    assert_eq!(sizes.map(|s| s.0), [104., 104., 104., 48., 48., 48.]);
+    let mut sizes = [(48., 52.); 6];
+    balance_suggestions(&mut sizes, 312., true);
+    assert_eq!(sizes.map(|s| s.0), [104., 104., 52., 52., 48., 48.]);
+    sizes = [(48., 52.); 6];
+    sizes[1].0 = 140.;
+    balance_suggestions(&mut sizes, 312., true);
+    assert_eq!(sizes.map(|s| s.0), [76., 140., 48., 48., 48., 48.]);
+    let before = sizes;
+    balance_suggestions(&mut sizes, 180., true);
+    assert_eq!(sizes, before);
+}
+
+#[test]
+fn emoji_suggestion_motion_follows_glyphs_and_respects_reduced_motion() {
+    let change = |scene: &mut Scene, revision, names: [&str; 4]| {
+        assert!(
+            scene.engine_update(
+                revision,
+                Arc::new(ime_core::Update {
+                    generation: 10,
+                    candidates: names
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, text)| ime_core::Candidate {
+                            id: format!("{revision}:{i}"),
+                            text: text.into(),
+                            ..Default::default()
+                        })
+                        .collect(),
+                    ..Default::default()
+                })
+            )
+        );
+    };
+    let mut scene = Scene::new(config(), 411.);
+    scene.animate(100);
+    change(&mut scene, 1, ["apple", "Apple", "🍎", "🍏"]);
+    assert!(scene.animate(2200));
+    let reveal = scene.inline_emoji_reveal[2].value;
+    assert!(reveal > 0. && reveal < 1.);
+    change(&mut scene, 2, ["Apple", "apples", "🍏", "🍎"]);
+    assert_eq!(scene.inline_emoji_reveal[3].value, reveal);
+    change(&mut scene, 3, ["pizza", "pizzas", "🍕", "pizzeria"]);
+    assert_eq!(scene.inline_emoji_reveal[2].value, 0.);
+    assert_eq!(scene.inline_emoji_reveal[3].value, 1.);
+    scene.animate(2216);
+    scene.animate(2616);
+    assert_eq!(scene.inline_emoji_reveal[2].value, 1.);
+    let mut reduced = config();
+    reduced.style.animator_scale = 0.;
+    scene.configure(reduced, 411.);
+    change(&mut scene, 4, ["dog", "dogs", "🐶", "🐕"]);
+    scene.animate(2632);
+    assert!(
+        scene
+            .inline_emoji_reveal
+            .iter()
+            .all(|s| s.value == 1. && !s.running())
+    );
+}
+
+#[test]
+fn correction_emphasis_tracks_the_word_across_revisions_and_reduced_motion() {
+    let change = |scene: &mut Scene, revision: u64, text: &str| {
+        assert!(scene.engine_update(
+            revision,
+            Arc::new(ime_core::Update {
+                generation: 10,
+                candidates: vec![ime_core::Candidate {
+                    id: revision.to_string(),
+                    text: text.into(),
+                    is_correction: !text.is_empty(),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            })
+        ));
+    };
+    let mut scene = Scene::new(config(), 411.);
+    scene.animate(100);
+    change(&mut scene, 1, "London");
+    assert!(scene.animate(2100));
+    let partial = scene.correction_reveal.value;
+    assert!(partial > 0. && partial < 1.);
+    change(&mut scene, 2, "London");
+    assert_eq!(scene.correction_reveal.value, partial);
+    change(&mut scene, 3, "Londoners");
+    assert_eq!(scene.correction_reveal.value, 0.);
+    scene.animate(2116);
+    scene.animate(2416);
+    assert_eq!(scene.correction_reveal.value, 1.);
+    change(&mut scene, 4, "");
+    assert_eq!(scene.correction_reveal.value, 0.);
+    let mut reduced = config();
+    reduced.style.animator_scale = 0.;
+    scene.configure(reduced, 411.);
+    change(&mut scene, 5, "Monday");
+    scene.animate(2432);
+    assert_eq!(scene.correction_reveal.value, 1.);
+}
+
+#[test]
+fn undo_crossfade_reverses_and_respects_system_animation_scale() {
+    let change = |scene: &mut Scene, revision, undo: bool| {
+        assert!(scene.engine_update(
+            revision,
+            Arc::new(ime_core::Update {
+                generation: 10,
+                undo_correction_id: undo.then(|| "undo:1:0".into()),
+                ..Default::default()
+            })
+        ));
+    };
+    let mut scene = Scene::new(config(), 411.);
+    scene.animate(100);
+    change(&mut scene, 1, true);
+    // Starting after idle must still draw intermediate frames.
+    assert!(scene.animate(2100));
+    let partial = scene.undo_reveal.value;
+    assert!(partial > 0. && partial < 1.);
+    change(&mut scene, 2, false);
+    assert_eq!(scene.undo_reveal.value, partial);
+    scene.animate(2180);
+    assert!(scene.undo_reveal.value < partial);
+    scene.animate(2600);
+    assert_eq!(scene.undo_reveal.value, 0.);
+    let mut reduced = config();
+    reduced.style.animator_scale = 0.;
+    scene.configure(reduced, 411.);
+    change(&mut scene, 3, true);
+    scene.animate(2616);
+    assert_eq!(scene.undo_reveal.value, 1.);
+    change(&mut scene, 4, false);
+    scene.animate(2632);
+    assert_eq!(scene.undo_reveal.value, 0.);
+}
+
+#[test]
+fn quick_emoji_preserves_recents_and_never_exposes_them_to_private_fields() {
+    let host = Arc::new(ime_engine::SharedInputEngine::new(None).unwrap());
+    host.request(ime_engine::Request::Start {
+        language: ime_core::Language::Latin,
+        session: ime_core::Session {
+            generation: 10,
+            ..Default::default()
+        },
+    })
+    .unwrap();
+    host.request(ime_engine::Request::InsertEmoji {
+        text: "🦊".into()
+    })
+    .unwrap();
+    let mut c = config();
+    c.style.key_options.emoji_row = true;
+    c.style.key_options.personalized_emoji = true;
+    let mut scene = Scene::new(c.clone(), 411.);
+    scene.emoji_picker.attach(host.clone());
+    scene.engine_update(
+        1,
+        Arc::new(ime_core::Update {
+            generation: 10,
+            ..Default::default()
+        }),
+    );
+    assert_eq!(scene.quick_emoji[0].text, "🦊");
+    assert!(scene.frame.quick_height > 0.);
+    assert_eq!(
+        scene.frame.grid_top,
+        scene.frame.toolbar_top + scene.frame.toolbar_height + scene.frame.quick_height
+    );
+    let before = scene.frame;
+    scene.content(SurfaceContent {
+        private_mode: true,
+        ..Default::default()
+    });
+    assert!(scene.quick_emoji.iter().all(|e| e.text != "🦊"));
+    scene.content(SurfaceContent::default());
+    assert_eq!(scene.quick_emoji[0].text, "🦊");
+    scene.content(SurfaceContent {
+        panel: Panel::Emoji,
+        ..Default::default()
+    });
+    assert_eq!(scene.frame.quick_height, 0.);
+    assert_eq!(
+        scene.frame.grid_top,
+        scene.frame.toolbar_top + scene.frame.toolbar_height
+    );
+    scene.command(UiCommand::SearchEmoji);
+    assert_eq!(scene.frame.quick_height, 0.);
+    assert_eq!(scene.frame.search_height, 44.);
+    scene.content(SurfaceContent::default());
+    assert_eq!(scene.frame.height, before.height);
+    c.style.key_options.personalized_emoji = false;
+    scene.configure(c.clone(), 411.);
+    assert!(scene.quick_emoji.iter().all(|e| e.text != "🦊"));
+    c.request.page = ime_layout::Page::Symbols;
+    scene.configure(c.clone(), 411.);
+    assert!(scene.quick_emoji.is_empty());
+    c.style.key_options.symbols_emoji_row = true;
+    scene.configure(c.clone(), 411.);
+    assert!(scene.frame.quick_height > 0.);
+    c.request.editor = ime_core::EditorKind::Password;
+    scene.configure(c, 411.);
+    assert_eq!(scene.frame.quick_height, 0.);
+    assert!(scene.quick_emoji.is_empty());
+}
+
+#[test]
+fn grid_and_quick_row_use_the_same_emoji_scale_in_both_orientations() {
+    for width in [320., 411., 891.] {
+        let mut c = config();
+        c.style.key_options.emoji_row = true;
+        let mut previous = (0., usize::MAX);
+        for scale in [0.75, 1., 1.35] {
+            c.style.key_options.emoji_scale = scale;
+            let scene = Scene::new(c.clone(), width);
+            let layout = crate::emoji::EmojiLayout::new(scene.frame, &c.style);
+            assert!(layout.glyph_size > previous.0);
+            assert!(layout.columns() < previous.1);
+            assert!(layout.cell_width >= layout.glyph_size);
+            assert!(layout.cell_height >= layout.glyph_size + 12.);
+            previous = (layout.glyph_size, layout.columns());
+        }
+    }
+}
+
+#[test]
+fn face_tabs_and_grid_share_motion_geometry_and_honor_reduced_motion() {
+    for (width, font, scale) in [(393., 1., 1.), (320., 1.4, 0.), (780., 1., 0.)] {
+        let mut c = config();
+        c.style.font_scale = font;
+        c.style.animator_scale = scale;
+        c.style.viewport_height = 800.;
+        let mut scene = Scene::new(c, width);
+        scene
+            .emoji_picker
+            .attach(Arc::new(ime_engine::SharedInputEngine::new(None).unwrap()));
+        scene.content(SurfaceContent {
+            panel: Panel::Emoji,
+            ..Default::default()
+        });
+        let height = scene.buffer_height();
+        scene.animate(1);
+        scene.command(UiCommand::BrowseKaomoji);
+        scene.animate(17);
+        let view = scene.emoji_picker.view();
+        assert!(view.faces && !view.searching);
+        assert_eq!(view.category, "Classic");
+        assert_eq!(view.items[0].text, ":-)");
+        assert!(scene.key_nodes().is_empty());
+        if scale > 0. {
+            assert!(scene.picker_motion.tab.value > 0. && scene.picker_motion.tab.value < 1.);
+        } else {
+            assert_eq!(scene.picker_motion.tab.value, 1.);
+        }
+        let layout = crate::emoji::EmojiLayout::for_picker(scene.frame, &scene.config.style, &view);
+        let sections = layout.sections(&view, 1.);
+        let tabs = layout.face_tabs(&scene.config.style);
+        assert_eq!(tabs.len(), sections.len());
+        assert!(tabs.windows(2).all(|p| p[0].right == p[1].left));
+        assert!(
+            sections
+                .windows(2)
+                .all(|p| p[0].end == p[1].start && p[0].cells.bottom < p[1].heading.top)
+        );
+        assert_eq!(sections.last().unwrap().end, view.items.len());
+        if width == 393. {
+            assert_eq!(layout.columns(), 4);
+        }
+        scene.candidate_limit = tabs.last().unwrap().right - layout.categories.right;
+        scene.panel_limit = sections.last().unwrap().cells.bottom - layout.grid.bottom;
+        scene.command(UiCommand::EmojiCategory {
+            name: "Shrug".into(),
+        });
+        let i = sections.iter().position(|s| s.category == "Shrug").unwrap();
+        let target = sections[i].heading.top - layout.grid.top - 4.;
+        scene.animate(33);
+        assert_eq!(
+            scene.picker_motion.scrollbar.value,
+            if scale > 0. { 1. } else { 0. }
+        );
+        if scale > 0. {
+            assert!(scene.panel_scroll < target && scene.candidate_scroll > 0.);
+            assert!(
+                scene.picker_motion.indicator.value > 0.
+                    && scene.picker_motion.indicator.value < i as f32
+            );
+        } else {
+            assert_eq!(scene.panel_scroll, target);
+        }
+        for tick in 3..60 {
+            scene.animate(tick * 16 + 1);
+        }
+        assert_eq!(scene.panel_scroll, target);
+        assert_eq!(scene.emoji_picker.view().category, "Shrug");
+        assert_eq!(scene.picker_motion.scrollbar.value, 0.);
+        assert!(tabs[i].right - scene.candidate_scroll <= layout.categories.right + 0.01);
+        assert!(tabs[i].left - scene.candidate_scroll >= layout.categories.left - 0.01);
+        let offsets = (scene.panel_scroll, scene.candidate_scroll);
+        scene.engine_update(
+            1,
+            Arc::new(ime_core::Update {
+                generation: 10,
+                candidates: vec![ime_core::Candidate {
+                    id: "host".into(),
+                    text: "next".into(),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }),
+        );
+        assert_eq!((scene.panel_scroll, scene.candidate_scroll), offsets);
+        assert_eq!(scene.buffer_height(), height);
+        scene.command(UiCommand::BrowseEmoji);
+        assert!(!scene.emoji_picker.view().faces);
+        assert_eq!(scene.panel_scroll, 0.);
+        assert_eq!(scene.candidate_scroll, 0.);
+        assert_eq!(scene.buffer_height(), height);
+        scene.command(UiCommand::BrowseKaomoji);
+        scene.content(SurfaceContent::default());
+        scene.content(SurfaceContent {
+            panel: Panel::Emoji,
+            ..Default::default()
+        });
+        assert!(!scene.emoji_picker.view().faces);
+    }
+}
+
+#[test]
+fn picker_drag_continues_after_original_cell_scrolls_offscreen() {
+    let mut scene = Scene::new(config(), 390.);
+    scene.content(SurfaceContent {
+        panel: Panel::Emoji,
+        ..Default::default()
+    });
+    scene.command(UiCommand::BrowseKaomoji);
+    scene.panel_limit = 2000.;
+    let mut face = node(65000, UiCommand::SelectKaomoji { text: ":-)".into() });
+    face.0.scrollable = true;
+    face.0.top = scene.frame.grid_top + 40.;
+    face.0.bottom = face.0.top + 60.;
+    let y = face.0.top + 30.;
+    set_controls(&mut scene, vec![face]);
+    scene.screen_pointer(
+        PointerEvent::Down {
+            id: 1,
+            x: 22.,
+            y,
+            time: 1,
+        },
+        1,
+    );
+    scene.screen_pointer(
+        PointerEvent::Move {
+            id: 1,
+            x: 22.,
+            y: y - 105.,
+            time: 31,
+        },
+        31,
+    );
+    assert_eq!(scene.panel_scroll, 105.);
+    // The renderer culls the origin as soon as it leaves the viewport.
+    scene.install_controls(Arc::default(), vec![]);
+    scene.screen_pointer(
+        PointerEvent::Move {
+            id: 1,
+            x: 22.,
+            y: y - 155.,
+            time: 50,
+        },
+        50,
+    );
+    assert_eq!(scene.panel_scroll, 155.);
+    let notices = scene.screen_pointer(
+        PointerEvent::Up {
+            id: 1,
+            x: 22.,
+            y: y - 155.,
+            time: 52,
+        },
+        52,
+    );
+    assert!(!notices.iter().any(|n| matches!(n, Notification::Swipe(..))));
+    assert!(scene.scroll_fling.is_some());
 }

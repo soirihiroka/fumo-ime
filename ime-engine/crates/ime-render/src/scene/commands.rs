@@ -32,13 +32,28 @@ impl Scene {
             UiCommand::SearchEmoji => {
                 if !self.emoji_searching() {
                     self.emoji_picker.search(&self.config);
+                    self.picker_motion.enter();
                     self.picker_changed();
                     notices.push(self.geometry_request());
+                }
+            }
+            UiCommand::BrowseKaomoji | UiCommand::BrowseEmoji if !self.emoji_searching() => {
+                let faces = matches!(command, UiCommand::BrowseKaomoji);
+                if self.content.panel == Panel::Emoji && self.emoji_picker.view().faces != faces {
+                    self.emoji_picker.show_faces(faces);
+                    self.picker_motion.change_tab(faces);
+                    self.picker_changed();
+                }
+            }
+            UiCommand::SelectKaomoji { text } => {
+                if self.content.panel == Panel::Emoji && self.emoji_picker.view().faces {
+                    notices.push(self.native_request(ime_engine::Request::InsertKaomoji { text }));
                 }
             }
             UiCommand::BrowseEmoji => {
                 if self.emoji_searching() {
                     self.emoji_picker.browse();
+                    self.picker_motion.enter();
                     self.picker_changed();
                 }
             }
@@ -54,25 +69,7 @@ impl Scene {
                 }
             }
             UiCommand::EmojiCategory { name } => {
-                let scroll = self.candidate_scroll;
-                self.emoji_picker.select_category(&name);
-                self.picker_changed();
-                self.candidate_scroll = scroll;
-                let layout = crate::emoji::EmojiLayout::new(
-                    self.frame,
-                    self.config.style.density,
-                    self.config.style.font_scale,
-                );
-                if let Some(section) = layout
-                    .sections(&self.emoji_picker.view(), self.config.style.density)
-                    .iter()
-                    .find(|s| s.category == name)
-                {
-                    self.panel_scroll =
-                        (section.heading.top - layout.grid.top - 4. * self.config.style.density)
-                            .max(0.)
-                            .min(self.panel_limit);
-                }
+                self.jump_to_category(&name);
             }
             UiCommand::SelectEmoji { text } => {
                 self.emoji_variants = None;
@@ -146,8 +143,9 @@ impl Scene {
                 self.space_language = None;
                 self.japanese_modes = false;
                 self.candidate_menu = None;
-                self.emoji_variants = None;
-                self.panel_scroll = 0.;
+                if self.emoji_variants.take().is_none() {
+                    self.panel_scroll = 0.;
+                }
             }
             UiCommand::ResizeReset => {
                 self.resize_drag = None;
@@ -177,6 +175,10 @@ impl Scene {
         if !was_modal && self.modal() {
             let update = self.interaction.cancel_all();
             notices.extend(self.apply(update, self.last_frame));
+        }
+        if self.emoji_variants.is_none() {
+            self.picker_motion.drag = None;
+            self.picker_motion.hover = None;
         }
         if was_modal || self.modal() {
             self.ui_nodes.clear();

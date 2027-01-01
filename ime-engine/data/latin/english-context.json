@@ -1,0 +1,35 @@
+{
+  "source": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2",
+  "sha256": "5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa",
+  "license": "CC0-1.0",
+  "license_declaration": "https://tatoeba.org/en/downloads",
+  "notice": "ime-engine/licenses/English-Context-NOTICE",
+  "generator": "utils/import_english_context.py",
+  "normalized_sentences": 41513,
+  "held_out_predictions": 24478,
+  "common_voice": {
+    "root": "https://raw.githubusercontent.com/common-voice/common-voice/1617e7b20ac5c8a45b22326bf7e4f7956967cd1a/server/data/en/",
+    "files": {
+      "LICENSE": "bf474cdfd02e162603358e4e3615182018cad27593d2bf5e75ca13e4a5a6af0c",
+      "sentence-collector.txt": "31ac8e200449ebd7aee4a8c6bd16d4dafd076cf11f7c3efe1035f0283712d136",
+      "wiki.en.txt": "438e55e8bc91dfa6cbe098a7233702c6b177c5ae07137a01d66b9c75c9789ae5",
+      "wiki.en.rerun-2021-11.txt": "16647e64ba4124ccfeb7061e88ffb53261a16a15b7c4abcd2122b168b9f29639"
+    },
+    "sources": {
+      "spoken": {
+        "sentences": 61308,
+        "evaluation_targets": 20423
+      },
+      "wiki": {
+        "sentences": 1517425,
+        "evaluation_targets": 28898
+      }
+    },
+    "license": "CC0-1.0",
+    "policy": "Add community counts >=2 and 1 + floor(sqrt(n / 4)) for encyclopedic counts >=8. Deduplicate sentences across sources."
+  },
+  "case_policy": "Pair target retains case with at least 5 training sentences and 90% agreement. Preserve both forms with 90% pair support excluding initial capitals.",
+  "output": "english-context.tsv",
+  "output_sha256": "e863ba824c676b571c514fbd4e37cc1bf9bccfe8a940141f1f847a8d0bbbe83e",
+  "links_before_dictionary_lookup": 336089
+}

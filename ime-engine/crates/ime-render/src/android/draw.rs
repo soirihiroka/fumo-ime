@@ -31,6 +31,7 @@ struct TextKey {
     width: u32,
     lines: usize,
     centered: bool,
+    bold: bool,
     locale: String,
 }
 struct KeyArt {
@@ -197,7 +198,16 @@ impl Painter {
         role: TextRole,
     ) -> &mut Paragraph {
         let locale = role.locale(&self.locale, &self.typing_locale).to_owned();
-        self.paragraph_with_locale(text, size, color, width, lines, centered, &locale)
+        self.paragraph_with_locale(
+            text,
+            size,
+            color,
+            width,
+            lines,
+            centered,
+            &locale,
+            role == TextRole::Correction,
+        )
     }
     fn paragraph_with_locale(
         &mut self,
@@ -208,6 +218,7 @@ impl Painter {
         lines: usize,
         centered: bool,
         locale: &str,
+        bold: bool,
     ) -> &mut Paragraph {
         let key = TextKey {
             text: text.into(),
@@ -216,6 +227,7 @@ impl Painter {
             width: width.max(1.).to_bits(),
             lines,
             centered,
+            bold,
             locale: locale.into(),
         };
         if self.text.len() > 1024 {
@@ -228,6 +240,9 @@ impl Painter {
                 .set_color(Color::from(color))
                 .set_font_families(&["Roboto", "sans-serif"]);
             style.set_locale(locale);
+            if bold {
+                style.set_font_style(FontStyle::bold());
+            }
             let mut paragraph = ParagraphStyle::new();
             paragraph.set_text_style(&style).set_max_lines(lines);
             if ime_core::is_rtl_language(locale) {
@@ -364,12 +379,21 @@ impl Painter {
         // Measure the complete label before layout. Function labels and kana
         // clusters fit their physical cap; they must never turn into an ellipsis.
         let locale = self.typing_locale.clone();
-        let full = self.paragraph_with_locale(text, size, color, 8192., lines, false, &locale);
+        let full =
+            self.paragraph_with_locale(text, size, color, 8192., lines, false, &locale, false);
         let fit = (available_width / full.max_intrinsic_width().max(1.))
             .min(available_height / full.height().max(1.))
             .min(1.);
-        let paragraph =
-            self.paragraph_with_locale(text, size * fit, color, rect.width(), lines, true, &locale);
+        let paragraph = self.paragraph_with_locale(
+            text,
+            size * fit,
+            color,
+            rect.width(),
+            lines,
+            true,
+            &locale,
+            false,
+        );
         paragraph.paint(
             canvas,
             (rect.left, rect.center_y() - paragraph.height() / 2.),
@@ -517,6 +541,7 @@ impl Painter {
         self.media_animating = false;
         self.clauses(canvas, scene, &mut nodes);
         self.toolbar(canvas, scene, &mut nodes);
+        self.quick_emoji(canvas, scene, &mut nodes);
         let unfold = if scene.content.panel == Panel::Keys {
             scene.expanded.clamp(0., 1.)
         } else {
@@ -539,6 +564,15 @@ impl Painter {
         }
         self.panels(canvas, scene, now, &mut nodes);
         self.one_handed_controls(canvas, scene, &mut nodes);
+        let reveal = scene.picker_motion.reveal.value;
+        if reveal < 1. {
+            // Fade the incoming surface without delaying editor input or
+            // applying a second resize to the Android IME window.
+            canvas.draw_rect(
+                Rect::new(0., f.margin, f.width, f.height),
+                &paint(alpha(s.colors.background, (1. - reveal) * 0.8)),
+            );
+        }
         let controls = self.ui_controls.finish();
         let controls_animating = self.ui_ripples(canvas, scene, &controls, now);
         RenderOutput {
@@ -844,7 +878,8 @@ impl Painter {
             let measure = self.typing_text_width(&key.hint, nominal, color);
             let size = nominal * ((width - 4. * d).max(1.) / measure.max(1.)).min(1.);
             let locale = self.typing_locale.clone();
-            let hint = self.paragraph_with_locale(&key.hint, size, color, width, 1, false, &locale);
+            let hint =
+                self.paragraph_with_locale(&key.hint, size, color, width, 1, false, &locale, false);
             // RTL paragraphs already align at the right edge of this width.
             let x = if ime_core::is_rtl_language(&locale) {
                 -2. * d

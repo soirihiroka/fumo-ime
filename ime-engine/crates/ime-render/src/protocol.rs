@@ -79,6 +79,42 @@ impl Default for Palette {
         }
     }
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum UtilityKey {
+    Emoji,
+    Language,
+    None,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+pub struct KeyOptions {
+    pub number_row: bool,
+    pub password_number_row: bool,
+    pub utility: UtilityKey,
+    pub comma: bool,
+    pub period: bool,
+    pub emoji_row: bool,
+    pub symbols_emoji_row: bool,
+    pub emoji_scale: f32,
+    pub personalized_emoji: bool,
+}
+
+impl Default for KeyOptions {
+    fn default() -> Self {
+        Self {
+            number_row: false,
+            password_number_row: true,
+            utility: UtilityKey::Emoji,
+            comma: true,
+            period: true,
+            emoji_row: false,
+            symbols_emoji_row: false,
+            emoji_scale: 1.,
+            personalized_emoji: false,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SurfaceStyle {
     pub colors: Palette,
@@ -117,6 +153,7 @@ pub struct SurfaceStyle {
     pub trail_glow: bool,
     /// App UI locale and Android-resolved strings, independent of the typing locale.
     pub ui_locale: String,
+    pub key_options: KeyOptions,
     pub ui_strings: std::collections::HashMap<String, String>,
 }
 impl SurfaceStyle {
@@ -237,6 +274,8 @@ pub enum UiCommand {
     SelectEmoji { text: String },
     SearchEmoji,
     BrowseEmoji,
+    BrowseKaomoji,
+    SelectKaomoji { text: String },
     ClearEmojiSearch,
     EmojiCategory { name: String },
     ToggleClipboard,

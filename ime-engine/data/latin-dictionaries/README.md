@@ -1,8 +1,8 @@
 # Immutable Latin dictionaries
 
 These 26 FUMOLT01 files contain every entry yielded by the source readers
-for the 26 bundled vocabularies. No new word, flag, shortcut or bigram filtering is
-performed. The earlier source-import caps (notably Romanian 225,000 retained from
+for the 26 bundled vocabularies. English includes the [supplement](../latin/README.md#english-supplement)
+after the original AOSP records. The earlier source-import caps (notably Romanian 225,000 retained from
 1,125,204 upstream words) remain unchanged and are recorded in sources.json.
 Norwegian `no` shares `nb.bin`; default/Brazilian Portuguese uses `pt.bin` and
 European Portuguese uses `pt-PT.bin`.
@@ -25,9 +25,20 @@ expansion and every contextual link. The original v202 reader handles the
 codePointTable remapping before compilation (including Russian); the receipt
 records every original header field and codePointTable length. Compact source
 counts/flags/shortcuts are checked against the existing immutable import receipt.
-All 26 current bundled sources contain zero bigrams; the generic compiler still
-serializes custom AOSP bigrams. Since these bundled files cannot exercise that
-path, synthetic fixtures are required for its validation.
+English adds [continuation counts](../latin/README.md#english-continuation-counts)
+after importing the source words. The compiler resolves words against the
+dictionary and quantizes each count
+with `round(16 * log2(count + 1))`. Prediction and completion read up to 64 links per history.
+Ambiguous contractions use the complete rows to check both spellings.
+Four-byte history keys retain the original
+AOSP bigram format. Eight-byte keys concatenate two big-endian IDs for
+trigrams. Both use the same data section and older readers can still look
+up single-word histories.
+Nine-byte keys use an initial 0xff followed by two big-endian word IDs for
+case-sensitive word pairs. Their values store the UTF-8 pool offset in the
+high 32 bits and the byte length in the low 32 bits. These entries share
+the FST with continuation rows and leave their weights and IDs unchanged.
+Older dictionaries without case pairs still provide single-word spellings.
 
 The binary starts with FUMOLT01, u32LE entry count/max_extra, and 14 pairs of
 u64LE absolute offset/length. Sections are: UTF-8 pool; 13-byte word records;
@@ -46,7 +57,7 @@ runtime retains its complete fallback for requests above 64 results.
 `sources.json` records exact raw/packed and per-section SHA-256 values, full
 upstream metadata, frequency histograms, entry/flag/shortcut/bigram counts,
 gesture/spelling counts, generator hashes and the AOSP Apache-2.0 and HPLT CC0-1.0 provenance.
-The files total 346,571,245 logical bytes. They trade some disk/virtual address
+The receipt also records the total packed size. They trade some disk/virtual address
 space for removing whole-dictionary parsing, trie/FST construction and large
 heap allocation from first input. Normal operation borrows strings and entries
 and keeps only two selected dictionary handles.

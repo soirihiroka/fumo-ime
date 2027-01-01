@@ -17,6 +17,8 @@ cargo test --manifest-path ime-engine/Cargo.toml --workspace --locked
 ```
 
 See [device testing](AGENTS.md#device-testing) before running any live tests.
+Use the [keyboard compatibility checks](android/docs/keyboard-acceptance.md)
+for editor, language, emoji and animation comparisons.
 
 ## Project guide
 

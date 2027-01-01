@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Désactiver le presse-papiers</string>
     <string name="native_turn_clipboard_on">Activer le presse-papiers</string>
     <string name="native_unpin">Désépingler</string>
+    <string name="native_undo_correction">Annuler la correction</string>
+    <string name="native_auto_correction">Correction automatique</string>
     <string name="native_voice_typing">Saisie vocale</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d autocollants</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Aucun emoji récent pour le moment</string>
     <string name="native_emoji_search_unavailable">Recherche d’emojis indisponible</string>
     <string name="native_emoji_search_results">Résultats de recherche</string>
+    <string name="native_face_kaomoji">Kaomojis</string>
+    <string name="native_face_classic">Classiques</string>
+    <string name="native_face_smiling">Sourires</string>
+    <string name="native_face_love">Amour</string>
+    <string name="native_face_hugging">Câlins</string>
+    <string name="native_face_flexing">Muscles</string>
+    <string name="native_face_animals">Animaux</string>
+    <string name="native_face_surprise">Surprise</string>
+    <string name="native_face_dancing">Danse</string>
+    <string name="native_face_shrug">Haussement d’épaules</string>
+    <string name="native_face_table_flip">Table renversée</string>
+    <string name="native_face_disapproval">Désapprobation</string>
+    <string name="native_face_crying">Pleurs</string>
+    <string name="native_face_nervous">Nervosité</string>
+    <string name="native_face_pointers">Pointer</string>
+    <string name="native_face_waving">Salutations</string>
+    <string name="native_face_angry">Colère</string>
+    <string name="native_face_more">Plus</string>
 </resources>

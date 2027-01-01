@@ -29,6 +29,8 @@ import org.furrysoftwarefoundation.fumokeyboard.data.BackspaceSwipeMode
 import org.furrysoftwarefoundation.fumokeyboard.data.ClipboardHistory
 import org.furrysoftwarefoundation.fumokeyboard.data.EnabledKeyboard
 import org.furrysoftwarefoundation.fumokeyboard.data.KeyboardPreferences
+import org.furrysoftwarefoundation.fumokeyboard.core.KeyboardKeys
+import org.furrysoftwarefoundation.fumokeyboard.core.ShortcutKey
 import org.furrysoftwarefoundation.fumokeyboard.data.KeyboardSettings
 import org.junit.After
 import org.junit.Assert.*
@@ -76,6 +78,7 @@ class NativeImeEditorInstrumentedTest {
         context.registerReceiver(receiver,IntentFilter(STATE),Context.RECEIVER_EXPORTED);receiverRegistered=true
         val profiles=listOf(EN,JA,ZH,RU,ES)
         configure {it.copy(enabledKeyboards=profiles,activeKeyboardId=EN.id,autoCorrection=false,personalization=false,
+            keyboardKeys=KeyboardKeys(),nextWordSuggestions=true,emojiSuggestions=true,autoCapitalization=true,doubleSpacePeriod=true,blockPotentiallyOffensive=true,
             contactSuggestions=false,suggestions=true,lowercaseSuggestions=true,swipeTyping=true,heightScale=1f,
             keyPreview=true,sound=false,vibration=false,followSystemTheme=false,darkTheme=false,splitLandscape=false,
             oneHandedMode=org.furrysoftwarefoundation.fumokeyboard.core.OneHandedMode.OFF)}
@@ -507,6 +510,437 @@ class NativeImeEditorInstrumentedTest {
         }
         reset("");type("still");tap("Space");type("working");awaitText("still working")
         saveIme("native-sustained-use")
+    }
+
+    @Test fun optionalRowsAndFooterRespectEditorModes() {
+        mode(InputType.TYPE_CLASS_TEXT, 0)
+        reset("")
+        assertNull(find("1"))
+        val originalSpace = bounds(waitNode("Space"))
+        val initialInset = query().imeBottom
+        configure { it.copy(keyboardKeys = KeyboardKeys(numberRow = true, comma = false,
+            period = false, shortcut = ShortcutKey.LANGUAGE)) }
+        waitNode("Next language")
+        await("Editor receives the taller alphabet before the first tap") { query().imeBottom > initialInset }
+        val row = bounds(waitNode("1"))
+        assertTrue(row.bottom <= bounds(waitNode("q")).top + 1)
+        assertTrue(bounds(waitNode("Space")).width() > originalSpace.width())
+        assertNull(find("Emoji"))
+        assertNull(find(","))
+        assertNull(find("."))
+        tap("q")
+        tap("7")
+        tap("0")
+        awaitText("q70")
+        reset("")
+        accessibleLong("1")
+        assertTrue(currentNode(waitNode("½")).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        awaitText("½")
+        val held = Contacts()
+        held.down(0, center(waitNode("1")))
+        held.move(0, center(waitNode("½")))
+        held.up(0)
+        awaitText("½½")
+        reset("")
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 0)
+        waitNode("@")
+        waitNode(".")
+        configure { it.copy(keyboardKeys = KeyboardKeys(emojiRow = true)) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, 0)
+        waitNode("1")
+        assertNull(find("😂"))
+        type("q70")
+        awaitText("q70")
+        configure { it.copy(keyboardKeys = KeyboardKeys(numberRow = true, passwordNumberRow = false)) }
+        await("Password number row independently disabled") { find("1") == null && find("q") != null }
+        mode(InputType.TYPE_CLASS_NUMBER, 0)
+        waitNode("1")
+        assertNull(find("q"))
+    }
+
+    @Test fun quickEmojiRowCommitsAndSlidesToToneWithoutOpeningPicker() {
+        mode(InputType.TYPE_CLASS_TEXT, 0)
+        reset("")
+        configure { it.copy(keyboardKeys = KeyboardKeys(emojiRow = true)) }
+        val normal = bounds(waitNode("😂"))
+        tap("😂")
+        awaitText("😂")
+        val finger = Contacts()
+        finger.down(0, center(waitNode("👍")))
+        waitNode("Close emoji variants")
+        finger.move(0, center(waitNode("👍🏽")))
+        finger.up(0)
+        awaitText("😂👍🏽")
+        tap("Delete")
+        awaitText("😂")
+        waitNode("q")
+        assertNull(find("Search emoji"))
+        configure { it.copy(keyboardKeys = it.keyboardKeys.copy(emojiScale = 1.35f)) }
+        await("Larger emoji have wider targets") { find("😂")?.let { bounds(it).width() > normal.width() } == true }
+        tap("Numbers and symbols")
+        waitNode("Letters")
+        await("Symbols row is independent") { find("😂") == null }
+        configure { it.copy(keyboardKeys = KeyboardKeys(symbolsEmojiRow = true)) }
+        tap("😂")
+        awaitText("😂😂")
+        tap("Letters")
+        waitNode("q")
+        await("Main row is off") { find("😂") == null }
+    }
+
+    @Test fun strongestNextWordIsCenteredAndSelectable() {
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        reset("how ")
+        type("are")
+        tap("Space")
+        awaitText("how are ")
+        val prediction = bounds(waitNode("you"))
+        assertTrue("The best prediction is in the center", prediction.contains(imeBounds().centerX(), prediction.centerY()))
+        tap("you")
+        await("Centered prediction inserts the selected word") { query().text.trimEnd() == "how are you" }
+    }
+
+    @Test fun englishContextAndTypingControlsAreIndependent() {
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, 0)
+        reset("")
+        type("thank")
+        tap("Space")
+        awaitText("thank ")
+        waitNode("you")
+        tap("you")
+        await("Prediction inserts one word") { query().text.trimEnd() == "thank you" }
+        configure { it.copy(nextWordSuggestions = false, autoCapitalization = false,
+            emojiSuggestions = false, doubleSpacePeriod = false) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 0)
+        reset("")
+        type("thank")
+        tap("Space")
+        awaitText("thank ")
+        await("Next-word suggestions are disabled") { find("you") == null }
+        tap("Space")
+        awaitText("thank  ")
+        type("sob")
+        awaitText("thank  sob")
+        assertNull(find("😭"))
+        reset("")
+        tap("Shift")
+        type("A")
+        awaitText("A")
+        configure { it.copy(autoCapitalization = true, doubleSpacePeriod = true, emojiSuggestions = true) }
+        reset("")
+        type("Sob")
+        waitNode("😭")
+        tap("Space")
+        tap("Space")
+        awaitText("Sob. ")
+        waitNode("A")
+    }
+
+    @Test fun englishContextSupportsContractionsAndEmojiAfterSpace() {
+        configure { it.copy(autoCorrection = true) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, 0)
+        reset("I ")
+        type("cant")
+        tap("Space")
+        awaitText("I can't ")
+        tap("Undo correction")
+        awaitText("I cant")
+        tap("Space")
+        awaitText("I cant ")
+        reset("")
+        type("love")
+        tap("Space")
+        awaitText("love ")
+        tap("🥰")
+        awaitText("love 🥰")
+        tap("Delete")
+        awaitText("love ")
+    }
+
+    @Test fun latinStripBalancesWordsAndEmojiAndCommitsWholePhrases() {
+        configure { it.copy(autoCorrection = true, lowercaseSuggestions = false) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        reset("")
+        type("app")
+        waitNode("\"app\"")
+        assertNull(find("🍎"))
+        assertNull(find("🍏"))
+        type("le")
+        val left = bounds(waitNode("\"apple\""))
+        val centerWord = bounds(waitNode("Apple"))
+        val red = bounds(waitNode("🍎"))
+        val green = bounds(waitNode("🍏"))
+        assertTrue("The two word targets stay wider than each emoji",
+            left.width() > red.width() && centerWord.width() > green.width())
+        assertTrue("Emoji choices fit on the right of the word targets",
+            left.right <= centerWord.left + 1 && centerWord.right <= red.left + 1 &&
+                red.right <= green.left + 1)
+        tap("🍎")
+        awaitText("🍎")
+        tap("Delete")
+        awaitText("")
+        for (append in listOf(false, true)) {
+            reset("keep ")
+            type("ice")
+            tap("Space")
+            type("cream")
+            if (append) tap("Space")
+            val prefix = if (append) "keep ice cream " else "keep "
+            tap("🍨")
+            awaitText(prefix + "🍨")
+            tap("Delete")
+            awaitText(prefix)
+        }
+        reset("")
+        type("pizza")
+        tap("Space")
+        tap("🍕")
+        awaitText("pizza 🍕")
+    }
+
+    @Test fun undoButtonRestoresOriginalWithoutNextWordSuggestions() {
+        configure { it.copy(autoCorrection = true, nextWordSuggestions = false) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, 0)
+        reset("")
+        type("recieve")
+        tap("Space")
+        awaitText("receive ")
+        tap("Undo correction")
+        awaitText("recieve")
+        waitNode("Voice typing")
+        assertNull(find("Undo correction"))
+        tap("Space")
+        awaitText("recieve ")
+    }
+
+    @Test fun englishCaseSuggestionsPreserveLiteralAndRespectTypingSettings() {
+        configure { it.copy(autoCorrection = true, lowercaseSuggestions = false) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        for (expected in listOf("I", "I'm", "Monday", "English", "London", "YouTube",
+                "Instagram", "WhatsApp", "TikTok")) {
+            reset("")
+            type(expected.lowercase().replace("'", ""))
+            waitNode(expected)
+            tap("Space")
+            awaitText("$expected ")
+        }
+        tap("Undo correction")
+        awaitText("tiktok")
+        tap("Space")
+        awaitText("tiktok ")
+        for (choice in listOf("Google", "iPhone", "ChatGPT", "OpenAI", "NASA", "USA",
+                "Apple", "March")) {
+            reset("")
+            type(choice.lowercase())
+            waitNode(choice)
+            tap("Space")
+            awaitText(choice.lowercase() + " ")
+        }
+        reset("use ")
+        type("chatgpt")
+        tap("ChatGPT")
+        awaitText("use ChatGPT ")
+        configure { it.copy(autoCapitalization = false) }
+        reset("")
+        type("monday")
+        waitNode("Monday")
+        tap("Space")
+        awaitText("monday ")
+        configure { it.copy(autoCapitalization = true, lowercaseSuggestions = true) }
+        reset("")
+        type("monday")
+        assertNull(find("Monday"))
+        tap("Space")
+        awaitText("monday ")
+    }
+
+    @Test fun englishContextCapitalizesNamesWithoutRewritingExistingText() {
+        configure { it.copy(autoCorrection = true, lowercaseSuggestions = false) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        reset("")
+        type("the")
+        tap("Space")
+        type("united")
+        await("Screen reader identifies the pending correction") {
+            find("United")?.stateDescription?.toString() == "Auto-correction"
+        }
+        tap("Space")
+        awaitText("the United ")
+        waitNode("States")
+        type("states")
+        tap("Space")
+        awaitText("the United States ")
+        tap("Undo correction")
+        awaitText("the United states")
+        reset("visit ")
+        type("newyork")
+        tap("Space")
+        awaitText("visit New York ")
+        tap("Delete")
+        awaitText("visit newyork")
+        reset("new ")
+        type("york")
+        tap("Space")
+        awaitText("new York ")
+        reset("notes. ")
+        type("united")
+        tap("Space")
+        awaitText("notes. united ")
+        reset("want ")
+        type("togo")
+        tap("Space")
+        awaitText("want to go ")
+        tap("Undo correction")
+        awaitText("want togo")
+        reset("")
+        type("togo")
+        tap("Space")
+        awaitText("Togo ")
+        reset("will ")
+        type("bethe")
+        tap("Space")
+        awaitText("will be the ")
+    }
+
+    @Test fun englishAutocorrectRestoresMissingSpacesAndPreservesCompounds() {
+        configure { it.copy(autoCorrection = true) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        for (expected in listOf("with the", "in the", "thank you", "are you", "of the",
+                "for example", "for the", "how are", "everyday", "without")) {
+            reset("")
+            type(expected.replace(" ", ""))
+            tap("Space")
+            awaitText("$expected ")
+        }
+        reset("works ")
+        type("withthe")
+        tap("Space")
+        awaitText("works with the ")
+        tap("Undo correction")
+        awaitText("works withthe")
+        tap("Space")
+        awaitText("works withthe ")
+    }
+
+    @Test fun englishAutocorrectPreservesNamesAndHonorsUndo() {
+        configure { it.copy(autoCorrection = true) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, 0)
+        reset("")
+        tap("Shift")
+        type("Grok")
+        tap("Space")
+        awaitText("Grok ")
+        type("recieve")
+        tap("Space")
+        awaitText("Grok receive ")
+        tap("Delete")
+        awaitText("Grok recieve")
+        tap("Space")
+        awaitText("Grok recieve ")
+        type("teh")
+        tap("Space")
+        awaitText("Grok recieve the ")
+        reset("")
+        tap("Shift")
+        type("Elon")
+        tap("Space")
+        awaitText("Elon ")
+        configure { it.copy(lowercaseSuggestions = false) }
+        type("lgbtq")
+        tap("LGBTQ")
+        awaitText("Elon LGBTQ ")
+    }
+
+    @Test fun emojiSlideToToneCommitsOnceAndDeletesAsOneGrapheme() {
+        val host = "keep "
+        reset(host)
+        openEmojiSearch()
+        type("thumbs")
+        tap("Space")
+        type("up")
+        val finger = Contacts()
+        finger.down(0, center(waitNode("👍")))
+        waitNode("Close emoji variants")
+        finger.move(0, center(waitNode("👍🏽")))
+        assertEquals(host, query().text)
+        finger.up(0)
+        awaitText(host + "👍🏽")
+        tap("Back to emoji")
+        tap("Delete")
+        awaitText(host)
+        tap("Back to keyboard")
+    }
+
+    @Test fun kaomojiTabScrollsCommitsAndReturnsToEmoji() {
+        fun press(label: String) {
+            val finger = Contacts()
+            finger.down(0, center(waitNode(label)))
+            finger.up(0)
+        }
+        val prefix = "hello "
+        reset(prefix)
+        val normalHeight = imeBounds().height()
+        tap("Emoji")
+        waitNode("Search emoji")
+        await("Picker window and controls have expanded together") {
+            val window = imeBounds()
+            window.height() > normalHeight && window.top == bounds(waitNode("Back to keyboard")).top
+        }
+        val tray = imeBounds()
+        press("Kaomoji")
+        await("Classic text faces start selected") { find("Classic")?.isSelected == true }
+        assertEquals(tray, imeBounds())
+        assertTrue(waitNode("Kaomoji").isSelected)
+        assertNull(find("Search emoji"))
+        assertEquals(prefix, query().text)
+        press(":-)")
+        awaitText(prefix + ":-)")
+        press("Delete")
+        awaitText(prefix + ":-")
+        press("Love")
+        await("Scrolling reaches Love") { find("Love")?.isSelected == true && find("(♡‿♡)") != null }
+        automation.waitForIdle(130, 2_000)
+        press("(♡‿♡)")
+        val text = prefix + ":-(♡‿♡)"
+        awaitText(text)
+        val groups = listOf("Classic","Smiling","Love","Hugging","Flexing","Animals","Surprise","Dancing","Shrug")
+        for (step in 0 until 6) {
+            if (find("Shrug") != null) break
+            val visible = groups.firstNotNullOf { find(it) }
+            assertTrue(visible.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+            await("Horizontal category scroll advances") { find("Shrug") != null || find(nodeLabel(visible)) == null }
+        }
+        tap("Shrug")
+        val shrug = """¯\_(ツ)_/¯"""
+        await("Shrug is selected") { find("Shrug")?.isSelected == true && find(shrug) != null }
+        automation.waitForIdle(130, 2_000)
+        press(shrug)
+        awaitText(text + shrug)
+        automation.waitForIdle(130, 2_000)
+        assertTrue("Editor updates keep the selected category in view", find("Shrug")?.isSelected == true)
+        press("Emoji")
+        waitNode("Search emoji")
+        assertNull(find("Classic"))
+        assertEquals(tray, imeBounds())
+        press("Kaomoji")
+        waitNode("Classic")
+        // Drag the first row above the viewport, then reverse while still
+        // holding. The cell should reappear without committing anything.
+        val origin = center(waitNode(":-)"))
+        val drag = Contacts()
+        drag.down(0, origin)
+        drag.move(0, PointF(origin.x, tray.top + 2 * density))
+        await("Starting row scrolls out") { find(":-)") == null }
+        drag.move(0, origin)
+        await("Same contact can bring the row back") { find(":-)") != null }
+        drag.up(0)
+        press("ABC")
+        waitNode("q")
+        awaitText(text + shrug)
     }
 
     @Test fun emojiPickerSearchCategoriesVariantsAndEmptyStates(){
@@ -1311,8 +1745,21 @@ class NativeImeEditorInstrumentedTest {
                 // already report the final height; reject that transient too.
                 val physicallyVisible=!physicalKey||displayBounds.contains(r)&&
                     (windowBounds?.bottom?:Int.MAX_VALUE)<=displayBounds.bottom+2
+                // A stale window transform can shift an interior key by a
+                // whole row while it still lies inside the visible keyboard.
+                // Check the native window coordinates against the independently
+                // projected screen coordinates, including on password exit.
+                val projected = if (imeTarget && physicalKey && sourceClass == "android.widget.Button") {
+                    val local = Rect().also(node::getBoundsInWindow)
+                    val parent = node.parent
+                    val host = Rect()
+                    parent?.getBoundsInWindow(host)
+                    !local.isEmpty && !host.isEmpty &&
+                        kotlin.math.abs((host.bottom - local.bottom) - (displayBounds.bottom - r.bottom)) <= 2
+                } else true
                 if(window!=null&&r.width()>0&&r.height()>0&&(!imeTarget||
-                    window.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD&&requireNotNull(windowBounds).contains(r)&&(!physicalKey||r.top>=contentTop-1&&physicallyVisible)))return node
+                    window.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD&&requireNotNull(windowBounds).contains(r)&&
+                    (!physicalKey||r.top>=contentTop-1&&physicallyVisible&&projected)))return node
             }
             // Window moves/retired virtual IDs require a new platform query,
             // rather than replaying cached coordinates or delaying input.

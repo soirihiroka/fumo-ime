@@ -8,6 +8,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import kotlinx.coroutines.flow.first
+import org.furrysoftwarefoundation.fumokeyboard.core.KeyboardKeys
+import org.furrysoftwarefoundation.fumokeyboard.core.ShortcutKey
+import org.furrysoftwarefoundation.fumokeyboard.data.KeyboardPreferences
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -96,6 +100,38 @@ class SettingsActivityNavigationTest {
                 compose.onNodeWithText(label).assertIsSelected()
             }
         } finally {kotlinx.coroutines.runBlocking {preferences.update {current->original.copy(heightRevision=current.heightRevision)}}}
+    }
+
+    @Test fun appearanceKeyOptionsPersistAndEmojiSizeCanBeReset() {
+        val preferences = KeyboardPreferences(compose.activity)
+        fun keys() = runBlocking { preferences.settings.first().keyboardKeys }
+        val previous = keys()
+        fun click(label: String) {
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
+            compose.onNodeWithText(label).performScrollTo().performClick()
+        }
+        try {
+            runBlocking { preferences.update { it.copy(keyboardKeys = KeyboardKeys()) } }
+            compose.onNodeWithText("Appearance").performScrollTo().performClick()
+            click("Number row")
+            click("Language switch key")
+            compose.waitUntil(5_000) { keys().shortcut == ShortcutKey.LANGUAGE }
+            compose.onNodeWithText("Emoji key").assertIsOff()
+            click("Emoji key")
+            click("Emoji row on symbols keyboard")
+            click("Emoji quick-access row")
+            compose.onNodeWithContentDescription("Emoji size").performScrollTo()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(1.25f) }
+            val expected = KeyboardKeys(numberRow = true, emojiRow = true, symbolsEmojiRow = true, emojiScale = 1.25f)
+            compose.waitUntil(5_000) { keys() == expected }
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithText("Appearance").performScrollTo().performClick()
+            click("Reset size")
+            compose.waitUntil(5_000) { keys() == expected.copy(emojiScale = 1f) }
+            compose.onNodeWithText("Reset size").assertIsNotEnabled()
+        } finally {
+            runBlocking { preferences.update { it.copy(keyboardKeys = previous) } }
+        }
     }
 
     @Test fun swipeTrailAppearanceHasPreviewAndPersistsSelections() {

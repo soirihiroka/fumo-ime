@@ -35,6 +35,25 @@ LEGACY = {
     "ja_JP:gojuon": 1005,
 }
 NATIVE = {
+    "en_GB": "English (UK)",
+    "en_AU": "English (Australia)",
+    "en_CA": "English (Canada)",
+    "en_IN": "English (India)",
+    "en_KE": "English (Kenya)",
+    "en_NG": "English (Nigeria)",
+    "en_PH": "English (Philippines)",
+    "en_ZA": "English (South Africa)",
+    "es_AR": "Español (Argentina)",
+    "es_US": "Español (Estados Unidos)",
+    "fr_BE": "Français (Belgique)",
+    "fr_CA": "Français (Canada)",
+    "fr_CH": "Français (Suisse)",
+    "de_CH": "Deutsch (Schweiz)",
+    "it_CH": "Italiano (Svizzera)",
+    "nl_BE": "Nederlands (België)",
+    "ro_MD": "Română (Republica Moldova)",
+    "ar_EG": "العربية (مصر)",
+    "ar_MA": "العربية (المغرب)",
     "he_IL": "עברית",
     "ar_SA": "العربية",
     "hi_IN": "हिन्दी",
@@ -88,10 +107,10 @@ LAYOUT = {
 
 
 def label(locale, scheme):
-    if scheme == "qwerty" and locale in {"he_IL", "ar_SA", "hi_IN"}:
-        return {"he_IL": "עברית", "ar_SA": "العربية", "hi_IN": "देवनागरी · InScript"}[
-            locale
-        ]
+    if scheme == "qwerty" and locale.startswith("ar_"):
+        return "العربية"
+    if scheme == "qwerty" and locale in {"he_IL", "hi_IN"}:
+        return {"he_IL": "עברית", "hi_IN": "देवनागरी · InScript"}[locale]
     if scheme == "qwerty":
         return (
             "ローマ字 · QWERTY"
@@ -256,6 +275,25 @@ def main():
             )
     lines.append("</input-method>")
     XML.write_text("\n".join(lines) + "\n")
+    # All alphabetic keyboards have a spelling pack. Multiple layouts of
+    # the same locale share a single spell checker and personal vocabulary.
+    spell = ET.Element("spell-checker", {a("label"): "@string/spellchecker_name"})
+    for locale in dict.fromkeys(loc for loc, _ in profiles):
+        if locale.startswith(("zh_", "ja_", "ko_")):
+            continue
+        key = "spelling_" + locale.lower()
+        ET.SubElement(
+            resources, "string", {"name": key, "translatable": "false"}
+        ).text = NATIVE[locale]
+        ET.SubElement(
+            spell, "subtype", {a("label"): "@string/" + key, a("subtypeLocale"): locale}
+        )
+    ET.indent(spell, space="    ")
+    XML.with_name("spellchecker.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        + ET.tostring(spell, encoding="unicode")
+        + "\n"
+    )
     ET.indent(resources, space="    ")
     STRINGS.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'

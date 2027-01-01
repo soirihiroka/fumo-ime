@@ -41,12 +41,26 @@ class RustIme(private val context: Context,private val storageNamespace:String="
     private var currentGeneration=0L
     fun nativeInput(token: ULong): EngineUpdate = uniffi.ime_render.processNativeEditorInput(token, sharedHandle,currentGeneration).toAndroid()
 
-    fun configure(suggestions: Boolean, personalizedSuggestions: Boolean, autoCorrection: Boolean, lowercaseSuggestions: Boolean = false): EngineUpdate =
+    fun configure(
+        suggestions: Boolean,
+        personalizedSuggestions: Boolean,
+        autoCorrection: Boolean,
+        lowercaseSuggestions: Boolean = false,
+        nextWordSuggestions: Boolean = true,
+        emojiSuggestions: Boolean = true,
+        doubleSpacePeriod: Boolean = true,
+        blockPotentiallyOffensive: Boolean = true,
+        autoCapitalization: Boolean = true,
+    ): EngineUpdate =
         update(Request.Configure(defaultSettings().copy(
             suggestions = suggestions,
-            nextWordPredictions = suggestions,
+            nextWordPredictions = suggestions && nextWordSuggestions,
+            emojiSuggestions = emojiSuggestions,
+            doubleSpacePeriod = doubleSpacePeriod,
+            blockPotentiallyOffensive = blockPotentiallyOffensive,
             personalizedSuggestions = personalizedSuggestions,
             autoCorrection = autoCorrection,
+            autoCapitalization = autoCapitalization,
             candidateCount = 48uL,
             lowercaseSuggestions = lowercaseSuggestions,
         )))

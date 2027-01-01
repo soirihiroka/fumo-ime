@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">클립보드 끄기</string>
     <string name="native_turn_clipboard_on">클립보드 켜기</string>
     <string name="native_unpin">고정 해제</string>
+    <string name="native_undo_correction">수정 취소</string>
+    <string name="native_auto_correction">자동 수정</string>
     <string name="native_voice_typing">음성입력</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">스티커 %1$d개</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">아직 최근 사용한 이모지가 없습니다</string>
     <string name="native_emoji_search_unavailable">이모지 검색을 사용할 수 없습니다</string>
     <string name="native_emoji_search_results">검색 결과</string>
+    <string name="native_face_kaomoji">카오모지</string>
+    <string name="native_face_classic">기본</string>
+    <string name="native_face_smiling">미소</string>
+    <string name="native_face_love">사랑</string>
+    <string name="native_face_hugging">포옹</string>
+    <string name="native_face_flexing">근육</string>
+    <string name="native_face_animals">동물</string>
+    <string name="native_face_surprise">놀람</string>
+    <string name="native_face_dancing">춤</string>
+    <string name="native_face_shrug">어깨 으쓱</string>
+    <string name="native_face_table_flip">밥상 뒤집기</string>
+    <string name="native_face_disapproval">못마땅함</string>
+    <string name="native_face_crying">울음</string>
+    <string name="native_face_nervous">긴장</string>
+    <string name="native_face_pointers">가리키기</string>
+    <string name="native_face_waving">손 흔들기</string>
+    <string name="native_face_angry">화남</string>
+    <string name="native_face_more">더보기</string>
 </resources>

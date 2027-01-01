@@ -14,6 +14,7 @@ impl Scene {
         };
         let direction = if forward { 1. } else { -1. };
         self.scroll_fling = None;
+        self.picker_motion.stop_jump();
         match geometry.layer {
             crate::ui::ScrollLayer::Candidates | crate::ui::ScrollLayer::CandidatesRtl => {
                 self.candidate_scroll = (self.candidate_scroll + self.frame.width * 0.8 * direction)

@@ -53,6 +53,23 @@ impl Painter {
             });
             let layout = crate::emoji::ToneLayout::new(viewport, anchor, emoji.variants.len(), d);
             let r = bounds(layout.body);
+            // Expand from the held cell. Use the same transform for input.
+            let t = scene.picker_motion.tones.value;
+            let scale = 0.84 + 0.16 * t;
+            let pivot = (
+                (anchor.left + anchor.right) * 0.5,
+                (anchor.top + anchor.bottom) * 0.5,
+            );
+            let offset = (pivot.0 * (1. - scale), pivot.1 * (1. - scale));
+            canvas.save();
+            canvas.translate(offset);
+            canvas.scale((scale, scale));
+            self.ui_controls.push_transform(UiTransform {
+                translate_x: offset.0,
+                translate_y: offset.1,
+                scale_x: scale,
+                scale_y: scale,
+            });
             canvas.draw_round_rect(r, 24. * d, 24. * d, &paint(s.colors.cap));
             self.ui_controls.push_clip(round_mask(r, 24. * d));
             let close = bounds(layout.close);
@@ -83,7 +100,18 @@ impl Painter {
                 .enumerate()
             {
                 let r = bounds(cell);
-                self.label(canvas, variant, r, 28. * d, s.colors.foreground, 1);
+                let hovered = scene.picker_motion.hover == Some(index);
+                if hovered {
+                    canvas.draw_round_rect(r, 14. * d, 14. * d, &paint(s.colors.primary_container));
+                }
+                self.label(
+                    canvas,
+                    variant,
+                    r,
+                    if hovered { 32. } else { 28. } * d,
+                    s.colors.foreground,
+                    1,
+                );
                 nodes.push((
                     SemanticNode {
                         id: 8100 + index as u32,
@@ -111,6 +139,8 @@ impl Painter {
                     s.colors.foreground,
                 );
             }
+            self.ui_controls.pop_transform();
+            canvas.restore();
             self.ui_controls.pop_clip();
         }
     }

@@ -1,6 +1,6 @@
 {
   "format": "FUMOLT01 +u32LE count/max_extra +14(offsetu64LE,lenu64LE) sections; typed13-byte word records and immutable FSTs",
-  "license": "Apache-2.0 and CC0-1.0; see each dictionary upstream_provenance",
+  "license": "Apache-2.0, CC0-1.0 and English-Supplement-NOTICE; see upstream_provenance",
   "notice": {
     "path": "ime-engine/licenses/LatinIME-NOTICE",
     "bytes": 10752,
@@ -28,13 +28,23 @@
   "generator_sources": [
     {
       "path": "utils/compile_latin_dictionaries.py",
-      "bytes": 9146,
-      "sha256": "d7945381d9faf2e7a9157c49531751aacb53e5341e47b2663964ab9b57a93e15"
+      "bytes": 11496,
+      "sha256": "dfdba26477efd7014ce849be04c8d5dd447399c3d0400249dfd210ce22d9d9a4"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/dictionary.rs",
+      "bytes": 40691,
+      "sha256": "e266e6aedca738074bc4702734d7d5a10843414169118410e996a4cc600e0380"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/packed.rs",
+      "bytes": 13865,
+      "sha256": "282f86ab96f2e6e1ede89e62e8b06b4d1784a549478700d5544da12b9682beb2"
     },
     {
       "path": "ime-engine/crates/ime-latin/src/packed_compile.rs",
-      "bytes": 14459,
-      "sha256": "fb0b5df885fe63b23e07c7e6338422afeea702b64451627ecdb0ea038f2623dc"
+      "bytes": 15521,
+      "sha256": "af432b6f845f26195141040161196279ec6f3bcac11cadc1499d374c20abbe46"
     },
     {
       "path": "ime-engine/crates/ime-latin/examples/compile_latin_dictionaries.rs",
@@ -85,32 +95,54 @@
         "bytes": 1070485,
         "sha256": "581e0a428fff00d4ac574866596d6de9408bb76d1ce9626e34c887113713253f",
         "upstream_verified": true,
-        "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_en.dict?format=TEXT"
+        "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_en.dict?format=TEXT",
+        "context": {
+          "path": "ime-engine/data/latin/english-context.tsv",
+          "bytes": 5347180,
+          "sha256": "e863ba824c676b571c514fbd4e37cc1bf9bccfe8a940141f1f847a8d0bbbe83e"
+        },
+        "context_provenance": {
+          "path": "ime-engine/data/latin/english-context.json",
+          "bytes": 1694,
+          "sha256": "0d378d0e1e4197a5e6eb62a5189f07519c229ce4ce7edf545ed33e7560f9d9d9"
+        },
+        "supplement": {
+          "path": "ime-engine/data/latin/supplement_en.dict",
+          "bytes": 2209111,
+          "sha256": "95865923031242e6b3763465393b019e27fd9aa1f0c078b9ff79ced7ceb309f4"
+        },
+        "provenance": {
+          "path": "ime-engine/data/latin/supplement-en-sources.json",
+          "bytes": 2914,
+          "sha256": "c036cbbabda4a91a050fab28b2845f2c634a785a4d8fc9269d30d822b07c750f"
+        }
       },
       "packed": {
         "path": "ime-engine/data/latin-dictionaries/en.bin",
-        "bytes": 10275536,
-        "sha256": "f50ac020e26bc8b061f668d512b07124ba73072ebba759d110d652b0330f35a9",
-        "entry_count": 165544,
+        "bytes": 16167675,
+        "sha256": "38d56d6742334fed29806d8245b3460855481145e25fd494a4ec69194495593c",
+        "entry_count": 211719,
         "max_extra": 0,
         "source_metrics": {
-          "entries": 165544,
-          "offensive": 1352,
+          "entries": 211719,
+          "offensive": 1370,
           "not_word": 46,
           "shortcuts": 99,
-          "bigrams": 0,
-          "folded_groups": 161165,
-          "contraction_groups": 29043,
-          "gesture_nodes": 373236,
-          "gesture_terminals": 160637,
+          "bigrams": 195070,
+          "trigrams": 136997,
+          "case_pairs": 591,
+          "folded_groups": 207340,
+          "contraction_groups": 29125,
+          "gesture_nodes": 474209,
+          "gesture_terminals": 206502,
           "gesture_initials": 26,
-          "gesture_endpoint_groups": 649,
+          "gesture_endpoint_groups": 664,
           "max_extra": 0,
-          "completion_prefixes": 1051,
-          "case_variant_groups": 161165
+          "completion_prefixes": 1270,
+          "case_variant_groups": 207340
         },
         "frequency_histogram": {
-          "25": 2853,
+          "25": 36028,
           "196": 3,
           "208": 1,
           "0": 424,
@@ -134,7 +166,7 @@
           "61": 1571,
           "56": 1716,
           "55": 1922,
-          "65": 1620,
+          "65": 14620,
           "64": 1614,
           "67": 1562,
           "86": 1018,
@@ -313,80 +345,80 @@
             "links": 99
           },
           "bigram_data": {
-            "source_entries": 0,
-            "links": 0
+            "source_entries": 72352,
+            "links": 332067
           }
         },
         "sections": {
           "utf8_pool": {
             "offset": 240,
-            "bytes": 1712575,
-            "sha256": "e032d1ce7afa8198a3d98de4dd2759f9f60edfb99e031750b424bc6856a28e96"
+            "bytes": 2198916,
+            "sha256": "29b30ec57a971e17968af507d41b41ab2b5b8c3c21cef6d7b6bdc9ab12ec5afb"
           },
           "word_records": {
-            "offset": 1712815,
-            "bytes": 2152072,
-            "sha256": "e9147cb84c4b6c739890b5038ba5db951420bd40b5c895faed6d2f38e206638d"
+            "offset": 2199156,
+            "bytes": 2752347,
+            "sha256": "25a14773e6af30b277b5391ae1b07c11f16ab79b2a54b804dc76be654acd47b5"
           },
           "folded_words_fst": {
-            "offset": 3864887,
-            "bytes": 1031583,
-            "sha256": "a36285517b52f45b9e3965ba624cec7e71f5ac0a9589b6be63e539636c56a602"
+            "offset": 4951503,
+            "bytes": 1476783,
+            "sha256": "ac7a94762338d0c78b6dfcdbfb616aa6e3e34674119e42cccebde30ba8cfd866"
           },
           "grouped_ids": {
-            "offset": 4896470,
-            "bytes": 1725644,
-            "sha256": "5b1a3ac3845964b1c0edb3013519253d97af454db09b0315b54c5d4709cfec62"
+            "offset": 6428286,
+            "bytes": 2183720,
+            "sha256": "4d9b026b0230f0a9a88ce15ebaf7af7574af2d7841a4236a51e92da94724e570"
           },
           "contractions_fst": {
-            "offset": 6622114,
-            "bytes": 269990,
-            "sha256": "7e5f055369b796b99ee4bea527ef20cb1cd7666eb5b315f6c757454e0626aadd"
+            "offset": 8612006,
+            "bytes": 271125,
+            "sha256": "da5cd26c6fed5b0f4f0b8610471c7c4f33b221298717fa6949d84bd0a4767eb2"
           },
           "gesture_prefix_fst": {
-            "offset": 6892104,
-            "bytes": 1299538,
-            "sha256": "628b323a134858776f164fd2934c47b3cc067f69a6dc734b18edad6da015696d"
+            "offset": 8883131,
+            "bytes": 1864911,
+            "sha256": "e1e5f66f38bd035794edebc13521be42d13600d0f20bd57aac7630c952d9ce76"
           },
           "gesture_terminals_fst": {
-            "offset": 8191642,
-            "bytes": 1041796,
-            "sha256": "388356c11b4a8623d747fc9f26c674e15f82edd1e4b6ec1cf9399acfb9220707"
+            "offset": 10748042,
+            "bytes": 1421462,
+            "sha256": "a6475fdda2afc8e7eaceeac9a4d38c41eb29c61aedf29a86a86e866f5ff9bd80"
           },
           "gesture_initials_fst": {
-            "offset": 9233438,
-            "bytes": 3672,
-            "sha256": "b3c0793eddb9445cf4669c0f15e2c0f2c78a12f6dbcc8f96028fa1d3286bd71b"
+            "offset": 12169504,
+            "bytes": 3670,
+            "sha256": "3e4300632da120d26c00667996f33e9222d70eef39d3d6356223a48f42829ad5"
           },
           "common_safe": {
-            "offset": 9237110,
+            "offset": 12173174,
             "bytes": 256,
             "sha256": "df125ba681c0e48c1a7650962b34e1a5894ff3c028ef701d7c757780cf53e3f8"
           },
           "common_all": {
-            "offset": 9237366,
+            "offset": 12173430,
             "bytes": 256,
             "sha256": "df125ba681c0e48c1a7650962b34e1a5894ff3c028ef701d7c757780cf53e3f8"
           },
           "shortcut_fst": {
-            "offset": 9237622,
-            "bytes": 1036786,
-            "sha256": "7452c5766936caf37420f64bd4a21ea459add2738b0033d17907d12ad7340900"
+            "offset": 12173686,
+            "bytes": 1483706,
+            "sha256": "fb84e04a44e9cfaa2f1cefbd262372da78864d8ef23bbb95823cb4a9f596282b"
           },
           "shortcut_data": {
-            "offset": 10274408,
+            "offset": 13657392,
             "bytes": 1089,
             "sha256": "71c0d0c0d94495d514e9dfc599783af3e6f9dab65428514f88703d1829f45b73"
           },
           "bigram_fst": {
-            "offset": 10275497,
-            "bytes": 39,
-            "sha256": "037bb2d762b9fe609608d11f8c665ab3aad3dcb3936ead915e6618c7c82d48f9"
+            "offset": 13658481,
+            "bytes": 559451,
+            "sha256": "f8a1958374629882e81f6224cd91c88af23bda6fc85e147f6a5be3f4d0db4d06"
           },
           "bigram_data": {
-            "offset": 10275536,
-            "bytes": 0,
-            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "offset": 14217932,
+            "bytes": 1949743,
+            "sha256": "e068262af82061def81c5a14679cdeaa76e5522aa9fd08b0fd9cf447bd9b27b4"
           }
         }
       }
@@ -7680,5 +7712,5 @@
       }
     }
   },
-  "total_packed_bytes": 346571245
+  "total_packed_bytes": 352463384
 }

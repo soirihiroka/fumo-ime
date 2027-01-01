@@ -1,6 +1,6 @@
 //! Pure-Rust alphabetic input engine and dictionary readers.
 //!
-//! Sources are Apache-2.0 AOSP LatinIME dictionaries and CC0-1.0 HPLT vocabulary.
+//! Sources include AOSP LatinIME, HPLT and the English supplement. See data/latin.
 //! They are decoded directly in Rust; no LatinIME native decoder is loaded.
 
 mod dictionary;

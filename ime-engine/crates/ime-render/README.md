@@ -68,6 +68,21 @@ pass through the Android host editor. Only a selected emoji creates an ordinary
 host edit token; recents remain in the existing Rust engine store. Android supplies
 panel navigation and localized strings, with no emoji result/state DTOs.
 
+The quick row and the picker share Unicode metadata, variant selection and
+insertion. The quick row and search results occupy the same vertical slot.
+The portrait tray reserves space for the optional rows before they appear.
+Android measures the visible keyboard for editor insets and bottom-aligns the
+larger backing surface. This keeps the keys anchored while the toolbar moves
+and avoids replacing the surface during the transition.
+
+The text-face tab uses the same grid, scroll positions and category animation
+as Unicode emoji. Its sections come from `ime-emoji/src/expressions/faces.rs`.
+It groups the existing packed entries by mood and supplements them with
+project-authored text faces. Selection validates the entire string before
+committing it after any composition. It never writes to Unicode emoji history.
+A drag that crosses the movement threshold belongs to the viewport so it
+continues after the originating item is culled.
+
 Control registration is one-to-one between semantic node and stable identity.
 Replacing a provisional registration removes its old hit mask and order entry;
 reordering a stable identity removes its old semantic alias. Frames are accepted

@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Sluk udklipsholderen</string>
     <string name="native_turn_clipboard_on">Tænd klippebordet</string>
     <string name="native_unpin">Frigør</string>
+    <string name="native_undo_correction">Fortryd rettelse</string>
+    <string name="native_auto_correction">Autokorrektion</string>
     <string name="native_voice_typing">Stemmeindtastning</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d klistermærker</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Ingen nylige emojis endnu</string>
     <string name="native_emoji_search_unavailable">Emojisøgning er ikke tilgængelig</string>
     <string name="native_emoji_search_results">Søgeresultater</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klassisk</string>
+    <string name="native_face_smiling">Smil</string>
+    <string name="native_face_love">Kærlighed</string>
+    <string name="native_face_hugging">Kram</string>
+    <string name="native_face_flexing">Muskler</string>
+    <string name="native_face_animals">Dyr</string>
+    <string name="native_face_surprise">Overraskelse</string>
+    <string name="native_face_dancing">Dans</string>
+    <string name="native_face_shrug">Skuldertræk</string>
+    <string name="native_face_table_flip">Vælt bordet</string>
+    <string name="native_face_disapproval">Misbilligelse</string>
+    <string name="native_face_crying">Gråd</string>
+    <string name="native_face_nervous">Nervøs</string>
+    <string name="native_face_pointers">Pege</string>
+    <string name="native_face_waving">Vinke</string>
+    <string name="native_face_angry">Vred</string>
+    <string name="native_face_more">Flere</string>
 </resources>

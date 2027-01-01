@@ -65,19 +65,23 @@ fn emoji_browse_matches_measured_phone_tray_and_keeps_landscape_compact() {
     c.style.viewport_height = 2160.;
     c.style.status_top = 77.;
     let mut scene = Scene::new(c.clone(), 1080.);
+    let buffer = scene.buffer_height();
     assert_eq!(scene.frame.height.ceil() - scene.frame.margin, 833.);
     scene.content(SurfaceContent {
         panel: Panel::Emoji,
         ..Default::default()
     });
     assert_eq!(scene.frame.height.ceil() - scene.frame.margin, 1174.);
+    assert_eq!(scene.buffer_height(), buffer);
     assert_eq!(scene.overlay_inset(), 0.);
     scene.command(UiCommand::SearchEmoji);
     let search_height = scene.frame.height;
+    assert_eq!(scene.buffer_height(), buffer);
     assert!(search_height < 1350.);
     assert_eq!(scene.frame.search_height, 121.);
     scene.command(UiCommand::BrowseEmoji);
     assert_eq!(scene.frame.height.ceil() - scene.frame.margin, 1174.);
+    assert_eq!(scene.buffer_height(), buffer);
     scene.content(SurfaceContent::default());
     assert_eq!(scene.frame.height.ceil() - scene.frame.margin, 833.);
     c.style.screen_width_dp = 786;
@@ -246,4 +250,54 @@ fn native_owner_drop_cleans_all_unconsumed_work_without_touching_another_surface
     let registry = inputs().lock().unwrap();
     assert!(!registry.owner_tokens.contains_key(&owner));
     assert!(registry.contains_key(&other));
+}
+
+#[test]
+fn one_gpu_buffer_across_optional_rows_and_picker_pages() {
+    for (letters, symbols) in [(true, false), (false, true), (true, true)] {
+        for landscape in [false, true] {
+            let mut c = config();
+            c.style.key_options.number_row = true;
+            c.style.key_options.emoji_row = letters;
+            c.style.key_options.symbols_emoji_row = symbols;
+            c.style.density = 2.75;
+            c.style.viewport_height = if landscape { 1080. } else { 2160. };
+            c.style.status_top = 77.;
+            if landscape {
+                c.style.screen_width_dp = 786;
+                c.style.screen_height_dp = 392;
+            }
+            let width = if landscape { 2160. } else { 1080. };
+            let mut initial = c.clone();
+            initial.style.key_options = Default::default();
+            let mut scene = Scene::new(initial, width);
+            let buffer = scene.buffer_height();
+            scene.configure(c.clone(), width);
+            assert_eq!(
+                scene.buffer_height(),
+                buffer,
+                "enabling rows must not move the backing surface"
+            );
+            for page in [ime_layout::Page::Symbols, ime_layout::Page::Letters] {
+                c.request.page = page;
+                scene.configure(c.clone(), width);
+                assert_eq!(scene.buffer_height(), buffer);
+                let keyboard = scene.frame.height;
+                scene.content(SurfaceContent {
+                    panel: Panel::Emoji,
+                    ..Default::default()
+                });
+                assert_eq!(scene.buffer_height(), buffer);
+                scene.command(UiCommand::SearchEmoji);
+                assert_eq!(scene.buffer_height(), buffer);
+                assert_eq!(scene.frame.quick_height, 0.);
+                assert_eq!(scene.frame.search_height, 121.);
+                assert_eq!(scene.layout.rows.len(), 5);
+                scene.command(UiCommand::BrowseEmoji);
+                assert_eq!(scene.buffer_height(), buffer);
+                scene.content(SurfaceContent::default());
+                assert_eq!(scene.frame.height, keyboard);
+            }
+        }
+    }
 }

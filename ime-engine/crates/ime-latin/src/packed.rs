@@ -3,6 +3,14 @@ use crate::{LexicalEntry, dictionary::EntryView};
 use fst::raw;
 use std::slice;
 pub(crate) const SECTION_COUNT: usize = 14;
+// Nine bytes distinguish surface spellings from four- and eight-byte
+// continuation rows. Older dictionaries simply have no such keys.
+pub(crate) fn case_key((left, right): (usize, usize)) -> [u8; 9] {
+    let mut key = [0xff; 9];
+    key[1..5].copy_from_slice(&(left as u32).to_be_bytes());
+    key[5..].copy_from_slice(&(right as u32).to_be_bytes());
+    key
+}
 const HEADER: usize = 16 + SECTION_COUNT * 16;
 pub(crate) fn u32_at(data: &[u8], at: usize) -> u32 {
     u32::from_le_bytes(data[at..at + 4].try_into().unwrap())
@@ -150,9 +158,20 @@ impl PackedDictionary {
         Some(ids)
     }
     pub fn next(&self, id: usize) -> Bigrams<'_> {
+        self.context_row(&(id as u32).to_be_bytes())
+    }
+    pub fn next_pair(&self, first: usize, second: usize) -> Bigrams<'_> {
+        let key = ((first as u64) << 32) | second as u64;
+        self.context_row(&key.to_be_bytes())
+    }
+    pub fn pair_spelling(&self, pair: (usize, usize)) -> Option<&str> {
+        let value = self.bigrams.get(case_key(pair))?;
+        Some(self.string((value >> 32) as u32, value as u32 as usize))
+    }
+    fn context_row(&self, key: &[u8]) -> Bigrams<'_> {
         let data = self
             .bigrams
-            .get((id as u32).to_be_bytes())
+            .get(key)
             .map_or(&[][..], |offset| &self.sections[13][offset as usize..]);
         Bigrams::Packed { data, at: 0 }
     }

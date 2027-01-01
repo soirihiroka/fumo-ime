@@ -947,3 +947,64 @@ fn gojuon() -> Vec<Vec<LayoutKey>> {
     }
     rows
 }
+
+impl Layout {
+    /// Keep the number row's fractions and superscripts in sync with Symbols.
+    /// The top letter row retains accent alternatives, without duplicate digits.
+    pub fn add_number_row(&mut self) {
+        if let Some(first) = self.rows.first_mut() {
+            for key in first {
+                if key.hint.len() == 1 && key.hint.as_bytes()[0].is_ascii_digit() {
+                    key.alternatives.retain(|alt| alt.label != key.hint);
+                    key.hint.clear();
+                }
+            }
+        }
+        let digits = symbols(&self.locale, Page::Symbols).remove(0);
+        self.rows.insert(0, digits);
+        self.id.push_str("/digits");
+    }
+
+    /// Apply optional compact controls after locale-specific substitutions.
+    /// Never remove an address key, a letter, or a dedicated script control.
+    pub fn customize_footer(&mut self, utility: Option<LayoutAction>, comma: bool, period: bool) {
+        let Some(row) = self.rows.last_mut() else {
+            return;
+        };
+        let has_globe = row.iter().any(|key| key.action == LayoutAction::Language);
+        if !row
+            .iter()
+            .any(|key| key.action == LayoutAction::Input(Action::Space))
+        {
+            return;
+        }
+        let mut reclaimed = 0.;
+        row.retain_mut(|key| {
+            let remove = match &key.action {
+                LayoutAction::Emoji => match utility {
+                    Some(LayoutAction::Language) if !has_globe => {
+                        *key = control("", LayoutAction::Language, key.width, "Next language");
+                        false
+                    }
+                    Some(LayoutAction::Emoji) => false,
+                    _ => true,
+                },
+                LayoutAction::Input(Action::Text { text, .. }) => {
+                    (!comma && matches!(text.as_str(), "," | "、" | "，" | "،"))
+                        || (!period && matches!(text.as_str(), "." | "。" | "।"))
+                }
+                _ => false,
+            };
+            if remove {
+                reclaimed += key.width;
+            }
+            !remove
+        });
+        if let Some(key) = row
+            .iter_mut()
+            .find(|key| key.action == LayoutAction::Input(Action::Space))
+        {
+            key.width += reclaimed;
+        }
+    }
+}

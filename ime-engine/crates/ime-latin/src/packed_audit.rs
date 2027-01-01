@@ -151,6 +151,9 @@ fn all_packed_vocabularies_and_indexes_equal_legacy_source() {
             );
         }
         let data = packed.packed.as_ref().unwrap();
+        for (&pair, spelling) in &source.case_pairs {
+            assert_eq!(data.pair_spelling(pair), Some(spelling.as_str()));
+        }
         audit_completion_bounds(data, tag);
         assert_eq!(data.gesture.len(), source.gesture.source_node_count());
         gesture_nodes(&source.gesture, data, 0, &mut String::new());

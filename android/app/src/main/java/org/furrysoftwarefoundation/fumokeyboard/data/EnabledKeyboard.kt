@@ -71,17 +71,34 @@ data class EnabledKeyboard(val locale: String, val layout: String) {
         val defaults = listOf(EnabledKeyboard("en_US", "qwerty"), EnabledKeyboard("ja_JP", "qwerty"))
         val available = defaults + listOf(
             EnabledKeyboard("en_US", "dvorak"),
+            EnabledKeyboard("en_GB", "qwerty"),
+            EnabledKeyboard("en_AU", "qwerty"),
+            EnabledKeyboard("en_CA", "qwerty"),
+            EnabledKeyboard("en_IN", "qwerty"),
+            EnabledKeyboard("en_KE", "qwerty"),
+            EnabledKeyboard("en_NG", "qwerty"),
+            EnabledKeyboard("en_PH", "qwerty"),
+            EnabledKeyboard("en_ZA", "qwerty"),
             EnabledKeyboard("es_ES", "qwerty"),
             EnabledKeyboard("es_MX", "qwerty"),
+            EnabledKeyboard("es_AR", "qwerty"),
+            EnabledKeyboard("es_US", "qwerty"),
             EnabledKeyboard("fr_FR", "azerty"),
             EnabledKeyboard("fr_FR", "qwerty"),
+            EnabledKeyboard("fr_BE", "azerty"),
+            EnabledKeyboard("fr_CA", "qwerty"),
+            EnabledKeyboard("fr_CH", "qwertz"),
             EnabledKeyboard("de_DE", "qwertz"),
             EnabledKeyboard("de_DE", "qwerty"),
+            EnabledKeyboard("de_CH", "qwertz"),
             EnabledKeyboard("it_IT", "qwerty"),
+            EnabledKeyboard("it_CH", "qwertz"),
             EnabledKeyboard("pt_BR", "qwerty"),
             EnabledKeyboard("ru_RU", "cyrillic"),
             EnabledKeyboard("he_IL", "qwerty"),
             EnabledKeyboard("ar_SA", "qwerty"),
+            EnabledKeyboard("ar_EG", "qwerty"),
+            EnabledKeyboard("ar_MA", "qwerty"),
             EnabledKeyboard("hi_IN", "qwerty"),
             EnabledKeyboard("cs_CZ", "qwertz"),
             EnabledKeyboard("da_DK", "qwerty"),
@@ -92,9 +109,11 @@ data class EnabledKeyboard(val locale: String, val layout: String) {
             EnabledKeyboard("lv_LV", "qwerty"),
             EnabledKeyboard("nb_NO", "qwerty"),
             EnabledKeyboard("nl_NL", "qwerty"),
+            EnabledKeyboard("nl_BE", "azerty"),
             EnabledKeyboard("pl_PL", "qwerty"),
             EnabledKeyboard("pt_PT", "qwerty"),
             EnabledKeyboard("ro_RO", "qwerty"),
+            EnabledKeyboard("ro_MD", "qwerty"),
             EnabledKeyboard("sl_SI", "qwertz"),
             EnabledKeyboard("sr_RS", "cyrillic"),
             EnabledKeyboard("sv_SE", "qwerty"),
@@ -132,7 +151,8 @@ data class EnabledKeyboard(val locale: String, val layout: String) {
             return available.distinctBy { it.locale }.filter { language ->
                 val aliases = when(language.locale) {
                     "he_IL" -> "Hebrew Ivrit RTL right to left עברית"
-                    "ar_SA" -> "Arabic Arabia RTL right to left العربية"
+                    "ar_SA", "ar_EG", "ar_MA" -> "Arabic RTL right to left العربية"
+                    "en_GB" -> "UK Britain British"
                     "hi_IN" -> "Hindi Devanagari InScript हिन्दी हिंदी देवनागरी"
                     "zh_CN" -> "Chinese Simplified Hans Mandarin 简体 簡體 拼音 Pinyin"
                     "zh_TW" -> "Chinese Traditional Hant Mandarin Taiwan 台灣 臺灣 繁體 繁体 Zhuyin Bopomofo 注音"
@@ -141,7 +161,7 @@ data class EnabledKeyboard(val locale: String, val layout: String) {
                 }
                 val english = Locale.forLanguageTag(language.locale.replace('_','-')).getDisplayName(Locale.ENGLISH)
                 val localized = Locale.forLanguageTag(language.locale.replace('_','-')).getDisplayName(displayLocale)
-                val text = (language.name + " " + english + " " + localized + " " + aliases + " " +
+                val text = (language.name + " " + language.locale + " " + language.locale.replace('_', '-') + " " + english + " " + localized + " " + aliases + " " +
                     available.filter { it.locale == language.locale }.joinToString(" ") { it.layoutName + " " + it.layout })
                     .lowercase(Locale.ROOT)
                 terms.all { it in text }

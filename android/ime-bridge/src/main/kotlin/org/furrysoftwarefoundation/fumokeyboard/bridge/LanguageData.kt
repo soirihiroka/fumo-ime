@@ -93,7 +93,18 @@ object LanguageData {
         return result
     }
 
-    fun downloadBytes(context: Context, locale: String): Long = requireNotNull(packs(context)[id(locale)]).downloadBytes
+    fun downloadBytes(context: Context, locale: String): Long {
+        val pack = requireNotNull(packs(context)[id(locale)])
+        if (installed(context, locale)) return 0
+        return pack.files.sumOf { entry ->
+            val path = "bundled/" + entry.url.removeSuffix(".gz") + ".pack"
+            try {
+                context.assets.openFd(path).use { 0L }
+            } catch (_: java.io.FileNotFoundException) {
+                entry.gzipSize
+            }
+        }
+    }
 
     /** Cheap readiness observation; full content verification happens on the
      * installation worker and again when native code first maps an object. */

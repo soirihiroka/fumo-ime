@@ -107,6 +107,8 @@
     <string name="native_turn_clipboard_off">Isključi međuspremnik</string>
     <string name="native_turn_clipboard_on">Uključi međuspremnik</string>
     <string name="native_unpin">Otkvači</string>
+    <string name="native_undo_correction">Poništi ispravak</string>
+    <string name="native_auto_correction">Automatsko ispravljanje</string>
     <string name="native_voice_typing">Pisanje glasom</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d naljepnica</item>
@@ -130,4 +132,22 @@
     <string name="native_no_recent_emoji">Još nema nedavnih emojija</string>
     <string name="native_emoji_search_unavailable">Pretraživanje emojija nije dostupno</string>
     <string name="native_emoji_search_results">Rezultati pretraživanja</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klasični</string>
+    <string name="native_face_smiling">Osmijeh</string>
+    <string name="native_face_love">Ljubav</string>
+    <string name="native_face_hugging">Zagrljaji</string>
+    <string name="native_face_flexing">Mišići</string>
+    <string name="native_face_animals">Životinje</string>
+    <string name="native_face_surprise">Iznenađenje</string>
+    <string name="native_face_dancing">Ples</string>
+    <string name="native_face_shrug">Slijeganje ramenima</string>
+    <string name="native_face_table_flip">Prevrtanje stola</string>
+    <string name="native_face_disapproval">Neodobravanje</string>
+    <string name="native_face_crying">Plač</string>
+    <string name="native_face_nervous">Nervoza</string>
+    <string name="native_face_pointers">Pokazivanje</string>
+    <string name="native_face_waving">Mahanje</string>
+    <string name="native_face_angry">Ljutnja</string>
+    <string name="native_face_more">Više</string>
 </resources>
