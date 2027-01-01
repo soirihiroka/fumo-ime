@@ -131,8 +131,6 @@ jobs:
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           CERT: ${{ needs.checks.outputs.certificate }}
-          VERSION: ${{ needs.checks.outputs.version }}
-          CODE: ${{ needs.checks.outputs.code }}
         run: |
           set -euo pipefail
           umask 077
@@ -146,7 +144,7 @@ jobs:
           for abi in arm64-v8a x86_64; do
             "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" \
               --ks-pass env:PASSWORD --key-pass env:PASSWORD --v4-signing-enabled false \
-              --out "dist/signed/fumo-keyboard-$VERSION-$CODE-$abi.apk" "dist/unsigned/$abi.apk"
+              --out "dist/signed/fumo-keyboard-$abi.apk" "dist/unsigned/$abi.apk"
           done
       - name: Verify signatures, manifests, native payloads and notices
         run: python3 utils/ci_release.py package
@@ -183,4 +181,4 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "FUMO Keyboard $VERSION" --generate-notes ./*.apk SHA256SUMS release.json
+            --title "FUMO Keyboard $VERSION" --generate-notes --latest ./*.apk SHA256SUMS release.json

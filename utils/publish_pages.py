@@ -1,4 +1,4 @@
-"""Manual Cloudflare Pages publishing. No R2, Git integration, or deployment hooks."""
+"""Publish language assets and redirects for existing keyboard installations."""
 
 from __future__ import annotations
 
@@ -11,24 +11,11 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def publication_identity(metadata: dict) -> dict:
-    """Verify every installer/catalog, rather than only the default ABI hash."""
-    artifacts = (
-        metadata.get("artifacts") if metadata.get("schemaVersion") == 2 else [metadata]
-    )
-    return {
-        "versionCode": metadata["versionCode"],
-        "artifacts": [
-            {key: item.get(key) for key in ("abi", "file", "sha256", "size")}
-            for item in artifacts
-        ],
-        "languageCatalogSha256": metadata.get("languagePacks", {}).get("catalogSha256"),
-    }
-
-
 def publish(site: Path) -> None:
     if (site / "_worker.js").exists() or (site / "functions").exists():
         raise RuntimeError("This publisher only accepts fully static Pages output")
+    if (site / "parts").exists() or any(site.rglob("*.apk")):
+        raise RuntimeError("Publish Android packages through GitHub Releases")
     config = json.loads((ROOT / "download/cloudflare.json").read_text())
     cli = shutil.which("cf")
     if not cli:
@@ -64,8 +51,12 @@ def publish(site: Path) -> None:
             json.dumps(manifest),
             "--branch",
             config["production_branch"],
+            "--redirects",
+            "@" + str(site / "_redirects"),
+            "--commit-hash",
+            subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "--commit-message",
-            "Manual static Fumo Keyboard release",
+            "Publish language packs and link to the GitHub release",
         ],
         cwd=ROOT,
         check=True,
@@ -76,7 +67,7 @@ def publish(site: Path) -> None:
     path = site.parent / (site.name + "-deployment.json")
     path.write_text(json.dumps(deployment, indent=2) + "\n")
     print("Uploaded Pages deployment: " + deployment["url"], flush=True)
-    expected = publication_identity(json.loads((site / "release.json").read_text()))
+    expected = (site / "language-data/catalog.json").read_text()
     for attempt in range(24):
         try:
             check = subprocess.run(
@@ -86,16 +77,13 @@ def publish(site: Path) -> None:
                     "fetch(process.argv[1],{cache:'no-store',signal:AbortSignal.timeout(15000)})"
                     ".then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()})"
                     ".then(t=>process.stdout.write(t)).catch(e=>{console.error(e.message);process.exitCode=1})",
-                    config["url"] + "/release.json",
+                    config["url"] + "/language-data/catalog.json",
                 ],
                 capture_output=True,
                 text=True,
                 timeout=20,
             )
-            if (
-                check.returncode == 0
-                and publication_identity(json.loads(check.stdout)) == expected
-            ):
+            if check.returncode == 0 and check.stdout == expected:
                 state = subprocess.run(
                     ["cf", "pages", "get", config["project"]],
                     cwd=ROOT,

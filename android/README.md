@@ -292,11 +292,7 @@ Use this report from an affected phone when the spontaneous trigger cannot be
 reproduced on the QA device; controlled error injection alone does not establish
 that trigger.
 
-Generate selected-language data with `python3 utils/build_language_packs.py`, then
-build signed standalone ARM64 and x86-64 installers with
-`python3 utils/release_android.py --version 1.1.1` from the repository root. ARM64
-is the website default; each APK installs independently. Add `--publish` only
-after validation to upload manually to static Cloudflare Pages. See
-[download publishing](../download/README.md) for signing-key backups,
-prerequisites, downloaded language packs, and reusing a built release. No
-automatic deployment is configured.
+Use the [release workflow](../README.md#development-and-releases) to publish
+signed standalone ARM64 and x86-64 APKs to GitHub Releases. The
+[download site](../download/README.md) links to both installers. Language data
+is deployed separately for existing installations.

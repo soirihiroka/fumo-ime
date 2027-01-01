@@ -11,7 +11,6 @@ import unittest
 import warnings
 import zipfile
 from unittest.mock import patch
-import publish_pages
 
 import release_android as release
 
@@ -232,7 +231,7 @@ class ApkValidationTest(unittest.TestCase):
         self.assertEqual(1, result["objects"])
         self.assertTrue((site / "language-data/licenses/Swipe-TCN-MIT.txt").is_file())
 
-    def test_split_metadata_and_publish_identity_cover_both_installers(self):
+    def test_split_metadata_covers_both_installers(self):
         artifacts = [
             {
                 "abi": abi,
@@ -250,14 +249,11 @@ class ApkValidationTest(unittest.TestCase):
             "artifacts": artifacts,
         }
         self.assertEqual(artifacts, release.release_artifacts(metadata))
-        before = publish_pages.publication_identity(metadata)
-        artifacts[1]["sha256"] = "b" * 64
-        self.assertNotEqual(before, publish_pages.publication_identity(metadata))
         artifacts[1]["abis"] = list(release.RELEASE_ABIS)
         with self.assertRaisesRegex(RuntimeError, "exactly its declared ABI"):
             release.release_artifacts(metadata)
 
-    def test_prepare_site_keeps_two_complete_installers_separate(self):
+    def test_site_links_to_github_and_keeps_language_downloads(self):
         artifacts = []
         for abi in release.RELEASE_ABIS:
             omit = [
@@ -304,20 +300,11 @@ class ApkValidationTest(unittest.TestCase):
             patch.object(release, "validate_apk", fixture_validate),
         ):
             site = release.prepare_site(self.root, language_packs=self.pack_directory)
-        published = json.loads((site / "release.json").read_text())
-        for artifact in published["artifacts"]:
-            chunks = artifact["chunks"]
-            self.assertTrue(
-                all(f"/{artifact['abi']}/" in chunk["path"] for chunk in chunks)
-            )
-            reconstructed = b"".join(
-                (site / chunk["path"].lstrip("/")).read_bytes() for chunk in chunks
-            )
-            self.assertEqual(
-                artifact["sha256"], hashlib.sha256(reconstructed).hexdigest()
-            )
-        self.assertEqual(1, published["languagePacks"]["objects"])
-        self.assertIn('value="arm64-v8a" selected', (site / "index.html").read_text())
+        self.assertFalse((site / "parts").exists())
+        self.assertFalse(list(site.rglob("*.apk")))
+        self.assertTrue((site / "language-data/catalog.json").is_file())
+        for abi in release.RELEASE_ABIS:
+            self.assertIn(f"/releases/latest/download/fumo-keyboard-{abi}.apk", (site / "index.html").read_text())
 
     def test_elf_audit_requires_one_runtime_exporter_and_shared_sdk_links(self):
         import subprocess
@@ -428,7 +415,7 @@ class ApkValidationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "APK validation failed"):
             self.validate(apk)
 
-    def test_reused_release_is_validated_before_creating_pages_chunks(self):
+    def test_reused_release_is_validated_before_staging_site(self):
         apk = self.apk(omit=("AndroidManifest.xml",))
         apk = apk.rename(self.root / "fumo-keyboard-fixture.apk")
         (self.root / "release.json").write_text(

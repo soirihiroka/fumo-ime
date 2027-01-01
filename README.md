@@ -48,8 +48,7 @@ including merge commits. Both must be `+0000`.
 
 For each release, increase both fields in [android/version.properties](android/version.properties).
 Use a three-part numeric version name and an Android version code higher than
-all previously distributed builds. The next version after `1.1.8` could be
-`1.1.9`. Run the same policy check locally after fetching `origin/main`.
+all previously distributed builds. Run the same policy check locally after fetching `origin/main`.
 
 ```sh
 python3 utils/ci_release.py check "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
@@ -65,5 +64,6 @@ Only then does GitHub publish `v<versionName>` with both installers,
 workflow. Running the workflow manually on `main` tests the build and signing
 without publishing a tag or release.
 
-The [Cloudflare Pages download site](download/README.md) has a separate manual
-deployment process. Keep local signing material outside the checkout.
+The [download site](https://fumo-ime.pages.dev) links directly to the signed
+GitHub release assets. Cloudflare Pages builds [the static site](download/README.md)
+from `main`. Keep local signing material outside the checkout.
