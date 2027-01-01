@@ -1,0 +1,144 @@
+{
+  "format": "FUMOLT01, identical to bundled Latin packed dictionary format",
+  "algorithm": "PinyinEngine::key_training_samples -> LatinDictionary::from_words -> ime_latin::compile_dictionary",
+  "source_policy": "Exact existing ASCII/apostrophe 2..48-byte from_words filtering and f32 logarithmic frequency normalization; no new pruning or approximation",
+  "generation_feature": "ime-pinyin/compile-swipe enables ime-latin/source-data only for the offline compiler",
+  "runtime": "Trusted borrowed static tables; two-profile cache; no from_words/trie/index construction on first native Pinyin glide",
+  "sources": [
+    {
+      "path": "ime-engine/data/chinese-packed/sources.json",
+      "bytes": 8996,
+      "sha256": "88b4101a84c43cfe82b138a474ab2eb95872d6c2f69ce42eac0295da8393a869"
+    },
+    {
+      "path": "ime-engine/data/chinese-methods-sources.json",
+      "bytes": 4480,
+      "sha256": "fd06fb3714c7c18167293a16fa22e53f39538d9af118d700d5af218cdbaa672a"
+    },
+    {
+      "path": "ime-engine/data/pinyin.msgpack",
+      "bytes": 1732727,
+      "sha256": "0bc74885e8d99fc19f52d966eab26d1a9d123561f1529935e25baead3bfe62fe"
+    },
+    {
+      "path": "ime-engine/data/bopomofo.msgpack",
+      "bytes": 7176170,
+      "sha256": "5861490b3e2ab95f91ecac3d971c8a06b0696930d35cce26ade0fec9d1befac2"
+    },
+    {
+      "path": "ime-engine/data/bopomofo-pinyin.msgpack",
+      "bytes": 20673,
+      "sha256": "295b967d431d3739a2f7f0a021a38e0f571b9b24a312c14a01ca6cd07a8ef5d3"
+    },
+    {
+      "path": "ime-engine/licenses/PinyinIME-NOTICE",
+      "bytes": 10690,
+      "sha256": "b5830d96fb5a7e7e7ebcc295f352846b4b998e78fdc8f9aa68e134d2e4b39986"
+    },
+    {
+      "path": "ime-engine/licenses/Chinese-bopomofo-LICENSE",
+      "bytes": 1083,
+      "sha256": "72ed32193b0c629def66df63791b2fb125946b593a3251380e6b949488f47b72"
+    }
+  ],
+  "generator_sources": [
+    {
+      "path": "utils/compile_pinyin_swipe.py",
+      "bytes": 4127,
+      "sha256": "c9718e41f6b4116d3e5bfadba5a5c3928215acdcf7d52479639a6a9b7abed8e3"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/examples/compile_phonetic_swipe.rs",
+      "bytes": 1206,
+      "sha256": "66beadfc4477a3f1aa4396054f5611d18d2f8b310865841b2b69c3aaf052dd16"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/src/swipe_model.rs",
+      "bytes": 6046,
+      "sha256": "2cb54c1e5529985bdafa09003b1f88409b9ff95850bc52c9d3b788d529395710"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/src/dictionary.rs",
+      "bytes": 28134,
+      "sha256": "d31446965377539f3f45545b396e4e83910b30d5d2270b390c3b970e3c4a6eb4"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/packed_compile.rs",
+      "bytes": 14459,
+      "sha256": "fb0b5df885fe63b23e07c7e6338422afeea702b64451627ecdb0ea038f2623dc"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/dictionary.rs",
+      "bytes": 33717,
+      "sha256": "08aed021871f0715420235db89cc6d34a755fa2ae1e3ddf156bccdde569264fe"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/gesture.rs",
+      "bytes": 9254,
+      "sha256": "140fe91a08785c9fc61c9e57186c4eff90b9c8e17c63ead5ec598ad0de74f63a"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/spelling.rs",
+      "bytes": 19190,
+      "sha256": "f184426e6d96d07ac4a0a464dc7d13004bb786d01805de1e030116bf62204c51"
+    }
+  ],
+  "licenses": {
+    "hans": "Apache-2.0, PinyinIME-NOTICE",
+    "hant": "MIT, Chinese-bopomofo-LICENSE",
+    "compiler": "Existing MIT/Apache-compatible runtime/compiler crates"
+  },
+  "profiles": {
+    "hans": {
+      "path": "ime-engine/data/pinyin-swipe/hans.bin",
+      "bytes": 2206158,
+      "sha256": "ed70e934fcfb5974b15096056401391d3c524f79428192a8a6f62db908c70fcb",
+      "locale": "zh-CN",
+      "input_code_groups": 38991,
+      "from_words_entries": 38986,
+      "inherited_from_words_exclusions": 5,
+      "source_metrics": {
+        "entries": 38986,
+        "offensive": 0,
+        "not_word": 0,
+        "shortcuts": 0,
+        "bigrams": 0,
+        "folded_groups": 38986,
+        "contraction_groups": 0,
+        "gesture_nodes": 107798,
+        "gesture_terminals": 38986,
+        "gesture_initials": 23,
+        "gesture_endpoint_groups": 206,
+        "max_extra": 0,
+        "completion_prefixes": 288,
+        "case_variant_groups": 38986
+      }
+    },
+    "hant": {
+      "path": "ime-engine/data/pinyin-swipe/hant.bin",
+      "bytes": 6346166,
+      "sha256": "d5957e4e33b17820a66d16fb7d9974d3309b686c1167094717c2aab8fb504791",
+      "locale": "zh-TW",
+      "input_code_groups": 105101,
+      "from_words_entries": 105087,
+      "inherited_from_words_exclusions": 14,
+      "source_metrics": {
+        "entries": 105087,
+        "offensive": 0,
+        "not_word": 0,
+        "shortcuts": 0,
+        "bigrams": 0,
+        "folded_groups": 105087,
+        "contraction_groups": 0,
+        "gesture_nodes": 356960,
+        "gesture_terminals": 105087,
+        "gesture_initials": 23,
+        "gesture_endpoint_groups": 207,
+        "max_extra": 0,
+        "completion_prefixes": 429,
+        "case_variant_groups": 105087
+      }
+    }
+  },
+  "total_bytes": 8552324
+}

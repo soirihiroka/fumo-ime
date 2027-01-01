@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "algorithm": "CharNGramModel::train_weighted(order=3) from japanese Decoder.key_training_samples; exact integer counts",
+  "frequency": "Deduplicated source lexical records; max(i32 frequency,1) u32 weight for both original kana reading and existing wana_kana romaji conversion",
+  "license": "Apache-2.0; ime-engine/licenses/OpenWnn-NOTICE",
+  "sources": [
+    {
+      "path": "ime-engine/data/japanese.msgpack",
+      "bytes": 2608390,
+      "sha256": "91448613d6deb97ec00967cc6989bbf8d7d673e76c0f0e2b67fc2cea4f2c8319"
+    },
+    {
+      "path": "ime-engine/data/japanese-connections.msgpack",
+      "bytes": 34360,
+      "sha256": "0d3d06d24387de7d596517457082e85f39cf339eec58d967522e0764ddcb045b"
+    }
+  ],
+  "generator_sources": [
+    {
+      "path": "utils/compile_alphabetic_key_models.py",
+      "bytes": 3185,
+      "sha256": "6a61981bae5bd7dd680c5a942ca8727fdb70c12f9759a963d3e9b6a7543fe61a"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/examples/compile_japanese_key_models.rs",
+      "bytes": 794,
+      "sha256": "f9da8b9e1bb859f90f321b2aea9abab4c356647a553f849a659df31643bfa976"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/src/engine.rs",
+      "bytes": 41640,
+      "sha256": "de9f3e07228fa1fb99814165438d3c80720c9225b0804caab5c37821a0b4809d"
+    },
+    {
+      "path": "ime-engine/crates/ime-prediction/src/lib.rs",
+      "bytes": 7677,
+      "sha256": "172bb37c0a7dd0db22f2ea08a16737d571088b59b9538e25caecb18400a2a490"
+    },
+    {
+      "path": "ime-engine/crates/ime-key/src/lib.rs",
+      "bytes": 7175,
+      "sha256": "d6617ae6ed1cd71177486a69b5cdd42ea139f6ab0810017f4760d63e3e406a53"
+    },
+    {
+      "path": "ime-engine/Cargo.lock",
+      "bytes": 164621,
+      "sha256": "2e1993a0614c7233658d3c585907906b125d4576ba27177abeffa14e92ad36b4"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/src/lexicon.rs",
+      "bytes": 8360,
+      "sha256": "7c7f0fd99c8a6aa5baec4de4ee81953149fc151d96f88f404e122f0306c75d1a"
+    }
+  ],
+  "models": {
+    "japanese": {
+      "path": "ime-engine/data/japanese-key-models/japanese.msgpack",
+      "bytes": 298806,
+      "sha256": "3c7c334e698ff57b953e6c46c3745d29339b42561c85cfc1c1c68a4c9c236c99",
+      "weighted_samples": 167838
+    }
+  }
+}

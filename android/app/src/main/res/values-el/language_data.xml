@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_data_downloading">Λήψη δεδομένων γλώσσας για %1$s · %2$d%%</string>
+    <string name="language_data_download_size">Δεδομένα γλώσσας: %1$s. Λαμβάνονται μία φορά και μετά λειτουργούν εκτός σύνδεσης.</string>
+</resources>

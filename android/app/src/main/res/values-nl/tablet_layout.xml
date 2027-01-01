@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Volledige breedte</string>
+    <string name="tablet_layout_modes_explanation">Volledige breedte houdt het tablettoetsenbord bij elkaar, ook in liggende stand. Automatisch past zich aan de breedte aan; Bureaublad voegt Tab, Caps Lock en cursortoetsen toe.</string>
+</resources>

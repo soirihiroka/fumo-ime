@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
+    android:label="@string/spellchecker_name">
+    <subtype android:label="@string/subtype_english" android:subtypeLocale="en_US" />
+    <subtype android:label="@string/subtype_german" android:subtypeLocale="de_DE" />
+    <subtype android:label="@string/subtype_spanish" android:subtypeLocale="es_US" />
+    <subtype android:label="@string/subtype_french" android:subtypeLocale="fr_FR" />
+    <subtype android:label="@string/subtype_italian" android:subtypeLocale="it_IT" />
+    <subtype android:label="@string/subtype_portuguese_brazil" android:subtypeLocale="pt_BR" />
+    <subtype android:label="@string/subtype_russian" android:subtypeLocale="ru_RU" />
+    <subtype android:label="@string/subtype_profile_he_il_qwerty" android:subtypeLocale="he_IL" />
+    <subtype android:label="@string/subtype_profile_ar_sa_qwerty" android:subtypeLocale="ar_SA" />
+    <subtype android:label="@string/subtype_profile_hi_in_qwerty" android:subtypeLocale="hi_IN" />
+</spell-checker>

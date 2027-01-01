@@ -1,0 +1,36 @@
+[package]
+name = "ime-pinyin"
+version.workspace = true
+edition.workspace = true
+
+[features]
+compile-dictionaries = []
+compile-swipe = ["ime-latin/source-data"]
+
+[[example]]
+name = "compile_phonetic_swipe"
+required-features = ["compile-swipe"]
+
+[[example]]
+name = "compile_dictionaries"
+required-features = ["compile-dictionaries"]
+
+[dependencies]
+ime-data.workspace = true
+fst = "0.4.7"
+levenshtein_automata = { version = "0.2.1", features = ["fst_automaton"] }
+ime-latin.workspace = true
+ime-prediction.workspace = true
+rmp-serde.workspace = true
+ime-core.workspace = true
+ime-session.workspace = true
+ime-lexicon.workspace = true
+ime-composition.workspace = true
+ime-candidates.workspace = true
+ime-search.workspace = true
+ime-dictionary.workspace = true
+icu_locale_core.workspace = true
+pinyin = { version = "0.11.0", default-features = false, features = ["plain", "with_tone", "heteronym"] }
+
+[dev-dependencies]
+tempfile.workspace = true

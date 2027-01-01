@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Enhåndstastatur</string>
+    <string name="native_move_keyboard_left">Flyt tastaturet til venstre</string>
+    <string name="native_move_keyboard_right">Flyt tastaturet til højre</string>
+    <string name="native_use_full_width_keyboard">Brug tastatur i fuld bredde</string>
+</resources>

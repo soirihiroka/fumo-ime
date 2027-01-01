@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Visas plotis</string>
+    <string name="tablet_layout_modes_explanation">Visas plotis išlaiko planšetės klaviatūrą vientisą ir gulsčiu režimu. Automatinis režimas prisitaiko prie pločio; darbalaukio režimas prideda Tab, Caps Lock ir žymeklio klavišus.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Toetsenbord voor één hand</string>
+    <string name="one_handed_off">Uit</string>
+    <string name="one_handed_left">Links</string>
+    <string name="one_handed_right">Rechts</string>
+</resources>

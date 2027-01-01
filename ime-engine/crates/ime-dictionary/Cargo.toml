@@ -1,0 +1,13 @@
+[package]
+name = "ime-dictionary"
+version.workspace = true
+edition.workspace = true
+
+[features]
+bindings = ["dep:uniffi", "ime-core/bindings"]
+
+[dependencies]
+uniffi = { workspace = true, optional = true }
+ime-core.workspace = true
+ime-storage.workspace = true
+serde.workspace = true

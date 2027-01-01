@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">片手キーボード</string>
+    <string name="one_handed_off">オフ</string>
+    <string name="one_handed_left">左寄せ</string>
+    <string name="one_handed_right">右寄せ</string>
+</resources>

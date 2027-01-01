@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System palette references work when the launcher inflates the icon outside the app theme.
+         The app requires API 34, so dynamic color resources are available on every supported OS. -->
+    <color name="launcher_hair">@android:color/system_accent1_200</color>
+    <color name="launcher_eye">@android:color/system_accent1_500</color>
+</resources>

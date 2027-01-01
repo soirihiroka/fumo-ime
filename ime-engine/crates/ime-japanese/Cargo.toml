@@ -1,0 +1,39 @@
+[package]
+name = "ime-japanese"
+version.workspace = true
+edition.workspace = true
+
+[features]
+# Offline generators/integrity audits only; Android ships packed immutable data.
+source-data = ["ime-latin/source-data"]
+
+[[example]]
+name = "compile_japanese_lexicon"
+required-features = ["source-data"]
+
+[[example]]
+name = "compile_japanese_swipe"
+required-features = ["source-data"]
+
+[dependencies]
+ime-data.workspace = true
+fst = "0.4.7"
+levenshtein_automata = { version = "0.2.1", features = ["fst_automaton"] }
+ime-prediction.workspace = true
+ime-latin.workspace = true
+rmp-serde.workspace = true
+ime-core.workspace = true
+ime-session.workspace = true
+ime-lexicon.workspace = true
+ime-composition.workspace = true
+ime-candidates.workspace = true
+ime-search.workspace = true
+ime-dictionary.workspace = true
+unicode-normalization.workspace = true
+wana_kana = "5.0.0"
+
+[dev-dependencies]
+ime-key.workspace = true
+ime-layout = { path = "../ime-layout" }
+ime-emoji.workspace = true
+tempfile.workspace = true

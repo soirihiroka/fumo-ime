@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f9ff">
+  <meta name="description" content="Download Fumo Keyboard for Android 14 and later.">
+  <title>Download Fumo Keyboard</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <script type="module" src="/app.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --surface: #f8f9ff;
+      --container: #e7edff;
+      --ink: #182347;
+      --muted: #465473;
+      --primary: #244bc1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      width: min(100% - 40px, 560px);
+      margin: clamp(32px, 9vh, 96px) auto 40px;
+    }
+    .download-panel {
+      padding: 32px;
+      border-radius: 36px;
+      background: var(--container);
+    }
+    .app-icon { display: block; border-radius: 20px; }
+    h1 {
+      margin: 20px 0 8px;
+      font-size: clamp(30px, 7vw, 40px);
+      font-weight: 700;
+      letter-spacing: -.045em;
+      line-height: 1.15;
+    }
+    .requirements { margin: 0; }
+    .meta { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    button { font: inherit; cursor: pointer; }
+    .architecture { display: grid; gap: 6px; margin-top: 20px; font-size: 14px; }
+    select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #9ba9ca; border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; }
+    .download {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 64px;
+      margin-top: 28px;
+      padding: 16px 24px;
+      border: 0;
+      border-radius: 32px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 650;
+      transition: border-radius 180ms ease, background 180ms ease;
+    }
+    .download:hover:not(:disabled) { background: #193ba2; border-radius: 20px; }
+    .download:active:not(:disabled) { border-radius: 16px; }
+    .download:disabled { opacity: .65; cursor: wait; }
+    .download svg { width: 24px; height: 24px; flex-shrink: 0; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    #download-progress { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+    progress { width: 100%; min-width: 0; height: 8px; accent-color: var(--primary); }
+    #cancel-download {
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 24px;
+      background: transparent;
+      color: var(--primary);
+    }
+    #cancel-download:hover { background: #d5dffb; }
+    #download-status { margin-top: 12px; }
+    #download-status:empty { display: none; }
+    .languages { padding: 28px 12px 0; }
+    .languages p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .install { padding: 24px 12px; }
+    h2 { margin: 0 0 12px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+    ol { margin: 0; padding-left: 22px; }
+    li { padding-left: 4px; }
+    li + li { margin-top: 10px; }
+    li::marker { color: var(--primary); font-weight: 650; }
+    details { border-top: 1px solid #c5cee2; font-size: 14px; }
+    summary {
+      display: list-item;
+      width: fit-content;
+      min-height: 48px;
+      padding: 14px 12px;
+      cursor: pointer;
+      color: var(--primary);
+    }
+    .verification { padding: 0 12px 12px; }
+    .verification p { margin: 0 0 16px; }
+    a { color: var(--primary); text-underline-offset: 3px; }
+    code { display: block; overflow-wrap: anywhere; font-size: 12px; margin-top: 4px; }
+    @media (max-width: 380px) {
+      main { width: calc(100% - 24px); margin-top: 16px; }
+      .download-panel { padding: 24px; border-radius: 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .download { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="download-panel" aria-labelledby="title">
+      <img class="app-icon" src="/icon.svg" alt="" width="64" height="64">
+      <h1 id="title">Fumo Keyboard</h1>
+      <p class="requirements">Android 14+ · ARM64 &amp; x86_64</p>
+      <p class="meta">v{{VERSION}} · <span id="download-size">{{SIZE}}</span> · Early release</p>
+      <label class="architecture" for="architecture">Your device
+        <select id="architecture"><option value="arm64-v8a" selected>ARM64 — most Android phones and tablets</option><option value="x86_64">x86-64 — Intel/AMD devices and emulators</option></select>
+      </label>
+      <button class="download" id="download-button" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
+        <span id="download-label">Download APK</span>
+      </button>
+      <div id="download-progress" hidden>
+        <progress id="progress" max="100" value="0" aria-label="Download progress"></progress>
+        <button id="cancel-download" type="button">Cancel</button>
+      </div>
+      <p id="download-status" role="status" class="meta"></p>
+      <p class="meta">Hebrew, Arabic and Hindi data is included for offline setup. Other language data downloads when enabled. Installed languages work offline.</p>
+      <noscript><p class="meta">Enable JavaScript to download the APK.</p></noscript>
+    </section>
+    <section class="languages" aria-labelledby="languages-title">
+      <h2 id="languages-title">Languages</h2>
+      <p>Arabic, Chinese (Simplified &amp; Traditional), Croatian, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi (InScript), Italian, Japanese, Korean, Latvian, Lithuanian, Norwegian Bokmål, Polish, Portuguese (Brazil &amp; Portugal), Romanian, Russian, Serbian, Slovenian, Spanish (Spain &amp; Mexico), Swedish, Turkish.</p>
+    </section>
+    <section class="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install</h2>
+      <ol>
+        <li>Open the APK. Allow installs from your browser if Android asks.</li>
+        <li>Open Fumo Keyboard and follow the setup.</li>
+      </ol>
+    </section>
+    <details>
+      <summary>Release details</summary>
+      <div class="verification">
+        <p>Build {{CODE}} · {{DATE}}<br><a href="/release.json">Release information</a> · <a href="/SHA256SUMS" download>Checksums</a></p>
+        <p>Selected APK SHA-256<code id="apk-sha">{{SHA256}}</code></p>
+        <p>Signing certificate SHA-256<code>{{CERTIFICATE}}</code></p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

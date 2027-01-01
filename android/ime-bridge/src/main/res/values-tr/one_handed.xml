@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Tek elle klavye</string>
+    <string name="native_move_keyboard_left">Klavyeyi sola taşı</string>
+    <string name="native_move_keyboard_right">Klavyeyi sağa taşı</string>
+    <string name="native_use_full_width_keyboard">Tam genişlikte klavye kullan</string>
+</resources>

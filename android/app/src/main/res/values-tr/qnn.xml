@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (deneysel)</string>
+    <string name="qnn_experimental_explanation">Yalnızca İngilizce Tiny modeli. HTP, FP16 hesaplamaları kullanır; bu, tanınan kelimeleri değiştirebilir. İlk kullanımda yerel bir önbellek hazırlanır.</string>
+    <string name="qnn_cpu_fallback">Diğer modeller ve desteklenmeyen durumlar CPU üzerinde özgün ONNX Runtime kullanır.</string>
+    <string name="qnn_auto_cpu_default">Otomatik mod varsayılan olarak CPU işlemeyi kullanır.</string>
+    <string name="qnn_managed_precision">Model dosyaları özgün hassasiyetlerini korur. HTP hesaplamaları FP16 kullanır.</string>
+</resources>

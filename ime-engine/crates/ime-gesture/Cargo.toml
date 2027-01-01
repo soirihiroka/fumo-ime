@@ -1,0 +1,12 @@
+[package]
+name = "ime-gesture"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+description = "Language-neutral spatial emissions and bounded code-sequence CTC search"
+
+[features]
+onnx = ["dep:libloading"]
+
+[dependencies]
+libloading = { version="0.9",optional=true }

@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "description": "Exact renderer license copies; source and notice SHA-256 values. No model/data license changes.",
+  "skia": {
+    "rust_skia": "0.153.3",
+    "revision": "m153-0.101.2",
+    "binary_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.153.3/skia-binaries-b7f043e0b1e2a850e702-aarch64-linux-android-ganesh-gl-jpegd-jpege-pdf-textlayout.tar.gz",
+    "deps_sha256": "765be0ad1aff9088cdaad44d06ea9253293aec89a9647a5f5f4e13cdd6750e02",
+    "skcms_revision": "6010f3583977f651726b24228f7e6a377e47c58d"
+  },
+  "material_icons": {
+    "license_revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+    "asset_sources_manifest": "ime-engine/crates/ime-render/assets/icons/sources.json",
+    "asset_sources_sha256": "ccf96ba46ca652c8da25a3169f67f15b5b6b1fcf3c0147d47fbd97a47d2b24df",
+    "note": "Existing per-asset source URLs/digests retained. License is pinned separately; this receipt does not claim those historical master URLs were downloaded at this commit."
+  },
+  "notices": [
+    {
+      "file": "Renderer-rust-skia-MIT.txt",
+      "bytes": 1123,
+      "sha256": "4b33ed5b329a3a79eb1243fd91373c68b0ae0b9df7503bfc50d0c5253adf1b9a",
+      "source": "https://raw.githubusercontent.com/rust-skia/rust-skia/b7f043e0b1e2a850e702245de811f01df1f6b0ff/LICENSE",
+      "version": "0.153.3",
+      "revision": "b7f043e0b1e2a850e702245de811f01df1f6b0ff",
+      "license": "MIT"
+    },
+    {
+      "file": "Renderer-Taffy-MIT.txt",
+      "bytes": 1100,
+      "sha256": "f97daf1a0124413dccf399a4e6626b4b74acd05282f80b6d64ac82225650b77a",
+      "source": "https://raw.githubusercontent.com/DioxusLabs/taffy/0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a/LICENSE",
+      "version": "0.15.1",
+      "revision": "0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a",
+      "license": "MIT"
+    },
+    {
+      "file": "Renderer-Material-Icons-Apache-2.0.txt",
+      "bytes": 11357,
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "source": "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE",
+      "revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+      "license": "Apache-2.0",
+      "scope": "Google Material Symbols/Icons only; does not assert licensing of the separate Bitwarden brand icon"
+    },
+    {
+      "file": "Renderer-Skia-BSD.txt",
+      "bytes": 1507,
+      "sha256": "5f787c1dee3c56547f09ccc2906ab5f5293c4d8dd6c8654e573216c38e908dbd",
+      "source": "skia-bindings-0.153.3/skia/LICENSE",
+      "skia_revision": "m153-0.101.2",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "file": "Renderer-Skia-ThirdPartyNotices.txt",
+      "bytes": 95838,
+      "sha256": "bc56e581fc92fed8701458a875643a3f5a086283f3a5e8c437c3258a5e96d77a",
+      "source": "local pinned Skia vendored source licenses",
+      "inputs": [
+        {
+          "component": "HarfBuzz",
+          "path": "third_party/externals/harfbuzz/COPYING",
+          "bytes": 1971,
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+          "dependency": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git@9cb1fee51069b206effb4736e443b038d230789d"
+        },
+        {
+          "component": "ICU (including its third-party notices)",
+          "path": "third_party/externals/icu/LICENSE",
+          "bytes": 27718,
+          "sha256": "e55522d81edc687a341a4411e0776e54ca654e90147f354a90458aaced4116af",
+          "dependency": "https://chromium.googlesource.com/chromium/deps/icu.git@d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738"
+        },
+        {
+          "component": "Expat",
+          "path": "third_party/externals/expat/COPYING",
+          "bytes": 1144,
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+          "dependency": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git@6154446fccefbf3ca644894f598969113b0c7bcd"
+        },
+        {
+          "component": "zlib",
+          "path": "third_party/externals/zlib/LICENSE",
+          "bytes": 910,
+          "sha256": "e1cfcc55c325b3f78cf55df9664abaa066e2271dffe8213347d9fccdfbac8f2c",
+          "dependency": "https://chromium.googlesource.com/chromium/src/third_party/zlib@646b7f569718921d7d4b5b8e22572ff6c76f2596"
+        },
+        {
+          "component": "libpng",
+          "path": "third_party/externals/libpng/LICENSE",
+          "bytes": 5345,
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+          "dependency": "https://skia.googlesource.com/third_party/libpng.git@d5515b5b8be3901aac04e5bd8bd5c89f287bcd33"
+        },
+        {
+          "component": "libjpeg-turbo",
+          "path": "third_party/externals/libjpeg-turbo/LICENSE.md",
+          "bytes": 5620,
+          "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+          "dependency": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git@e14cbfaa85529d47f9f55b0f104a579c1061f9ad"
+        },
+        {
+          "component": "Independent JPEG Group",
+          "path": "third_party/externals/libjpeg-turbo/README.ijg",
+          "bytes": 12799,
+          "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+          "dependency": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git@e14cbfaa85529d47f9f55b0f104a579c1061f9ad"
+        },
+        {
+          "component": "Wuffs Apache-2.0",
+          "path": "third_party/externals/wuffs/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "dependency": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git@e3f919ccfe3ef542cfc983a82146070258fb57f8"
+        },
+        {
+          "component": "Skia Wuffs wrapper",
+          "path": "third_party/wuffs/LICENSE",
+          "bytes": 1635,
+          "sha256": "e59bb5c5c6ba426a9ac4ba9fe667ad14c5166b12aa25be8af1d122b14fbe2e36",
+          "dependency": null
+        },
+        {
+          "component": "Brotli",
+          "path": "third_party/externals/brotli/LICENSE",
+          "bytes": 1084,
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+          "dependency": "https://skia.googlesource.com/external/github.com/google/brotli.git@6d03dfbedda1615c4cba1211f8d81735575209c8"
+        },
+        {
+          "component": "WebP",
+          "path": "third_party/externals/libwebp/COPYING",
+          "bytes": 1496,
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "dependency": "https://chromium.googlesource.com/webm/libwebp.git@845d5476a866141ba35ac133f856fa62f0b7445f"
+        },
+        {
+          "component": "WebP patent grant",
+          "path": "third_party/externals/libwebp/PATENTS",
+          "bytes": 1436,
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "dependency": "https://chromium.googlesource.com/webm/libwebp.git@845d5476a866141ba35ac133f856fa62f0b7445f"
+        },
+        {
+          "component": "FreeType FTL (selected permissive alternative)",
+          "path": "third_party/externals/freetype/docs/FTL.TXT",
+          "bytes": 6743,
+          "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+          "dependency": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git@264b5fbf5b912b39f98d038bf75d39be0a73f21b"
+        },
+        {
+          "component": "FreeType BDF additional notices",
+          "path": "third_party/externals/freetype/src/bdf/README",
+          "bytes": 5972,
+          "sha256": "7984455e7e5a9faba3797c8bf095fbe10cc846316b7320aff8c58402e22b82fe",
+          "dependency": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git@264b5fbf5b912b39f98d038bf75d39be0a73f21b"
+        },
+        {
+          "component": "FreeType PCF additional notices",
+          "path": "third_party/externals/freetype/src/pcf/README",
+          "bytes": 3311,
+          "sha256": "18d9782898d9eac04476e2f744678137b2a889689ed3e923e052fc396a86f86b",
+          "dependency": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git@264b5fbf5b912b39f98d038bf75d39be0a73f21b"
+        },
+        {
+          "component": "FreeType BDF hash",
+          "path": "third_party/externals/freetype/src/base/fthash.c",
+          "source_sha256": "693e5a54b3ce30140975a94a3369dbe706eb1f280c69e80da426d39cc45b94ef",
+          "notice_sha256": "983ba1bba7f5454ea5303b511fcd147c96d793b9a0661b3234c56a4678c606ef"
+        },
+        {
+          "component": "FreeType embedded zlib",
+          "path": "third_party/externals/freetype/src/gzip/zlib.h",
+          "source_sha256": "c86a25c27f74cb97b8fa07b175f479f063d5064ace9995b4684063643c81cf1b",
+          "notice_sha256": "fbab901f75feb30106921191b00a52ed14fb439e49ad0e42bc7b329438c34d24"
+        }
+      ]
+    },
+    {
+      "file": "Renderer-AOSP-Ripple-Apache-2.0.txt",
+      "bytes": 11559,
+      "sha256": "867ab85180a9598bbd7fab8ed035e4fb875b10e527e37a7602269c5417c7a7a9",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleShader.java",
+      "revision": "android-16.0.0_r4",
+      "license": "Apache-2.0",
+      "source_receipt": "ime-engine/crates/ime-render/assets/aosp-ripple/sources.json"
+    }
+  ]
+}

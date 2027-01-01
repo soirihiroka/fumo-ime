@@ -1,0 +1,40 @@
+{
+  "revision": "android-16.0.0_r4",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleShader.java",
+      "file": "ime-engine/crates/ime-render/assets/aosp-ripple/RippleShader.java",
+      "sha256": "74a48f7ff4a8de5c2e6960c68bb329afba30b4d20ef0d4da4d2712aee341b931"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleAnimationSession.java",
+      "file": "ime-engine/crates/ime-render/assets/aosp-ripple/RippleAnimationSession.java",
+      "sha256": "fa851d59ad7533c852a122f1e205e87e149367778c9dbf0d7eb692264370c6f8"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleDrawable.java",
+      "file": "ime-engine/crates/ime-render/assets/aosp-ripple/RippleDrawable.java",
+      "sha256": "aca752d7f8f8914a7f3c0489d697465f2c788af75cd3225ec30ec3ebc8586eca"
+    }
+  ],
+  "implementation": [
+    "ime-engine/crates/ime-render/src/ripple.rs",
+    "ime-engine/crates/ime-render/src/android/draw/ripples.rs"
+  ],
+  "shader_adaptation": "Concatenate the three Java shader strings verbatim, replace the optional Android child mask sampler with the shared control shape and clip-chain mask on the parent Skia canvas. Shader wave/noise/turbulence/sparkle equations unchanged.",
+  "timings_ms": {
+    "enter_to_progress_0_5": 450,
+    "minimum_hold": 450,
+    "exit_to_progress_1": 375,
+    "noise_animation": 7000
+  },
+  "interpolator": "cubic-bezier(0.4,0,0.2,1) enter; linear exit/noise",
+  "material3_pressed_state": {
+    "opacity": 0.1,
+    "source": "https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
+    "captured": "2026-11-13",
+    "file": "ime-engine/crates/ime-render/assets/aosp-ripple/StateTokens.kt",
+    "sha256": "f9bddb282a3ca50e0c05bda6b5aa713441f885e3fe16866bfb44cee42059552f"
+  }
+}

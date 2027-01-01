@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Enhåndstastatur</string>
+    <string name="one_handed_off">Av</string>
+    <string name="one_handed_left">Venstre</string>
+    <string name="one_handed_right">Høyre</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Tastatură pentru o mână</string>
+    <string name="one_handed_off">Dezactivată</string>
+    <string name="one_handed_left">Stânga</string>
+    <string name="one_handed_right">Dreapta</string>
+</resources>

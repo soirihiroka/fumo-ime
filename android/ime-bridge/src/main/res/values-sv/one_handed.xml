@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Enhandstangentbord</string>
+    <string name="native_move_keyboard_left">Flytta tangentbordet åt vänster</string>
+    <string name="native_move_keyboard_right">Flytta tangentbordet åt höger</string>
+    <string name="native_use_full_width_keyboard">Använd tangentbord i full bredd</string>
+</resources>

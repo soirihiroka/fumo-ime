@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cirno fumo SVG converted to VectorDrawable. The 360-unit viewport adds adaptive-icon bleed around the original crop; the hair color lives in the background layer. Eyes use a flat system accent color and outlines are black. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="360" android:viewportHeight="360">
+    <group android:translateX="57" android:translateY="73">
+        <path android:fillColor="#FFF0E7" android:strokeColor="#000000" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M57 21 C64 55 86 100 117 119 Q123 123 129 119 C160 100 182 55 189 21 C209 47 232 104 238 143 C242 170 240 188 226 201 C204 222 164 241 123 241 C82 241 42 222 20 201 C6 188 4 170 8 143 C14 104 37 47 57 21Z" />
+        <path android:fillColor="#00000000" android:strokeColor="#000000" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7 147 C11 104 35 47 57 21 C64 55 86 100 117 119 Q123 123 129 119 C160 100 182 55 189 21 C211 47 235 104 239 147" />
+        <path android:fillColor="#00000000" android:strokeColor="#000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M40 61 L70 67 M39 86.5 L71 86.5" />
+        <path android:fillColor="#00000000" android:strokeColor="#000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M206 61 L176 67 M207 86.5 L175 86.5" />
+        <path android:fillColor="@color/launcher_eye" android:strokeColor="#000000" android:strokeWidth="2" android:strokeLineJoin="round" android:pathData="M27 98 H86 C86 117 85 136 77 147 C72 154 65 157 56.5 157 C48 157 41 154 36 147 C28 136 27 117 27 98Z" />
+        <path android:fillColor="@color/launcher_eye" android:strokeColor="#000000" android:strokeWidth="2" android:strokeLineJoin="round" android:pathData="M160 98 H219 C219 117 218 136 210 147 C205 154 198 157 189.5 157 C181 157 174 154 169 147 C161 136 160 117 160 98Z" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#000000" android:strokeWidth="1.1" android:pathData="M28.5,109.5 a11.0,11.0 0,1 0,22.0,0 a11.0,11.0 0,1 0,-22.0,0 Z" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#000000" android:strokeWidth="1.1" android:pathData="M161.5,109.5 a11.0,11.0 0,1 0,22.0,0 a11.0,11.0 0,1 0,-22.0,0 Z" />
+        <path android:fillColor="#00000000" android:strokeColor="#000000" android:strokeWidth="1.9" android:strokeLineCap="round" android:pathData="M99 182 C103 188.5 112 192 123 192 C134 192 143 188.5 147 182" />
+    </group>
+</vector>

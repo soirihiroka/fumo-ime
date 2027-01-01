@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (eksperimentell)</string>
+    <string name="qnn_experimental_explanation">Bare Tiny for engelsk. HTP bruker FP16-beregninger, som kan endre de gjenkjente ordene. Ved første bruk klargjøres en lokal hurtigbuffer.</string>
+    <string name="qnn_cpu_fallback">Andre modeller og tilfeller som ikke støttes, bruker den opprinnelige ONNX Runtime på CPU-en.</string>
+    <string name="qnn_auto_cpu_default">Automatisk bruker CPU-behandling som standard.</string>
+    <string name="qnn_managed_precision">Modellfilene beholder sin opprinnelige presisjon. HTP-beregninger bruker FP16.</string>
+</resources>

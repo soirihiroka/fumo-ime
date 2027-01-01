@@ -1,0 +1,19 @@
+[package]
+name = "ime-data"
+version.workspace = true
+edition.workspace = true
+
+[features]
+# Exercise the actual Android file provider in isolated desktop integration tests.
+external-data = []
+
+[dependencies]
+ime-core.workspace = true
+serde.workspace = true
+serde_json = "1.0"
+sha2 = "0.10.9"
+memmap2 = "0.9.11"
+libc = "0.2"
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,6 @@
+namespace async_callback_fixture {
+    void listen(Observer observer);
+};
+callback interface Observer {
+    [Async] void changed(u32 value);
+};

@@ -1,0 +1,21 @@
+// Generated from official ONNXRuntime1.23.2 OrtApi; pointer-slot offsets.
+// CopyrightMicrosoftCorporation; MIT. APIversion23 ischecked beforeaccess.
+pub const CREATEENV: usize = 3;
+pub const DISABLETELEMETRYEVENTS: usize = 6;
+pub const CREATESESSIONOPTIONS: usize = 10;
+pub const SETINTRAOPNUMTHREADS: usize = 24;
+pub const SETINTEROPNUMTHREADS: usize = 25;
+pub const SETSESSIONEXECUTIONMODE: usize = 13;
+pub const SETSESSIONGRAPHOPTIMIZATIONLEVEL: usize = 23;
+pub const ADDSESSIONCONFIGENTRY: usize = 130;
+pub const CREATESESSIONFROMARRAY: usize = 8;
+pub const CREATECPUMEMORYINFO: usize = 69;
+pub const CREATETENSORWITHDATAASORTVALUE: usize = 49;
+pub const RUN: usize = 9;
+pub const GETERRORMESSAGE: usize = 2;
+pub const RELEASESTATUS: usize = 93;
+pub const RELEASEENV: usize = 92;
+pub const RELEASESESSION: usize = 95;
+pub const RELEASESESSIONOPTIONS: usize = 100;
+pub const RELEASEMEMORYINFO: usize = 94;
+pub const RELEASEVALUE: usize = 96;

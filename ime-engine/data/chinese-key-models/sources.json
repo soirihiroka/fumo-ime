@@ -1,0 +1,165 @@
+{
+  "format_version": 1,
+  "algorithm": "CharNGramModel::train_weighted(order=3) from PinyinEngine::key_training_samples",
+  "frequency": "Canonical source-frequency u32 weights, saturating sums; no floating log/exp round-trip",
+  "sources": [
+    {
+      "path": "ime-engine/data/pinyin.msgpack",
+      "bytes": 1732727,
+      "sha256": "0bc74885e8d99fc19f52d966eab26d1a9d123561f1529935e25baead3bfe62fe"
+    },
+    {
+      "path": "ime-engine/data/bopomofo.msgpack",
+      "bytes": 7176170,
+      "sha256": "5861490b3e2ab95f91ecac3d971c8a06b0696930d35cce26ade0fec9d1befac2"
+    },
+    {
+      "path": "ime-engine/data/bopomofo-pinyin.msgpack",
+      "bytes": 20673,
+      "sha256": "295b967d431d3739a2f7f0a021a38e0f571b9b24a312c14a01ca6cd07a8ef5d3"
+    },
+    {
+      "path": "ime-engine/data/cangjie5.msgpack",
+      "bytes": 2662101,
+      "sha256": "d438cfd3cf4e62129a6f446974e9d860ed2a8f25c6087cd913024576bffadce4"
+    },
+    {
+      "path": "ime-engine/data/wubi86.msgpack",
+      "bytes": 1943531,
+      "sha256": "b4046a0053115641673ca73dac3967c2f28798e433a114e47661d4693be77cec"
+    },
+    {
+      "path": "ime-engine/data/stroke5.msgpack",
+      "bytes": 256352,
+      "sha256": "a2ba326aab58a8b340a41ece7dc8270c03aa29925429ce40e16dc47b3ead5c6f"
+    },
+    {
+      "path": "ime-engine/data/chinese-methods-sources.json",
+      "bytes": 4480,
+      "sha256": "fd06fb3714c7c18167293a16fa22e53f39538d9af118d700d5af218cdbaa672a"
+    },
+    {
+      "path": "ime-engine/data/chinese-packed/sources.json",
+      "bytes": 8996,
+      "sha256": "88b4101a84c43cfe82b138a474ab2eb95872d6c2f69ce42eac0295da8393a869"
+    }
+  ],
+  "generator_sources": [
+    {
+      "path": "utils/compile_chinese_key_models.py",
+      "bytes": 3073,
+      "sha256": "0004195ea19ed812ae00b7dd2fee950f62c5db8572de1f59ebff8d1a6a635ea3"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/examples/compile_key_models.rs",
+      "bytes": 1984,
+      "sha256": "e74993bbb881674f2b6307843d7dae6c938ecec6d7c9bd9ffe1f335d90eed374"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/src/dictionary.rs",
+      "bytes": 28134,
+      "sha256": "d31446965377539f3f45545b396e4e83910b30d5d2270b390c3b970e3c4a6eb4"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/src/dictionary/packed.rs",
+      "bytes": 9352,
+      "sha256": "f2ed9a77f97adc8bf0dc1ac91fd0ebb5dbac2737a9dfb4453ffbeafa70f7f2a9"
+    },
+    {
+      "path": "ime-engine/crates/ime-pinyin/src/method.rs",
+      "bytes": 8942,
+      "sha256": "3effa01cac23a4d3387be7909c6bc00bf82844e060860d577474efad8beadae9"
+    },
+    {
+      "path": "ime-engine/crates/ime-prediction/src/lib.rs",
+      "bytes": 7677,
+      "sha256": "172bb37c0a7dd0db22f2ea08a16737d571088b59b9538e25caecb18400a2a490"
+    },
+    {
+      "path": "ime-engine/crates/ime-key/src/lib.rs",
+      "bytes": 7175,
+      "sha256": "d6617ae6ed1cd71177486a69b5cdd42ea139f6ab0810017f4760d63e3e406a53"
+    }
+  ],
+  "licenses": {
+    "pinyin-hans, pinyin9-hans, shuangpin-hans": "Apache-2.0; ime-engine/licenses/PinyinIME-NOTICE",
+    "pinyin-hant, pinyin9-hant, shuangpin-hant, zhuyin, zhuyin9": "MIT; ime-engine/licenses/Chinese-bopomofo-LICENSE",
+    "cangjie, quick": "MIT; ime-engine/licenses/Chinese-cangjie-LICENSE",
+    "wubi": "Apache-2.0; ime-engine/licenses/Chinese-wubi-LICENSE",
+    "stroke": "MIT; ime-engine/licenses/Chinese-stroke-LICENSE"
+  },
+  "models": {
+    "pinyin-hans": {
+      "path": "ime-engine/data/chinese-key-models/pinyin-hans.msgpack",
+      "bytes": 18373,
+      "sha256": "55aa89ee7b589a27a40d4307ee592d781b5c6a1450948c6e18c2ca2202e34d11",
+      "weighted_samples": 38991
+    },
+    "pinyin-hant": {
+      "path": "ime-engine/data/chinese-key-models/pinyin-hant.msgpack",
+      "bytes": 16724,
+      "sha256": "f29efd61adc24b3cd461cd2fcaf0aa6af2f9f9d4aa292ed812bb283739f6d96a",
+      "weighted_samples": 105101
+    },
+    "pinyin9-hans": {
+      "path": "ime-engine/data/chinese-key-models/pinyin9-hans.msgpack",
+      "bytes": 3392,
+      "sha256": "1750f33c66e4419b65cf3b7009ce5893200b5d5c3e6430eee0dbf7d72701a5eb",
+      "weighted_samples": 28975
+    },
+    "pinyin9-hant": {
+      "path": "ime-engine/data/chinese-key-models/pinyin9-hant.msgpack",
+      "bytes": 3067,
+      "sha256": "1180b80229f07eff1d29ccf921d9feb1e030edafde104e161798efd859422e68",
+      "weighted_samples": 83655
+    },
+    "shuangpin-hans": {
+      "path": "ime-engine/data/chinese-key-models/shuangpin-hans.msgpack",
+      "bytes": 68810,
+      "sha256": "cf70b8761d9c2b7a53c21c9bb370f4e908ea39869cd5a10dc7877cd26bc74e6b",
+      "weighted_samples": 39018
+    },
+    "shuangpin-hant": {
+      "path": "ime-engine/data/chinese-key-models/shuangpin-hant.msgpack",
+      "bytes": 64912,
+      "sha256": "bd79ebf4422af054e6da0b1cba777ba775e2b0e568630dd224c1b20940e73506",
+      "weighted_samples": 105159
+    },
+    "zhuyin": {
+      "path": "ime-engine/data/chinese-key-models/zhuyin.msgpack",
+      "bytes": 82141,
+      "sha256": "81a6594550e18b167035982e97e7d5f07faf07c77640dce47062556930c1d2b6",
+      "weighted_samples": 172502
+    },
+    "zhuyin9": {
+      "path": "ime-engine/data/chinese-key-models/zhuyin9.msgpack",
+      "bytes": 2602,
+      "sha256": "b525a3249e82acb88633e791d3196cadebd53935178cdc73dff5a2fb795bdc9f",
+      "weighted_samples": 44336
+    },
+    "cangjie": {
+      "path": "ime-engine/data/chinese-key-models/cangjie.msgpack",
+      "bytes": 57083,
+      "sha256": "ca4edd6e9f0cb9a1215975a29c5ccf2da8452ca1343ab36bb095648aae52185f",
+      "weighted_samples": 108050
+    },
+    "quick": {
+      "path": "ime-engine/data/chinese-key-models/quick.msgpack",
+      "bytes": 3684,
+      "sha256": "405128960f49115cf67014e26c27f1dc4cde3bfe0b995d38d902c157d0ce3db1",
+      "weighted_samples": 683
+    },
+    "wubi": {
+      "path": "ime-engine/data/chinese-key-models/wubi.msgpack",
+      "bytes": 68428,
+      "sha256": "24d832b6208932d90ddbf01ac9055bdd2a76fc2d73f4ab9febee0d1e8c6940a8",
+      "weighted_samples": 77171
+    },
+    "stroke": {
+      "path": "ime-engine/data/chinese-key-models/stroke.msgpack",
+      "bytes": 1234,
+      "sha256": "e82b244b918616873e840a0118a84a296de6159c5b2f81bf3721c406d767751b",
+      "weighted_samples": 9166
+    }
+  }
+}

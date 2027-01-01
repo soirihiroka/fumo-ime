@@ -1,0 +1,26 @@
+Moonshine streaming model checkpoints and runtime context algorithms:
+Copyright (c) 2025 Useful Sensors, Inc. (dba Moonshine AI)
+MIT License; see Moonshine-Streaming-LICENSE.
+https://github.com/moonshine-ai/moonshine
+
+Android builds the original Moonshine 0.1.6 native C API from pinned commit
+d8d8fa29d05ca67441a7719e70099f9f48917a93 (MIT, same upstream copyright/license).
+Fumo's small provider adapter adds the official QNN plugin API and diagnostics;
+the original model files, preprocessing and decoding algorithms remain intact.
+Speech and gesture share the official full ONNX Runtime 1.29.0:
+https://github.com/microsoft/onnxruntime/tree/v1.29.0
+See ONNX-Runtime-LICENSE and ONNX-Runtime-ThirdPartyNotices.txt.
+
+Optional Qualcomm HTP execution uses the MIT ONNX Runtime QNN plugin 2.7.0
+(commit 9d7bc6621895d691eecb3609bdcc1dfa14f8c660) and Qualcomm QNN Runtime 2.51.0.
+The vendor runtime is NOT MIT/Apache: it is a proprietary, royalty-and-fee-free
+object-code redistributable incorporated in this application. See the unmodified
+QNN-Runtime-2.51.0-LICENSE.pdf and QNN-Runtime-2.51.0-NOTICE.txt. The SDK is not
+offered as a standalone download. Fumo's own source remains under its own license.
+
+The Rust/Burn architecture port follows the Transformers 5.17 Moonshine
+streaming implementation and changes its execution, weight loading, audio
+frontend, and streaming cache management to native Rust/Burn.
+Copyright 2026 the HuggingFace Team. All rights reserved.
+Apache License 2.0; see Transformers-LICENSE.
+https://github.com/huggingface/transformers/tree/v5.17.0/src/transformers/models/moonshine_streaming

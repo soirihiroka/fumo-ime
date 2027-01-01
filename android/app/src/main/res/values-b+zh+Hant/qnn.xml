@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s（實驗性）</string>
+    <string name="qnn_experimental_explanation">僅支援英語 Tiny 模型。HTP 使用 FP16 計算，因此辨識出的詞語可能不同。首次使用時會準備本機快取。</string>
+    <string name="qnn_cpu_fallback">其他模型與不支援的情況會使用原始 ONNX Runtime 在 CPU 上處理。</string>
+    <string name="qnn_auto_cpu_default">自動模式預設使用 CPU 處理。</string>
+    <string name="qnn_managed_precision">模型檔案保留原始精度。HTP 計算使用 FP16。</string>
+</resources>

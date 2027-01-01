@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Teclado para uma mão</string>
+    <string name="one_handed_off">Desativado</string>
+    <string name="one_handed_left">Esquerda</string>
+    <string name="one_handed_right">Direita</string>
+</resources>

@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "algorithm": "JapaneseEngine::key_training_samples -> LatinDictionary::from_words -> compile_dictionary; unchanged normalization, word ordering, weights, frequency scaling and gesture IDs",
+  "source_feature": "source-data is an offline generator/oracle only; product uses borrowed static tables",
+  "license": "Apache-2.0 OpenWnn source vocabulary; ime-engine/licenses/OpenWnn-NOTICE",
+  "sources": [
+    {
+      "path": "ime-engine/data/japanese.msgpack",
+      "bytes": 2608390,
+      "sha256": "91448613d6deb97ec00967cc6989bbf8d7d673e76c0f0e2b67fc2cea4f2c8319"
+    },
+    {
+      "path": "ime-engine/data/japanese-connections.msgpack",
+      "bytes": 34360,
+      "sha256": "0d3d06d24387de7d596517457082e85f39cf339eec58d967522e0764ddcb045b"
+    }
+  ],
+  "generator_sources": [
+    {
+      "path": "utils/compile_japanese_swipe.py",
+      "bytes": 2043,
+      "sha256": "d06e757dcc9dd2060729e084f9fff9b79096186cac5676fb315f71febe73a073"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/examples/compile_japanese_swipe.rs",
+      "bytes": 797,
+      "sha256": "6deb8c69a8b3ad0bbc14c2221fb3337c6c37fc0e4dfd25860f615577bd2e8750"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/src/lexicon/source.rs",
+      "bytes": 4316,
+      "sha256": "29952caa38cdcc78a0d3eb2f7e1c585cf619babf684694e8a7f51b74384479aa"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/dictionary.rs",
+      "bytes": 33717,
+      "sha256": "08aed021871f0715420235db89cc6d34a755fa2ae1e3ddf156bccdde569264fe"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/packed_compile.rs",
+      "bytes": 14459,
+      "sha256": "fb0b5df885fe63b23e07c7e6338422afeea702b64451627ecdb0ea038f2623dc"
+    },
+    {
+      "path": "ime-engine/crates/ime-latin/src/gesture.rs",
+      "bytes": 9254,
+      "sha256": "140fe91a08785c9fc61c9e57186c4eff90b9c8e17c63ead5ec598ad0de74f63a"
+    },
+    {
+      "path": "ime-engine/Cargo.lock",
+      "bytes": 164685,
+      "sha256": "86ee35d58605e39fe10bbf035eebb84a835d428f96054d961a4268ca1c327720"
+    }
+  ],
+  "output": {
+    "path": "ime-engine/data/japanese-lexicon/swipe.bin",
+    "bytes": 2506188,
+    "sha256": "4c13456800471090fbb30605432e6dc9c2e8aea275f15aa2495effd0e7e487ad"
+  },
+  "counts": {
+    "weighted_samples": 167838,
+    "entries": 44450,
+    "bytes": 2506188
+  }
+}

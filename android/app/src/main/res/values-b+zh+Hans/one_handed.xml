@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">单手键盘</string>
+    <string name="one_handed_off">关闭</string>
+    <string name="one_handed_left">左侧</string>
+    <string name="one_handed_right">右侧</string>
+</resources>

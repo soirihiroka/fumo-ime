@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_data_downloading">正在下載%1$s語言資料 · %2$d%%</string>
+    <string name="language_data_download_size">語言資料：%1$s。下載一次後即可離線使用。</string>
+</resources>

@@ -1,0 +1,14 @@
+[package]
+name = "ime-bindings"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+ime-composition.workspace = true
+ime-speech = { path = "../ime-speech", features = ["bindings"] }
+ime-engine = { path = "../..", features = ["bindings", "neural-swipe", "context-prediction"] }
+uniffi.workspace = true
+thiserror = "2.0.20"

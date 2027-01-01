@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Pilns platums</string>
+    <string name="tablet_layout_modes_explanation">Pilns platums saglabā planšetdatora tastatūru vienotu arī ainavas režīmā. Automātiskais režīms pielāgojas platumam; darbvirsmas režīms pievieno Tab, Caps Lock un kursora taustiņus.</string>
+</resources>

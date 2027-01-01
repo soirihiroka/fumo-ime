@@ -1,0 +1,332 @@
+{
+  "project": "AOSP LatinIME source dictionaries",
+  "revision": "127336e9f29d69607eab55982324b210279ae8c5",
+  "license": "Apache-2.0",
+  "license_declaration_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/Android.bp",
+  "license_declaration": "package.default_applicable_licenses -> packages_inputmethods_LatinIME_license -> SPDX-license-identifier-Apache-2.0; visibility __subpackages__",
+  "notice_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/NOTICE",
+  "notice": "ime-engine/licenses/LatinIME-NOTICE",
+  "license_declaration_sha256": "c971d67105a5b1f69077c1c8420fedd31ed14f531b98314f57731ab27112f630",
+  "notice_sha256": "d04394c729fc9fda050d5733d8ee11663fb54fe54d94532de968cf85c1cc42fb",
+  "format": "FUMOLX02 + u32 BE count; records u16 BE UTF-8 byte length, u8 original frequency, u8 flags (bit0 offensive, bit1 not-a-word), UTF-8 bytes, u16 shortcut count, each shortcut u16 UTF-8 length + u8 weight + UTF-8",
+  "limitations": "These AOSP sources contain unigrams, not contextual bigrams. No invented frequency ranks or network inference. Sources predate modern vocabulary. Each language is capped at its highest-frequency 225000 words for resident memory; actual source and retained counts are recorded.",
+  "dictionaries": [
+    {
+      "language": "cs",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/cs_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "d9974c28a0535f68de55fbc6c914248e82382e52a79184f54883463e67e89c5d",
+      "source_bytes": 948263,
+      "source_header": "dictionary=main:cs,locale=cs,description=Čeština,date=1393228134,version=44",
+      "source_word_count": 171544,
+      "word_count": 171544,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 2174,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_cs.dict",
+      "output_sha256": "1a97bf5c2c13126d9913765ead31ba0e1e883f3293c095fc026cdaa095417651",
+      "output_bytes": 2634725,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "da",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/da_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "a06d6ea0e51b5c5eed5fd16bacc9f392b24be0e59fd5fa43eda417969d7d4332",
+      "source_bytes": 1017659,
+      "source_header": "dictionary=main:da,locale=da,description=Dansk,date=1393228134,version=44",
+      "source_word_count": 178449,
+      "word_count": 178449,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 3257,
+        "hand-added": 1
+      },
+      "output": "ime-engine/data/latin/extra_da.dict",
+      "output_sha256": "c28c096498128d7ffd3c37f8242b497fb296b87004fdd32dc965d5d6732fddca",
+      "output_bytes": 2876759,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "el",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/el_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "45ca1e21ff24322762f34b1feac4cb2427645a396621a1ea8aaebcf9217653e6",
+      "source_bytes": 1134961,
+      "source_header": "dictionary=main:el,locale=el,description=Ελληνικά,date=1393228134,version=44",
+      "source_word_count": 184303,
+      "word_count": 184303,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 924
+      },
+      "output": "ime-engine/data/latin/extra_el.dict",
+      "output_sha256": "5756a9858dbd947adcf03499d9c651d403b1c0e62d8e9c2b6b6d532c4469aeb1",
+      "output_bytes": 4440570,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "fi",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/fi_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "df70a90f067026cab3cd9eb27482e954f3cd0bb194ffbf6aff342efcd56fa274",
+      "source_bytes": 1269544,
+      "source_header": "dictionary=main:fi,locale=fi,description=Suomi,date=1393228135,version=44",
+      "source_word_count": 223363,
+      "word_count": 223363,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 2734,
+        "hand-added": 3
+      },
+      "output": "ime-engine/data/latin/extra_fi.dict",
+      "output_sha256": "242b1becef143561b99fd247ed236a1215504ccab521176df22a325bb4b7e420",
+      "output_bytes": 3739467,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "hr",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/hr_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "feeb7f587b07c49bf487320cdf8f3f829425a9e9ead1df4a93e4e2147837b2af",
+      "source_bytes": 1014511,
+      "source_header": "dictionary=main:hr,locale=hr,description=Hrvatski,date=1393228135,version=44",
+      "source_word_count": 210081,
+      "word_count": 210081,
+      "shortcuts": 0,
+      "source_flags": {
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_hr.dict",
+      "output_sha256": "e68f3e2b1c629d7bfdb94f993874e9c7a9506ac0d2e783e586f580e56f7389be",
+      "output_bytes": 3125900,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "lt",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/lt_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "63b296c5cf7a1a1da601c92933043caa402ae25c3845ddb705ccba0c902315b7",
+      "source_bytes": 980893,
+      "source_header": "dictionary=main:lt,locale=lt,description=Lietuvių,date=1393228136,version=44",
+      "source_word_count": 198160,
+      "word_count": 198160,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 1157,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_lt.dict",
+      "output_sha256": "6b49c27bea4464d5f97f8d5c332c390f1d33a8338b5e7237fa5f250c992b39c7",
+      "output_bytes": 3129780,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "lv",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/lv_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "dd5b95e848322ed265d1111864c26734d55e10b53183756e72339dc4ad98f190",
+      "source_bytes": 970376,
+      "source_header": "dictionary=main:lv,locale=lv,description=Latviešu,date=1393228136,version=44",
+      "source_word_count": 200570,
+      "word_count": 200570,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 2103,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_lv.dict",
+      "output_sha256": "8b9e650c6c6d4921868227601f5d15d65fe27eb666112da5d7f1ab273de1c01a",
+      "output_bytes": 3189761,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "nb",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/nb_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "2a8076a48c03ab310bfee8df7f05ae9f587201a3de621019ebac8c4e01e10789",
+      "source_bytes": 964757,
+      "source_header": "dictionary=main:nb,locale=nb,description=Norsk bokmål,date=1393228136,version=44",
+      "source_word_count": 171008,
+      "word_count": 171008,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 568,
+        "hand-added": 3
+      },
+      "output": "ime-engine/data/latin/extra_nb.dict",
+      "output_sha256": "99704b9ee170fbc712fee280bdc196c890b7dc723480a5a1cf4ba1f810fc60c9",
+      "output_bytes": 2865332,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "nl",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/nl_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "a647ed5fdd846d3240572c9cb10fb8c30880df2ebefea6184a378adb713cd0cd",
+      "source_bytes": 1054497,
+      "source_header": "dictionary=main:nl,locale=nl,description=Nederlands,date=1414726258,version=54",
+      "source_word_count": 178444,
+      "word_count": 178444,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 863,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_nl.dict",
+      "output_sha256": "e43eee5662b1eb259e7cfecf5c81eceea049ec69dbfc893ac750a33566ddcee2",
+      "output_bytes": 2979056,
+      "possibly_offensive_count": 112,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "pl",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/pl_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "75a7a488e014ec3b9dbdb2527f09bca6bb28c250232d9ba50cb0ee1f8738ea45",
+      "source_bytes": 1090690,
+      "source_header": "dictionary=main:pl,locale=pl,description=Polski,date=1414726264,version=54",
+      "source_word_count": 195099,
+      "word_count": 195099,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 3117,
+        "hand-added": 3
+      },
+      "output": "ime-engine/data/latin/extra_pl.dict",
+      "output_sha256": "cb1bf292f10a3d47fc5d2a2fe99bc1721b7540902493cc0930061dd48b02aea7",
+      "output_bytes": 2992730,
+      "possibly_offensive_count": 124,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "pt_PT",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/pt_PT_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "5f95bd4c2b1ada44069e9551e9eff9f1dd572f42a9edac1b23a9d7bf0445971b",
+      "source_bytes": 1106730,
+      "source_header": "dictionary=main:pt_pt,locale=pt_PT,description=Português (Portugal),date=1414726273,version=54",
+      "source_word_count": 218457,
+      "word_count": 218457,
+      "shortcuts": 6,
+      "source_flags": {
+        "abbreviation": 7633,
+        "hand-added": 6
+      },
+      "output": "ime-engine/data/latin/extra_pt_pt.dict",
+      "output_sha256": "6aaa7ec5ed8f2a4d20b81ff0f430e6d0dd33d049517ace1ce212b03c0fb7042f",
+      "output_bytes": 3198457,
+      "possibly_offensive_count": 138,
+      "shortcut_only_count": 1
+    },
+    {
+      "language": "ro",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/ro_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "47139886aea4be76bd5857a6c62cc2b84f2094d58cb2c7b8e7dc05e17452960f",
+      "source_bytes": 3904045,
+      "source_header": "dictionary=main:ro,locale=ro,description=Română,date=1412325511,version=52",
+      "source_word_count": 1125204,
+      "word_count": 225000,
+      "shortcuts": 0,
+      "source_flags": {
+        "hand-added": 285
+      },
+      "output": "ime-engine/data/latin/extra_ro.dict",
+      "output_sha256": "927b05f99542085570fb6d483432af01d469b76f55300d84298fc799f0483c67",
+      "output_bytes": 3570750,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "sl",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/sl_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "f35d91b21722730450216f978f799d3daa9354ad9391130622df75efc59f6ecf",
+      "source_bytes": 315164,
+      "source_header": "dictionary=main:sl,locale=sl,description=Slovenščina,date=1393228152,version=44",
+      "source_word_count": 59998,
+      "word_count": 59998,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 884,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_sl.dict",
+      "output_sha256": "062c5001837129e6eefd97ff3457c3429948811f077fe3c33ce486898035b31c",
+      "output_bytes": 839115,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "sr",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/sr_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "a283ef2ae7a36e96baa894a9aebb7749f600cec189693c1cffd76545c6012d1d",
+      "source_bytes": 1052031,
+      "source_header": "dictionary=main:sr,locale=sr,description=Српски,date=1393228154,version=44",
+      "source_word_count": 191608,
+      "word_count": 191608,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 1929,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_sr.dict",
+      "output_sha256": "048ddd136bd1db026f01d457791a8c3e1e20a79c72a886da220fe16951587fe2",
+      "output_bytes": 4305584,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "sv",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/sv_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "a8c8aa7d1c8dd65b331fcfb4baf739dddb87b146a5fe737ee0ac218686e379bb",
+      "source_bytes": 1140879,
+      "source_header": "dictionary=main:sv,locale=sv,description=Svenska,date=1414726264,version=54",
+      "source_word_count": 196739,
+      "word_count": 196739,
+      "shortcuts": 0,
+      "source_flags": {
+        "hand-added": 3,
+        "abbreviation": 741
+      },
+      "output": "ime-engine/data/latin/extra_sv.dict",
+      "output_sha256": "4384f3b8737bee34db83984e23f9d5b83d73e42e7dcfc903fb92a6559ebf4566",
+      "output_bytes": 3285332,
+      "possibly_offensive_count": 140,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "tr",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/tr_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "e474cd9e8c0ab3c332db96649d0de6ecd2ca41d3d851c01c562a2c2158b3c00b",
+      "source_bytes": 926338,
+      "source_header": "dictionary=main:tr,locale=tr,description=Türkçe,date=1414726261,version=54",
+      "source_word_count": 180841,
+      "word_count": 180841,
+      "shortcuts": 0,
+      "source_flags": {
+        "abbreviation": 2179,
+        "hand-added": 2
+      },
+      "output": "ime-engine/data/latin/extra_tr.dict",
+      "output_sha256": "896f0d722438db4105add21beb9dfc6567395d0c78d8a091106fa98c7e167318",
+      "output_bytes": 3028550,
+      "possibly_offensive_count": 137,
+      "shortcut_only_count": 0
+    },
+    {
+      "language": "he",
+      "source_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/dictionaries/iw_wordlist.combined.gz?format=TEXT",
+      "source_sha256": "0fbbaa614e8512fdf2dfe7ce091c0fd011074eae654041a2ccd78459ca24c0fc",
+      "source_bytes": 465924,
+      "source_header": "dictionary=main:iw,locale=iw,description=עברית,date=1393228136,version=44",
+      "source_word_count": 94799,
+      "word_count": 94799,
+      "shortcuts": 0,
+      "possibly_offensive_count": 0,
+      "shortcut_only_count": 0,
+      "source_flags": {},
+      "output": "ime-engine/data/latin/extra_he.dict",
+      "output_sha256": "59c5ef5f872032e7a11cbb4022b519bdaa1d9a467cd545a7f67029c1abd8a672",
+      "output_bytes": 1645886
+    }
+  ]
+}

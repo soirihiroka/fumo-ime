@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (kokeellinen)</string>
+    <string name="qnn_experimental_explanation">Vain englannin Tiny-malli. HTP käyttää FP16-laskentaa, mikä voi muuttaa tunnistettuja sanoja. Ensimmäinen käyttö valmistelee paikallisen välimuistin.</string>
+    <string name="qnn_cpu_fallback">Muut mallit ja tilanteet, joita ei tueta, käyttävät alkuperäistä ONNX Runtimea CPU:lla.</string>
+    <string name="qnn_auto_cpu_default">Automaattinen käsittely käyttää oletuksena CPU:ta.</string>
+    <string name="qnn_managed_precision">Mallitiedostot säilyttävät alkuperäisen tarkkuutensa. HTP-laskenta käyttää FP16:ta.</string>
+</resources>

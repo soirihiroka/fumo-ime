@@ -1,0 +1,9 @@
+rwkv.cpp: https://github.com/RWKV/rwkv.cpp
+Commit: 14663c83b6aba4885a47c1fba91204efc74a49d3 (MIT)
+ggml: https://github.com/ggerganov/ggml
+Commit: c8bd0fee71dc8328d93be301bbee06bc10d30429 (MIT)
+
+CPU runtime sources and CMake support. Three read-only AVX FP16 helper
+arguments are marked const to compile with NDK 30 on x86_64. Unused GPU backends, examples,
+tests and Python bindings are excluded. License files are retained here and in
+ime-engine/licenses, which the Android app packages with its notices.

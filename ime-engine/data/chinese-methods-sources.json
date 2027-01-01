@@ -1,0 +1,110 @@
+{
+  "bopomofo": {
+    "repository": "openvanilla/McBopomofo",
+    "commit": "1cb01763f09dd72290021b7d880e668c59d02f82",
+    "license": "MIT",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/openvanilla/McBopomofo/1cb01763f09dd72290021b7d880e668c59d02f82/Source/Data/BPMFBase.txt",
+        "sha256": "46e64a53dc9c6baa2cbe6e0b1af572f8ef6aafb50597178b5fd53df804316ce7",
+        "bytes": 720832
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openvanilla/McBopomofo/1cb01763f09dd72290021b7d880e668c59d02f82/Source/Data/BPMFMappings.txt",
+        "sha256": "0ce3e9bb24988350f8c0ca1f6883baa95e0c229a98de8ec7b8c27d439cbf7079",
+        "bytes": 5033078
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openvanilla/McBopomofo/1cb01763f09dd72290021b7d880e668c59d02f82/Source/Data/phrase.occ",
+        "sha256": "4d22f342c326067b452ad916e4f2f012913d56d1c91ea08aed2018200fc0fc88",
+        "bytes": 1772540
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openvanilla/McBopomofo/1cb01763f09dd72290021b7d880e668c59d02f82/LICENSE.txt",
+        "sha256": "72ed32193b0c629def66df63791b2fb125946b593a3251380e6b949488f47b72",
+        "bytes": 1083
+      }
+    ]
+  },
+  "cangjie": {
+    "repository": "Jackchows/Cangjie5",
+    "commit": "c9b64e77951cba48bdfa5de8eaedd1a908666b9b",
+    "license": "MIT",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/Jackchows/Cangjie5/c9b64e77951cba48bdfa5de8eaedd1a908666b9b/Cangjie5.txt",
+        "sha256": "9ef8b462ad0f7c70463307aa81c1110d28650b9cdbd76905d0f2362a362fcbcc",
+        "bytes": 1348786
+      },
+      {
+        "url": "https://raw.githubusercontent.com/Jackchows/Cangjie5/c9b64e77951cba48bdfa5de8eaedd1a908666b9b/LICENSE",
+        "sha256": "cf2746abe0b37ba14fb0e735eb868d418e4d335b9040887f579da958f95ffa77",
+        "bytes": 1154
+      }
+    ]
+  },
+  "wubi": {
+    "repository": "kingzcheung/rime-wubi",
+    "commit": "ee57fa7832ee1f3459eca8bc17d36aa246e16340",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/kingzcheung/rime-wubi/ee57fa7832ee1f3459eca8bc17d36aa246e16340/wubi86.dict.yaml",
+        "sha256": "bed20cd5edec404f7f84dbf9b7e027ee62ab9af72bdbc6e60d9d94a9a391e3d5",
+        "bytes": 1320254
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kingzcheung/rime-wubi/ee57fa7832ee1f3459eca8bc17d36aa246e16340/LICENSE",
+        "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+        "bytes": 11356
+      }
+    ]
+  },
+  "stroke": {
+    "repository": "theajack/cnchar",
+    "commit": "b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550",
+    "license": "MIT",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/theajack/cnchar/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/src/cnchar/plugin/order/dict/stroke-table.json",
+        "sha256": "3d8faaf8feb76e4e13c3a335a6a3b370a5b1ce0b817c548442852f2090642e4f",
+        "bytes": 2415
+      },
+      {
+        "url": "https://raw.githubusercontent.com/theajack/cnchar/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/src/cnchar/plugin/order/dict/stroke-order-jian.json",
+        "sha256": "412e3beb587aa5e8b423655226b956eaef0496e8c06e486d7584b2f3e1dbcdcc",
+        "bytes": 157396
+      },
+      {
+        "url": "https://raw.githubusercontent.com/theajack/cnchar/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/src/cnchar/plugin/trad/dict/stroke-order-trad.json",
+        "sha256": "d628a5dc7d8c9770370ce8a53d712fb08b20817a674848b89f4c38994c7616f4",
+        "bytes": 75433
+      },
+      {
+        "url": "https://raw.githubusercontent.com/theajack/cnchar/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/LICENSE",
+        "sha256": "d1bd3660226adebd251dcdd72972f7d254564247d6c5ec6b336532c09f496160",
+        "bytes": 1125
+      }
+    ]
+  },
+  "bopomofo.msgpack": {
+    "records": 172506,
+    "sha256": "5861490b3e2ab95f91ecac3d971c8a06b0696930d35cce26ade0fec9d1befac2"
+  },
+  "bopomofo-pinyin.msgpack": {
+    "records": 1417,
+    "sha256": "295b967d431d3739a2f7f0a021a38e0f571b9b24a312c14a01ca6cd07a8ef5d3"
+  },
+  "cangjie5.msgpack": {
+    "records": 132441,
+    "sha256": "d438cfd3cf4e62129a6f446974e9d860ed2a8f25c6087cd913024576bffadce4"
+  },
+  "wubi86.msgpack": {
+    "records": 89260,
+    "sha256": "b4046a0053115641673ca73dac3967c2f28798e433a114e47661d4693be77cec"
+  },
+  "stroke5.msgpack": {
+    "records": 9504,
+    "sha256": "a2ba326aab58a8b340a41ece7dc8270c03aa29925429ce40e16dc47b3ead5c6f"
+  }
+}

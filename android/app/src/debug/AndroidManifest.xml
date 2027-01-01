@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="org.furrysoftwarefoundation.fumokeyboard.AutofillFixtureActivity"
+            android:exported="true" android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+        <service android:name="org.furrysoftwarefoundation.fumokeyboard.AutofillFixtureService"
+            android:exported="true" android:process=":autofill_fixture"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            <intent-filter><action android:name="android.service.autofill.AutofillService" /></intent-filter>
+            <meta-data android:name="android.autofill" android:resource="@xml/test_autofill_service" />
+        </service>
+        <service android:name=".speech.BlockedSpeechWorkerService" android:exported="false" android:process=":speech_test" />
+    </application>
+</manifest>

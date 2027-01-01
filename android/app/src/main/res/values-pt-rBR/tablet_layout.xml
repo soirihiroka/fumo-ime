@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Largura total</string>
+    <string name="tablet_layout_modes_explanation">Largura total mantém o teclado do tablet unido, mesmo na horizontal. Automático se adapta à largura; Computador adiciona Tab, Caps Lock e teclas de cursor.</string>
+</resources>

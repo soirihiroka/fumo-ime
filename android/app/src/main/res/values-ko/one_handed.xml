@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">한 손 키보드</string>
+    <string name="one_handed_off">끄기</string>
+    <string name="one_handed_left">왼쪽</string>
+    <string name="one_handed_right">오른쪽</string>
+</resources>

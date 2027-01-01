@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Klawiatura jednoręczna</string>
+    <string name="native_move_keyboard_left">Przesuń klawiaturę w lewo</string>
+    <string name="native_move_keyboard_right">Przesuń klawiaturę w prawo</string>
+    <string name="native_use_full_width_keyboard">Użyj klawiatury na pełną szerokość</string>
+</resources>

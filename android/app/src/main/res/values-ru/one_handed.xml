@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Клавиатура для одной руки</string>
+    <string name="one_handed_off">Выкл.</string>
+    <string name="one_handed_left">Слева</string>
+    <string name="one_handed_right">Справа</string>
+</resources>

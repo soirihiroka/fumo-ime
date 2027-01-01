@@ -1,0 +1,33 @@
+{
+  "format": "ORT format, basic-optimized CPU graph using existing ONNXRuntime1.23.2",
+  "model_file": "tcn-v1.ort",
+  "model_bytes": 2623056,
+  "model_sha256": "879adb3d669e28e9bfb9c8c999f94f9e972a33de0eea0c644d9dcfea527988d9",
+  "upstream": {
+    "model_url": "https://huggingface.co/xxparthparekhxx/compose-keyboard-swipe-encoder/resolve/409f7ae27dc8de8af4ecc8ba9fb12a770b5b1ed6/swipe_encoder.bin",
+    "model_revision": "409f7ae27dc8de8af4ecc8ba9fb12a770b5b1ed6",
+    "flat_sha256": "d569395f022496a7dd4ae6cb4199306a2ed2f0a0957f9423fd8e249d53b58e9d",
+    "code_url": "https://github.com/xxparthparekhxx/keyboard/tree/01cc732a04bf2c9c5aba45b12bf40d5efd25adbf",
+    "code_revision": "01cc732a04bf2c9c5aba45b12bf40d5efd25adbf",
+    "copyright": "Copyright (c) 2026 Parth Parekh",
+    "license": "MIT",
+    "training_data": "FUTO swipe.futo.org MIT data; FUTO separately licensed model weights and GPL inference library are not used."
+  },
+  "reproduction": {
+    "export": "utils/swipe_eval/export_tcn.py",
+    "minimal_runtime_rewrite": "utils/swipe_eval/prepare_reduced_ort.py",
+    "rewrite": "ReduceL2\u2192Mul/ReduceSum/Sqrt; Gemm\u2192MatMul/Add. No weight or scoring changes.",
+    "converter": "onnxruntime==1.23.2; ORT_CONVERT_ONNX_MODELS_TO_ORT_OPTIMIZATION_LEVEL=basic python -m onnxruntime.tools.convert_onnx_models_to_ort ... --optimization_style Fixed --target_platform arm"
+  },
+  "runtime_contract": {
+    "input": "float32 features[1,8,64]",
+    "outputs": [
+      "float32 coefficients[1,32,64]",
+      "float32 gate_logits[1,32]"
+    ],
+    "spatial_head": "Native64DCT runtime-geometry readout; blank-last log emissions, arbitrary logical Unicode-key count.",
+    "label_policy": "Standard CTC, preserve repeats with blank separation. Terminal full original input spelling/readings retained.",
+    "lifecycle": "Lazy worker-only initialization on supported completed sliding contact. No typing/startup/session dictionary training or new model trie.",
+    "coverage_policy": "Active for LatinEngine word dictionaries. Japanese/Chinese/Korean phonetic locales retain their existing recognizers pending real language-code quality training/validation. English and independent English held-out gains are measured; no CJK neural accuracy claim."
+  }
+}

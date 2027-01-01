@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">分割しない</string>
+    <string name="tablet_layout_modes_explanation">タブレットのキーボードを横向きでも分割しません。自動は幅に合わせて調整し、デスクトップは Tab、Caps Lock、カーソルキーを追加します。</string>
+</resources>

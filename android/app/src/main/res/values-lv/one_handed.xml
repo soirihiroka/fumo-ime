@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Vienas rokas tastatūra</string>
+    <string name="one_handed_off">Izslēgts</string>
+    <string name="one_handed_left">Pa kreisi</string>
+    <string name="one_handed_right">Pa labi</string>
+</resources>

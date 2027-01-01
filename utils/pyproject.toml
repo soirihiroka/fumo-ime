@@ -1,0 +1,16 @@
+[project]
+name = "utils"
+version = "0.1.0"
+description = "Typed development and Android UI review utilities for Fumo Keyboard"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "msgpack>=1.2.2",
+    "transformers>=5.17.0",
+]
+
+[tool.pyrefly]
+project-includes = [
+    "**/*.py*",
+    "**/*.ipynb",
+]

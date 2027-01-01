@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Yhden käden näppäimistö</string>
+    <string name="one_handed_off">Pois</string>
+    <string name="one_handed_left">Vasen</string>
+    <string name="one_handed_right">Oikea</string>
+</resources>

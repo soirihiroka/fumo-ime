@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Einhändige Tastatur</string>
+    <string name="native_move_keyboard_left">Tastatur nach links verschieben</string>
+    <string name="native_move_keyboard_right">Tastatur nach rechts verschieben</string>
+    <string name="native_use_full_width_keyboard">Tastatur in voller Breite verwenden</string>
+</resources>

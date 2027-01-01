@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (eksperimentāls)</string>
+    <string name="qnn_experimental_explanation">Tikai Tiny modelis angļu valodai. HTP izmanto FP16 aprēķinus, tāpēc atpazītie vārdi var mainīties. Pirmajā lietošanas reizē tiek sagatavota lokālā kešatmiņa.</string>
+    <string name="qnn_cpu_fallback">Citi modeļi un neatbalstīti gadījumi izmanto sākotnējo ONNX Runtime CPU vidē.</string>
+    <string name="qnn_auto_cpu_default">Automātiskais režīms pēc noklusējuma izmanto CPU apstrādi.</string>
+    <string name="qnn_managed_precision">Modeļa faili saglabā sākotnējo precizitāti. HTP aprēķini izmanto FP16.</string>
+</resources>

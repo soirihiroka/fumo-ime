@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">One-handed keyboard</string>
+    <string name="native_move_keyboard_left">Move keyboard left</string>
+    <string name="native_move_keyboard_right">Move keyboard right</string>
+    <string name="native_use_full_width_keyboard">Use full-width keyboard</string>
+</resources>

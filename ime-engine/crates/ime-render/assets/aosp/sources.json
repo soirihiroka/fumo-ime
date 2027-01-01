@@ -1,0 +1,67 @@
+[
+  {
+    "file": "Choreographer.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/view/Choreographer.java?format=TEXT",
+    "sha256": "23f95796630b94d2bfb41518fcce7db102edaea688f0b7557d1324eb27bdbf8e"
+  },
+  {
+    "file": "SpringForce.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/com/android/internal/dynamicanimation/animation/SpringForce.java?format=TEXT",
+    "sha256": "361df1a5e9368e0b8d94ce85fe1c21b270bdcfc2ae31b4705d82e558f0a2c8b3"
+  },
+  {
+    "file": "OverScroller.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/widget/OverScroller.java?format=TEXT",
+    "sha256": "66aa09b4120c97a4ea071e287d637b829d2d6162e02c1130773859515a7ca4de"
+  },
+  {
+    "file": "InputMethodService.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/inputmethodservice/InputMethodService.java?format=TEXT",
+    "sha256": "2958a82be8178a2d0a1755cfa89fb075ad06413c5829645c8a35910f1962631d"
+  },
+  {
+    "file": "MotionScheme.kt",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/46d2982198cf0d6f0dd99cddfb2a71500dee7311/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt?format=TEXT",
+    "sha256": "95fcf8d94c5885a16d82eab986ce4c1b02a8f09f59784d03a9fab168529ff270"
+  },
+  {
+    "file": "SpringSimulation.kt",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/46d2982198cf0d6f0dd99cddfb2a71500dee7311/compose/animation/animation-core/src/commonMain/kotlin/androidx/compose/animation/core/SpringSimulation.kt?format=TEXT",
+    "sha256": "ef4f84121c81c9e33bb9efee058f0695a23d112f6b5c812fcd4a5df2d8833a5a"
+  },
+  {
+    "file": "ExpressiveMotionTokens.kt",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/46d2982198cf0d6f0dd99cddfb2a71500dee7311/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt?format=TEXT",
+    "sha256": "deefcefc93405c69445071b40e4d9894458bb20cff18b805192c90aea5ba6c73"
+  },
+  {
+    "file": "SurfaceView.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/view/SurfaceView.java?format=TEXT",
+    "sha256": "cc69ad811d9e1487aefb0e9470e723e190f549c25244c3bb300b174ac5a549fe"
+  },
+  {
+    "file": "ViewRootImpl.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/view/ViewRootImpl.java?format=TEXT",
+    "sha256": "62b40f6df0f2d8a54efb7678afbe4cbe12f9b2ee8bd276ee5709d6853d568753"
+  },
+  {
+    "file": "ViewGroup.java",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/view/ViewGroup.java?format=TEXT",
+    "sha256": "8461491595477d3ca51639f397ddc94050435d1dc8a907f0b2a8d200f892dfd7"
+  },
+  {
+    "file": "EglManager.cpp",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/libs/hwui/renderthread/EglManager.cpp?format=TEXT",
+    "sha256": "76403b8cc9733cfee691676efad1a75dc00e554a5b14cfa391bb4a90fa00a2ce"
+  },
+  {
+    "file": "SkiaOpenGLPipeline.cpp",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/libs/hwui/pipeline/skia/SkiaOpenGLPipeline.cpp?format=TEXT",
+    "sha256": "1f16d0e577658363317cefc1f79db94c04fdd6b6e9e3c101cb0390f8e8f4331c"
+  },
+  {
+    "file": "CanvasContext.cpp",
+    "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/libs/hwui/renderthread/CanvasContext.cpp?format=TEXT",
+    "sha256": "e265f8b28dbef25d5436c1bad2e07fa8324edd307c43629d0849b3b1e183ef98"
+  }
+]

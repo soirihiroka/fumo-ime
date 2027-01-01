@@ -1,0 +1,7 @@
+namespace sync_fixture {
+    u32 value();
+    void listen(Observer observer);
+};
+callback interface Observer {
+    void changed(u32 value);
+};

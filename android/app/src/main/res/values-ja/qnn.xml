@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s（試験的）</string>
+    <string name="qnn_experimental_explanation">英語の Tiny モデルのみ対応。HTP は FP16 で計算するため、認識される単語が変わる場合があります。初回使用時に端末内キャッシュを準備します。</string>
+    <string name="qnn_cpu_fallback">他のモデルや非対応の場合は、元の ONNX Runtime を CPU で使用します。</string>
+    <string name="qnn_auto_cpu_default">自動モードは既定で CPU 処理を使用します。</string>
+    <string name="qnn_managed_precision">モデルファイルの精度は元のままです。HTP の計算には FP16 を使用します。</string>
+</resources>

@@ -1,0 +1,9 @@
+[package]
+name = "ime-session"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ime-core.workspace = true
+ime-emoji.workspace = true
+ime-candidates.workspace = true

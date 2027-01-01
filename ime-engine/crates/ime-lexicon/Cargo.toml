@@ -1,0 +1,9 @@
+[package]
+name = "ime-lexicon"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fst = "0.4.7"
+levenshtein_automata = { version = "0.2.1", features = ["fst_automaton"] }
+strsim = "0.11.1"

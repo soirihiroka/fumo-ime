@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">單手鍵盤</string>
+    <string name="native_move_keyboard_left">將鍵盤移到左側</string>
+    <string name="native_move_keyboard_right">將鍵盤移到右側</string>
+    <string name="native_use_full_width_keyboard">使用全寬鍵盤</string>
+</resources>

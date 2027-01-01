@@ -1,0 +1,4 @@
+<resources>
+    <string name="ui_share_keyboard_diagnostics">Share keyboard diagnostics</string>
+    <string name="ui_keyboard_diagnostics_summary">App and device details, failure stacks and exit reasons. Excludes typed text and clipboard contents.</string>
+</resources>

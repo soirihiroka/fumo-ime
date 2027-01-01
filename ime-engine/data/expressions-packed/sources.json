@@ -1,0 +1,141 @@
+{
+  "format": "FUMOEX01 aliases/FUMONM01 names; little-endian shared UTF-8 strings, sorted prefix rows and ordered expression/name IDs",
+  "generation_feature": "ime-emoji/compile-expressions; disabled in product builds",
+  "emoji_dependency": {
+    "name": "emojis",
+    "version": "0.9.0",
+    "registry_checksum": "0b1514ced566c94991ed9563258ecf61e311fd773bf0a3f20606830386bf66e3",
+    "license": "(MIT OR Apache-2.0) AND Unicode-3.0"
+  },
+  "catalog_provenance": "Source catalogs; pinned upstreams and additional user-provided face provenance in ime-engine/data/expressions/README.md",
+  "license_selection": "MIT plus Unicode-3.0 for emojis; Unicode CLDR and Adao notices retained separately",
+  "sources": [
+    {
+      "path": "ime-engine/data/expressions/emoji.catalog",
+      "bytes": 2565762,
+      "sha256": "4702e744eec9e511317b94ee57e53539e51c2314a96328e2c3a2bf5ebaaa303a"
+    },
+    {
+      "path": "ime-engine/data/expressions/kaomoji.catalog",
+      "bytes": 249258,
+      "sha256": "281f47c09c0bad512b3bb63995a10d7ca1ba0463919e4215fea41c06efd92f66"
+    },
+    {
+      "path": "ime-engine/data/expressions/README.md",
+      "bytes": 4783,
+      "sha256": "12e6bcfc1d12e4f7c3ab80d436e84135b908fc96a1d71432f77b44a2f86d1593"
+    },
+    {
+      "path": "utils/import_expressions.py",
+      "bytes": 8001,
+      "sha256": "fa40c663346657bef5a9e8aeaf835f86e7513470a251ee4749ae5014436b5b49"
+    },
+    {
+      "path": "utils/import_native_emoji_keywords.py",
+      "bytes": 2627,
+      "sha256": "43cfe919ed9d08e53113b4b9d00e96eae612212d2be4ac4ce9f0b6cf7fbfb5c7"
+    },
+    {
+      "path": "ime-engine/data/expressions/native-sources.json",
+      "bytes": 1289,
+      "sha256": "6f9a2a95aa4468ed476a7e749cb160a73cdbb2c090a8f75cb1a0451af481060d"
+    },
+    {
+      "path": "ime-engine/licenses/Unicode-CLDR.txt",
+      "bytes": 2033,
+      "sha256": "220ba0e1c43b99530d2d5bdb892a99dca0989414f51ab695ecd90163eaa1ec3b"
+    },
+    {
+      "path": "ime-engine/licenses/Adao-MIT.txt",
+      "bytes": 1057,
+      "sha256": "83e4dd21429a91fb7cea67a476032a9641425e5355df2e0f589a738b6ec9fd2c"
+    },
+    {
+      "path": "ime-engine/licenses/Emoji-Engine-MIT.txt",
+      "bytes": 1023,
+      "sha256": "f9c4c77baa3828004ee54b8a4f2db2e88ed44a6237a493965bf551fac0fcb62d"
+    },
+    {
+      "path": "ime-engine/licenses/Emoji-Unicode-3.0.txt",
+      "bytes": 1995,
+      "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1"
+    }
+  ],
+  "generator_sources": [
+    {
+      "path": "utils/compile_expression_indexes.py",
+      "bytes": 4246,
+      "sha256": "8ab581c64e365aed783579f624dfcc617adf83704e6acc4732b2893788e6e1a9"
+    },
+    {
+      "path": "ime-engine/crates/ime-emoji/examples/compile_expressions.rs",
+      "bytes": 166,
+      "sha256": "b94bd0febab3a5ea064485f0ef81e25eabc9131181a8502fe2f233fee07d8a00"
+    },
+    {
+      "path": "ime-engine/crates/ime-emoji/src/expressions.rs",
+      "bytes": 15945,
+      "sha256": "72f54e5895ba6406e7d2a8d23f0a8aa0cc0c7a1b3904f1eec00aa18b38275510"
+    },
+    {
+      "path": "ime-engine/crates/ime-emoji/src/expressions/compile.rs",
+      "bytes": 4322,
+      "sha256": "3a8a70339f06581eddc51b818f622a5464cdb85c79e5011e0ac8a7299087c361"
+    },
+    {
+      "path": "ime-engine/crates/ime-emoji/src/expressions/packed.rs",
+      "bytes": 9708,
+      "sha256": "5aa99b8a3de1353d81d3f966cf924fa01f9aa71241eff2f394228c25c96d9c70"
+    }
+  ],
+  "counts": {
+    "emoji": {
+      "entries": 1589,
+      "keys_or_utf8_bytes": 46629,
+      "bytes": 1167680
+    },
+    "kaomoji": {
+      "entries": 512,
+      "keys_or_utf8_bytes": 1344,
+      "bytes": 104788
+    },
+    "names": {
+      "entries": 1914,
+      "keys_or_utf8_bytes": 1993,
+      "bytes": 134464
+    },
+    "strings": {
+      "entries": 50674,
+      "keys_or_utf8_bytes": 615804,
+      "bytes": 818504
+    }
+  },
+  "payloads": [
+    {
+      "path": "ime-engine/data/expressions-packed/emoji.index",
+      "bytes": 1167680,
+      "sha256": "e693c7627b64f550448510c5573ffdac00bf326a11af38614a728e4a313ed3a4"
+    },
+    {
+      "path": "ime-engine/data/expressions-packed/kaomoji.index",
+      "bytes": 104788,
+      "sha256": "4f3fc5b227e64aaf143b53c282ac0105b3d51c2f0b7bd84436d42bfaad384469"
+    },
+    {
+      "path": "ime-engine/data/expressions-packed/names.index",
+      "bytes": 134464,
+      "sha256": "8b1c0e00e1581150290e542683c8b2e7722fd3237079e787abb80b449024ab04"
+    },
+    {
+      "path": "ime-engine/data/expressions-packed/string-offsets.bin",
+      "bytes": 202700,
+      "sha256": "138065db2f27cf279c6994357850d418613d3233c4556e6307fce9954b136cbb"
+    },
+    {
+      "path": "ime-engine/data/expressions-packed/strings.bin",
+      "bytes": 615804,
+      "sha256": "4a994dd2f6f53cfba10f3b4b2c354ef70065d136838bf4a9d202dfaeac11d285"
+    }
+  ],
+  "total_bytes": 2225436
+}

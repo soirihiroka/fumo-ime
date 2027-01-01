@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Puna širina</string>
+    <string name="tablet_layout_modes_explanation">Puna širina zadržava tipkovnicu tableta u jednom dijelu i u vodoravnom položaju. Automatski način prilagođava se širini; radna površina dodaje Tab, Caps Lock i tipke pokazivača.</string>
+</resources>

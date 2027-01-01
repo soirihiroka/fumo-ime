@@ -1,0 +1,68 @@
+{
+  "project": "AOSP LatinIME",
+  "revision": "127336e9f29d69607eab55982324b210279ae8c5",
+  "license": "Apache-2.0",
+  "notice": "ime-engine/licenses/LatinIME-NOTICE",
+  "notice_url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/NOTICE?format=TEXT",
+  "upstream_directory": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/",
+  "bundled": {
+    "main_de.dict": {
+      "bytes": 1606096,
+      "sha256": "fe8939d4dee600368b35f06e8ad803f28591b92b7f48c594f33e691ac18fdff7",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_de.dict?format=TEXT"
+    },
+    "main_en.dict": {
+      "bytes": 1070485,
+      "sha256": "581e0a428fff00d4ac574866596d6de9408bb76d1ce9626e34c887113713253f",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_en.dict?format=TEXT"
+    },
+    "main_es.dict": {
+      "bytes": 1377071,
+      "sha256": "beb2fda8a3bbaeeec95c301c5cce3e40474e01677a4412fb070eee2040c391d3",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_es.dict?format=TEXT"
+    },
+    "main_fr.dict": {
+      "bytes": 1328933,
+      "sha256": "d7d80eaafe52dcdba057cdd7bed279f966c6e16ba501d46bb343ffa67732d62f",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_fr.dict?format=TEXT"
+    },
+    "main_it.dict": {
+      "bytes": 1143338,
+      "sha256": "e89f2927c84d0d12d6b6509cd532a86ff2721747b0f4536c8c4f6e3995dd2b2e",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_it.dict?format=TEXT"
+    },
+    "main_pt_br.dict": {
+      "bytes": 1092054,
+      "sha256": "df554eb58ba6cfdc8017ea1cf71e61a65bdd36be6ad58ffb1a2c7cf02126e108",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_pt_br.dict?format=TEXT"
+    },
+    "main_ru.dict": {
+      "bytes": 1292026,
+      "sha256": "a26e9f1af3df20d253d866d3816293e2baad26e3cfc9c0e52b33bfb839a83862",
+      "upstream_verified": true,
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_ru.dict?format=TEXT"
+    }
+  },
+  "scope": "Existing bundled dictionaries now exposed in selectable native language profiles; no replacement model or proprietary Gboard resource added.",
+  "notice_sha256": "d04394c729fc9fda050d5733d8ee11663fb54fe54d94532de968cf85c1cc42fb",
+  "notice_matches_bundled": true,
+  "upstream_inventory_verified": true,
+  "format_references": [
+    {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/native/jni/src/dictionary/utils/byte_array_utils.h",
+      "sha256": "3a411b02dbb945a6a1a612aaca34c5713514f020a9fdfb5bd77104c836d3f2ec",
+      "facts": "0x20..0xff bytes index the optional header codepoint table; three-byte values remain literal Unicode."
+    },
+    {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/native/jni/src/dictionary/header/header_read_write_utils.cpp",
+      "sha256": "a013562205d1b2c4b6e80c3e82935aa2389719356b1f0d715ebaf07e3a04b16c",
+      "facts": "Header values use raw Unicode without the body table."
+    }
+  ]
+}

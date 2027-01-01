@@ -1,0 +1,30 @@
+{
+  "version": "48.0.0",
+  "license": "Unicode-3.0",
+  "notice": "ime-engine/licenses/Unicode-CLDR.txt",
+  "sources": [
+    {
+      "locale": "he",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-annotations-full/annotations/he/annotations.json",
+      "sha256": "88966cbbec6217291d9511b20316c93f844626678f05eb87b959d3956442fd9e",
+      "bytes": 458064,
+      "annotations": 1966
+    },
+    {
+      "locale": "ar",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-annotations-full/annotations/ar/annotations.json",
+      "sha256": "bd722b651c4461e0b3e48a886bb4bac2db970f8567029c5442ce82b6f07e8346",
+      "bytes": 571155,
+      "annotations": 1966
+    },
+    {
+      "locale": "hi",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-annotations-full/annotations/hi/annotations.json",
+      "sha256": "ffca03eeb25ca34f7b9e14e0d35a02c2c5081b35297736f969be94aaa5c2fb37",
+      "bytes": 616793,
+      "annotations": 1965
+    }
+  ],
+  "policy": "Retain original emoji sequences and CLDR tts/default keywords. Existing languages and user-provided face catalogs are preserved.",
+  "output_sha256": "4702e744eec9e511317b94ee57e53539e51c2314a96328e2c3a2bf5ebaaa303a"
+}

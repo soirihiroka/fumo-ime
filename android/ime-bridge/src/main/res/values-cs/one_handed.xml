@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Klávesnice pro jednu ruku</string>
+    <string name="native_move_keyboard_left">Přesunout klávesnici doleva</string>
+    <string name="native_move_keyboard_right">Přesunout klávesnici doprava</string>
+    <string name="native_use_full_width_keyboard">Použít klávesnici na celou šířku</string>
+</resources>

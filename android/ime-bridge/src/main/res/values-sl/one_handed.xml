@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Enoročna tipkovnica</string>
+    <string name="native_move_keyboard_left">Premakni tipkovnico levo</string>
+    <string name="native_move_keyboard_right">Premakni tipkovnico desno</string>
+    <string name="native_use_full_width_keyboard">Uporabi tipkovnico polne širine</string>
+</resources>

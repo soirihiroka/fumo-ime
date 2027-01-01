@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "source_project": "AOSP OpenWnn",
+  "source_revision": "5067ec8ec5a80ab12218c961f9b083fbccc71b93",
+  "license": "Apache-2.0; ime-engine/licenses/OpenWnn-NOTICE",
+  "format": "FUMOJP01, u32 LE word count/frontier limit,12 offset+length u64 LE section descriptors:UTF8pool,32byteword records,kanaFST+groups+IDs,romajiFST+groups+IDs,prefixFST+groups+IDs,sortedu32POSconnections",
+  "semantics": "First source (reading,text,leftPOS,rightPOS) record wins; exact frequency ordering and stable prediction ties preserved. Prefix frontiers retain64 unique texts; larger public limits use full index. Every source word and connection remains available.",
+  "runtime": "Borrows static strings/records/FST data; no whole-vocabulary MessagePack decode, allocation, romanization, sorting or index construction on first lookup. Only returned candidate word strings are owned.",
+  "product_sources": "Default Android build excludes raw source assets; source-data feature is for offline generators/audits only.",
+  "sources": [
+    {
+      "path": "ime-engine/data/japanese.msgpack",
+      "bytes": 2608390,
+      "sha256": "91448613d6deb97ec00967cc6989bbf8d7d673e76c0f0e2b67fc2cea4f2c8319"
+    },
+    {
+      "path": "ime-engine/data/japanese-connections.msgpack",
+      "bytes": 34360,
+      "sha256": "0d3d06d24387de7d596517457082e85f39cf339eec58d967522e0764ddcb045b"
+    }
+  ],
+  "generator_sources": [
+    {
+      "path": "utils/compile_japanese_lexicon.py",
+      "bytes": 2751,
+      "sha256": "47ccbf63531048476ae5df34a2a420297de6b1fb6340d85cc63f36c7331d605e"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/examples/compile_japanese_lexicon.rs",
+      "bytes": 5226,
+      "sha256": "ead1f21a30c20502c1912de41351de536af30335f3ff09c5a383257cf440df8c"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/src/lexicon.rs",
+      "bytes": 8360,
+      "sha256": "7c7f0fd99c8a6aa5baec4de4ee81953149fc151d96f88f404e122f0306c75d1a"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/src/lexicon/source.rs",
+      "bytes": 4316,
+      "sha256": "29952caa38cdcc78a0d3eb2f7e1c585cf619babf684694e8a7f51b74384479aa"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/src/lexicon/packed.rs",
+      "bytes": 8406,
+      "sha256": "4f0cec09b444511adc614ee1d9447b1c03d8f585b39561c9dab94b303e895b35"
+    },
+    {
+      "path": "ime-engine/Cargo.lock",
+      "bytes": 164621,
+      "sha256": "2e1993a0614c7233658d3c585907906b125d4576ba27177abeffa14e92ad36b4"
+    }
+  ],
+  "output": {
+    "path": "ime-engine/data/japanese-lexicon/lexicon.bin",
+    "bytes": 8146959,
+    "sha256": "86b15d5cbc046dabf5fe552b3a4b339431f3783d4c8ae6c59832b0e34667a951"
+  },
+  "records": {
+    "words": 83919,
+    "prefixes": 83282,
+    "frontier": 64,
+    "bytes": 8146959
+  }
+}

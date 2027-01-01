@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Тастатура за једну руку</string>
+    <string name="native_move_keyboard_left">Помери тастатуру улево</string>
+    <string name="native_move_keyboard_right">Помери тастатуру удесно</string>
+    <string name="native_use_full_width_keyboard">Користи тастатуру пуне ширине</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_data_downloading">Baixando dados do idioma para %1$s · %2$d%%</string>
+    <string name="language_data_download_size">Dados do idioma: %1$s. Baixe uma vez para usar offline.</string>
+</resources>

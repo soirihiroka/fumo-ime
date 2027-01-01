@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (poskusno)</string>
+    <string name="qnn_experimental_explanation">Samo Tiny za angleščino. HTP uporablja izračune FP16, kar lahko spremeni prepoznane besede. Ob prvi uporabi se pripravi lokalni predpomnilnik.</string>
+    <string name="qnn_cpu_fallback">Drugi modeli in nepodprti primeri uporabljajo izvirni ONNX Runtime na CPU.</string>
+    <string name="qnn_auto_cpu_default">Samodejni način privzeto uporablja CPU.</string>
+    <string name="qnn_managed_precision">Datoteke modela ohranijo izvirno natančnost. Izračuni HTP uporabljajo FP16.</string>
+</resources>

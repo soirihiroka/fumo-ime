@@ -1,0 +1,112 @@
+{
+  "license": "Apache-2.0",
+  "notice": "ime-engine/licenses/LatinIME-NOTICE",
+  "revision": "127336e9f29d69607eab55982324b210279ae8c5",
+  "sources": {
+    "rowkeys_hebrew1": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_hebrew1.xml?format=TEXT",
+      "sha256": "2cbd59b954de929768698dcae1544414050688e170d67bdd4cb8029d37770478"
+    },
+    "rowkeys_hebrew2": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_hebrew2.xml?format=TEXT",
+      "sha256": "cd1f543b27235c5186de552426d1a47607a9c72e3c481a493edc4f0ff0f1be93"
+    },
+    "rowkeys_hebrew3": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_hebrew3.xml?format=TEXT",
+      "sha256": "02695cc642d2fb82b1e0df45fa6ff3592e6a43fd234d196d05aee5c5462bb8fe"
+    },
+    "rowkeys_arabic1": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_arabic1.xml?format=TEXT",
+      "sha256": "153634b9cec85be80b8b6622e2704e4d4aea42a4628959c340be3ac0cf44c730"
+    },
+    "rowkeys_arabic2": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_arabic2.xml?format=TEXT",
+      "sha256": "b3d92ecc29d56ab9b44de6a0eb6c5def3140686d78eea19363d20228de553e06"
+    },
+    "rowkeys_arabic3": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_arabic3.xml?format=TEXT",
+      "sha256": "f019daafd850dc6537fd42b66864f3ac3ffe3c21a28ab110a44f0fbde155aa2a"
+    },
+    "keys_arabic3_left": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keys_arabic3_left.xml?format=TEXT",
+      "sha256": "548782a32820974d9887dc4428ab1ad3ae782ebac5d203f93347aa1b51af6877"
+    },
+    "rowkeys_hindi1": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_hindi1.xml?format=TEXT",
+      "sha256": "5f6a748fc5b9231d10a7115c4627dc4bbebe660d7e38538473f174b3d33d0c20"
+    },
+    "keystyle_devanagari_vowel_sign_au": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_au.xml?format=TEXT",
+      "sha256": "34b4a40c51b34676761d3d266a17f5823c152515acd4850901b0ba77cf441e48"
+    },
+    "keystyle_devanagari_vowel_sign_ai": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_ai.xml?format=TEXT",
+      "sha256": "d5e8e6f46d792d92ed014ec23586306c7188e183893a966030122a1f5302c2c9"
+    },
+    "keystyle_devanagari_vowel_sign_aa": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_aa.xml?format=TEXT",
+      "sha256": "68d999af09760153cd58534f5942eaa6c254cb5636ca910cc75f7ae9762503b9"
+    },
+    "keystyle_devanagari_vowel_sign_ii": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_ii.xml?format=TEXT",
+      "sha256": "bb5cad5fe0498d95c3a44d46cea31f56ff77b7334a69011536650e647817cb3b"
+    },
+    "keystyle_devanagari_vowel_sign_uu": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_uu.xml?format=TEXT",
+      "sha256": "e98b8f04bcbc4c40ab409c87b22350687c3551febf3c326284a6ddb3482a900c"
+    },
+    "rowkeys_hindi2": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_hindi2.xml?format=TEXT",
+      "sha256": "15827a3a7dff6daa2be1879d014811f530d16dc9a0e95327e1ae9a39540a801b"
+    },
+    "keystyle_devanagari_vowel_sign_o": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_o.xml?format=TEXT",
+      "sha256": "c3f9951a5e4924f69d2c66004f393678336613ce2f9901e0a31cec4d1e193f7f"
+    },
+    "keystyle_devanagari_vowel_sign_e": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_e.xml?format=TEXT",
+      "sha256": "f4ea17a9174affb17053e4601cbdbe678cd7d8bc215d52a88c606634e7e0ae17"
+    },
+    "keystyle_devanagari_sign_virama": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_sign_virama.xml?format=TEXT",
+      "sha256": "c273acb1cd20ec569fa1b8bcd775766985840b8b46a43bf5cc1362b306226c79"
+    },
+    "keystyle_devanagari_vowel_sign_i": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_i.xml?format=TEXT",
+      "sha256": "a41fc9007395272e1d1b1e1d44487a4885a80da39c6cf70e56bc425f2f7330b5"
+    },
+    "keystyle_devanagari_vowel_sign_u": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_u.xml?format=TEXT",
+      "sha256": "1235f0d731eb644513ffdee6aa7b1b05714c42d83c9a160ce380396ebb0e0589"
+    },
+    "rowkeys_hindi3": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/rowkeys_hindi3.xml?format=TEXT",
+      "sha256": "2259142064fb2d692c11518d92747d63fd69a4533c2bc0588259a9fc50e0f6d6"
+    },
+    "keystyle_devanagari_vowel_sign_candra_o": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_candra_o.xml?format=TEXT",
+      "sha256": "52a0cc2f688d1ff5362f9114effee261f028635659de31387d8a0d5f49964dd1"
+    },
+    "keystyle_devanagari_sign_anusvara": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_sign_anusvara.xml?format=TEXT",
+      "sha256": "dedb224907f6b028bce2e5df632df167cc3f5591bedfa05686de363072fe9569"
+    },
+    "keystyle_devanagari_sign_nukta": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_sign_nukta.xml?format=TEXT",
+      "sha256": "0fea8aa90c2531720d4b191052af7621b3e1ccfda28ed6a53a92855e6021eee9"
+    },
+    "keystyle_devanagari_sign_visarga": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_sign_visarga.xml?format=TEXT",
+      "sha256": "b8d5b88de08d6bbdc58277133ea3981d1a6d738dfd0a5b0643917338eec8ceca"
+    },
+    "keystyle_devanagari_sign_candrabindu": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_sign_candrabindu.xml?format=TEXT",
+      "sha256": "f3ce94d26e96d93d3830c1155d5871bdba6ae3d00b44d2cf257b29fbc553f697"
+    },
+    "keystyle_devanagari_vowel_sign_vocalic_r": {
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/xml/keystyle_devanagari_vowel_sign_vocalic_r.xml?format=TEXT",
+      "sha256": "92840ec9af0836e8cd9261942a32172cb15ce622c2f90178941cb1f9931e87f2"
+    }
+  },
+  "policy": "AOSP native key order, shifted layers, labels, output sequences and long-press alternatives; modern Android styles. Shared Rust controls and geometry are supplied at runtime."
+}

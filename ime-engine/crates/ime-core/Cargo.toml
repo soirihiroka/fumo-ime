@@ -1,0 +1,14 @@
+[package]
+name = "ime-core"
+version.workspace = true
+edition.workspace = true
+
+[features]
+bindings = ["dep:uniffi", "ime-prediction/bindings"]
+
+[dependencies]
+uniffi = { workspace = true, optional = true }
+icu_locale_core.workspace = true
+serde.workspace = true
+ime-prediction.workspace = true
+unicode-normalization.workspace = true

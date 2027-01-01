@@ -1,0 +1,21 @@
+[package]
+name = "ime-korean"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ime-data.workspace = true
+ime-core.workspace = true
+ime-latin.workspace = true
+ime-key.workspace = true
+ime-session.workspace = true
+ime-composition.workspace = true
+ime-candidates.workspace = true
+ime-dictionary.workspace = true
+ime-prediction.workspace = true
+rmp-serde.workspace = true
+fst = "0.4.7"
+
+[dev-dependencies]
+ime-latin = { path = "../ime-latin", features = ["source-data"] }
+tempfile.workspace = true

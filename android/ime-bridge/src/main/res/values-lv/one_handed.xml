@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Vienas rokas tastatūra</string>
+    <string name="native_move_keyboard_left">Pārvietot tastatūru pa kreisi</string>
+    <string name="native_move_keyboard_right">Pārvietot tastatūru pa labi</string>
+    <string name="native_use_full_width_keyboard">Izmantot pilna platuma tastatūru</string>
+</resources>

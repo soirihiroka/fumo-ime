@@ -1,0 +1,161 @@
+{
+  "upstream": "https://github.com/composablehorizons/compose-icons",
+  "version": "2.2.1",
+  "git_tag": "2.2.1",
+  "git_commit": "81bcbb50a91ce57888c781e19e81207643df39fa",
+  "source_artifacts": {
+    "rounded-2.2.1-sources.jar": {
+      "url": "https://repo.maven.apache.org/maven2/com/composables/icons-material-symbols-rounded-cmp/2.2.1/icons-material-symbols-rounded-cmp-2.2.1-sources.jar",
+      "bytes": 3931101,
+      "sha256": "676f81c5d2fd56381443fbfd6369141e4b5d3bc83f2eec398f17deb6cac1c9fc"
+    },
+    "base-2.2.1-sources.jar": {
+      "url": "https://repo.maven.apache.org/maven2/com/composables/icons-material-symbols-cmp/2.2.1/icons-material-symbols-cmp-2.2.1-sources.jar",
+      "bytes": 1237,
+      "sha256": "3aea61433c5822dfeb0370856334ae62328cba6bf9da52a52bc87f46b6d6c7d2"
+    },
+    "rounded-2.2.1.pom": {
+      "url": "https://repo.maven.apache.org/maven2/com/composables/icons-material-symbols-rounded-cmp/2.2.1/icons-material-symbols-rounded-cmp-2.2.1.pom",
+      "bytes": 2393,
+      "sha256": "a3f5d3cbddea9ce3144c28b4511a74a67ed2cf68f890078deb6b94af28b5922b"
+    }
+  },
+  "files": [
+    {
+      "file": "MaterialSymbols.kt",
+      "source_artifact": "base-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/MaterialSymbols.kt",
+      "bytes": 204,
+      "sha256": "2118fb7f0e55cb8887a1dc39a6927816cfa960abe54bc595918c794d45a1447e"
+    },
+    {
+      "file": "rounded/arrow_back.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/arrow_back.kt",
+      "bytes": 2030,
+      "sha256": "a0a12e4c4828ca33a73a721472f028bc8d86c420f2c6987249c9027dc1c8efb0"
+    },
+    {
+      "file": "rounded/arrow_forward.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/arrow_forward.kt",
+      "bytes": 2074,
+      "sha256": "12411f8e6ad70f728a0b1fb2a8b66ff663ac1293954aed8b948ed479284b9d87"
+    },
+    {
+      "file": "rounded/check.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/check.kt",
+      "bytes": 1613,
+      "sha256": "48d6dce7e77ca6198c29578c1780272555fca3a410bcbd2b8fcbdd42db6dd24b"
+    },
+    {
+      "file": "rounded/chevron_right.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/chevron_right.kt",
+      "bytes": 1779,
+      "sha256": "24763d0f45f2b38c70c2d15229a8ea1d0eb25547509946306d2a15c08a0d3207"
+    },
+    {
+      "file": "rounded/edit.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/edit.kt",
+      "bytes": 2503,
+      "sha256": "9ddd50459838cb0ce6377b33b4a0fabdc93cc1f7cd6aa7e05b0a1b41dc15e82b"
+    },
+    {
+      "file": "rounded/expand_more.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/expand_more.kt",
+      "bytes": 1765,
+      "sha256": "3a20b109c38ae45f5ffef4cfca8e3424f94435f2aaae959b5777486dd24b960f"
+    },
+    {
+      "file": "rounded/image.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/image.kt",
+      "bytes": 2591,
+      "sha256": "2705f18cec686b49212c4dae7ae6efa8968fce48bd26db8c1a4a8ddd0bc3c908"
+    },
+    {
+      "file": "rounded/keyboard.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/keyboard.kt",
+      "bytes": 7156,
+      "sha256": "26ac5ce51cf21fd0c853bfd3b706f41acb5f2891790c94e01bbe01b46b31da41"
+    },
+    {
+      "file": "rounded/language.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/language.kt",
+      "bytes": 5328,
+      "sha256": "06b657f76eb1ebb2ac44ddeefec2b9092f3a1997adb00df5cdabb7104d39fd8a"
+    },
+    {
+      "file": "rounded/menu_book.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/menu_book.kt",
+      "bytes": 6304,
+      "sha256": "6b88f88e5143fc95ae3726bbcd0791cb8e1e5ea294e091b18cf949a7a6e6f864"
+    },
+    {
+      "file": "rounded/mic.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/mic.kt",
+      "bytes": 3223,
+      "sha256": "4c4d4827e1cb96d767ee4e94ab2e0c9e8e88aa786f9127145bdb22762a0736ae"
+    },
+    {
+      "file": "rounded/palette.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/palette.kt",
+      "bytes": 4838,
+      "sha256": "44296a2dd0944fe6b6c0e39b97b25346980581ef737810ae3271ad46bc3be968"
+    },
+    {
+      "file": "rounded/settings.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/settings.kt",
+      "bytes": 5878,
+      "sha256": "9aeb0aebf8d33c7fdde25c726c2149bb3455874fb580c5505a8f6b2d45abf7da"
+    },
+    {
+      "file": "rounded/volume_up.kt",
+      "source_artifact": "rounded-2.2.1-sources.jar",
+      "source_jar_path": "commonMain/com/composables/icons/materialsymbols/rounded/volume_up.kt",
+      "bytes": 3409,
+      "sha256": "fece49f9de5304683082cfcaf4056d2315162ddad1e93ab8664060acdccef530"
+    }
+  ],
+  "used_icons": [
+    "Arrow_back",
+    "Arrow_forward",
+    "Check",
+    "Chevron_right",
+    "Edit",
+    "Expand_more",
+    "Image",
+    "Keyboard",
+    "Language",
+    "Menu_book",
+    "Mic",
+    "Palette",
+    "Settings",
+    "Volume_up"
+  ],
+  "local_modifications": "None. Kotlin source bytes are identical to the official published 2.2.1 source artifacts. Only the set of packaged implementations is reduced.",
+  "licenses": [
+    {
+      "license": "MIT",
+      "file": "ime-engine/licenses/Settings-Material-Symbols-Compose-MIT.txt",
+      "upstream_url": "https://raw.githubusercontent.com/composablehorizons/compose-icons/81bcbb50a91ce57888c781e19e81207643df39fa/LICENSE",
+      "sha256": "9e0f7f25e430a2e3608394e8c8648aa100bdc8e4721169fc27517c90ff4821d9"
+    },
+    {
+      "license": "Apache-2.0",
+      "component": "Google Material Symbols icon designs",
+      "file": "ime-engine/licenses/Renderer-Material-Icons-Apache-2.0.txt",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    }
+  ]
+}

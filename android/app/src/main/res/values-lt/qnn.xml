@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (eksperimentinis)</string>
+    <string name="qnn_experimental_explanation">Tik anglų kalbos Tiny modelis. HTP naudoja FP16 skaičiavimus, todėl atpažinti žodžiai gali pasikeisti. Pirmą kartą naudojant paruošiama vietinė podėlio atmintis.</string>
+    <string name="qnn_cpu_fallback">Kiti modeliai ir nepalaikomi atvejai naudoja pradinę ONNX Runtime aplinką CPU.</string>
+    <string name="qnn_auto_cpu_default">Automatinis režimas pagal numatytąją nuostatą naudoja CPU.</string>
+    <string name="qnn_managed_precision">Modelio failai išlaiko pradinį tikslumą. HTP skaičiavimai naudoja FP16.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (실험적)</string>
+    <string name="qnn_experimental_explanation">영어 Tiny 모델만 지원합니다. HTP는 FP16으로 계산하므로 인식되는 단어가 달라질 수 있습니다. 처음 사용할 때 로컬 캐시를 준비합니다.</string>
+    <string name="qnn_cpu_fallback">다른 모델과 지원되지 않는 경우에는 원래 ONNX Runtime을 CPU에서 사용합니다.</string>
+    <string name="qnn_auto_cpu_default">자동 모드는 기본적으로 CPU 처리를 사용합니다.</string>
+    <string name="qnn_managed_precision">모델 파일은 원래 정밀도를 유지합니다. HTP 계산에는 FP16을 사용합니다.</string>
+</resources>

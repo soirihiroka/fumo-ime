@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">한 손 키보드</string>
+    <string name="native_move_keyboard_left">키보드를 왼쪽으로 이동</string>
+    <string name="native_move_keyboard_right">키보드를 오른쪽으로 이동</string>
+    <string name="native_use_full_width_keyboard">전체 너비 키보드 사용</string>
+</resources>

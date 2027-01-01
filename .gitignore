@@ -1,0 +1,56 @@
+utils/.venv/
+utils/__pycache__/
+utils/.ruff_cache/
+utils/.pytest_cache/
+ime-engine/target/
+.~lock.*#
+utils/uniffi-bindgen/target/
+
+# Downloaded local inference checkpoints (verified by the setup utility).
+/models/
+
+# Locally generated, signed release packages and website output.
+/dist/
+
+# Cloudflare CLI account-selection cache.
+/.cloudflare/
+
+# Local tooling, interpreter caches and editor files.
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.venv/
+*.py[cod]
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Android packages and local signing material. Required source/model assets
+# under ime-engine/data are deliberately kept in version control.
+*.apk
+*.apkm
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+.env
+.env.local
+
+# Local performance investigations, reports, captures and measurements.
+# This directory is intentionally never versioned, including its documentation.
+/tasks/performance/
+/ime-engine/data/korean-lexicon/counts.txt
+
+# Machine-specific coordination, authorized test target and development logs.
+/LOCAL.md
+/.android-test-device.json
+/PROGRESS.md
+/android/PROGRESS.md
+/ime-engine/PROGRESS.md
+/tasks/*/PROGRESS.md
+
+# Local planning and migration notes.
+/TODO.md
+/ime-engine/PORTING.md

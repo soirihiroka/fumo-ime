@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">전체 너비</string>
+    <string name="tablet_layout_modes_explanation">전체 너비는 가로 모드에서도 태블릿 키보드를 분할하지 않습니다. 자동은 너비에 맞게 조정하며, 데스크톱은 Tab, Caps Lock 및 커서 키를 추가합니다.</string>
+</resources>

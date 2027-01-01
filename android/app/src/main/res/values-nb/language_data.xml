@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_data_downloading">Laster ned språkdata for %1$s · %2$d%%</string>
+    <string name="language_data_download_size">Språkdata: %1$s. Lastes ned én gang og fungerer deretter uten nett.</string>
+</resources>

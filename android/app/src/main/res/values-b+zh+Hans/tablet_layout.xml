@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">全宽</string>
+    <string name="tablet_layout_modes_explanation">全宽模式让平板键盘保持完整，横屏时也不拆分。自动模式根据宽度调整；桌面模式增加 Tab、Caps Lock 和光标键。</string>
+</resources>

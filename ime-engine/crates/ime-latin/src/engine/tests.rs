@@ -1,0 +1,877 @@
+use super::*;
+#[test]
+fn typographic_word_connectors_preserve_composition_completion_and_persisted_history() {
+    let directory = tempfile::tempdir().unwrap();
+    for (tag, word) in [
+        ("he-IL", "ג׳ון"),
+        ("he-IL", "צה״ל"),
+        ("he-IL", "בין־לאומי"),
+        ("en-US", "non‑breaking"),
+    ] {
+        let locale = tag.parse().unwrap();
+        let mut engine = LatinEngine::for_locale(&locale, Some(directory.path().into())).unwrap();
+        engine.settings.auto_correction = false;
+        engine.personal.add_word(&locale, word.into(), 230, None);
+        engine.flush().unwrap();
+        drop(engine);
+        let mut engine = LatinEngine::for_locale(&locale, Some(directory.path().into())).unwrap();
+        engine.settings.auto_correction = false;
+        engine.start(Session {
+            locale: locale.clone(),
+            ..Default::default()
+        });
+        let mut typed = String::new();
+        for c in word.chars() {
+            typed.push(c);
+            let update = engine.process(Action::text(c.to_string()));
+            assert_eq!(
+                update.composition.text, typed,
+                "connector prematurely committed {word}"
+            );
+            assert!(
+                update
+                    .candidates
+                    .iter()
+                    .any(|candidate| candidate.text == word),
+                "persisted completion {word}/{typed}"
+            );
+        }
+        let update = engine.process(Action::Space);
+        assert!(
+            update
+                .operations
+                .contains(&Operation::Commit { text: word.into() })
+        );
+        assert_eq!(find_token(word, "", EditorKind::Text).unwrap().word, word);
+    }
+}
+#[test]
+fn native_scripts_keep_marks_candidates_and_persisted_user_words() {
+    let directory = tempfile::tempdir().unwrap();
+    for (tag, word, marked, personal) in [
+        ("he-IL", "שלום", "שָׁלוֹם", "בדיקתמקשים"),
+        ("ar-SA", "مرحبا", "مَرْحَبًا", "اختبارالمفاتيح"),
+        ("hi-IN", "नमस्ते", "क्\u{200d}षेत्र", "निजीशब्दपरीक्षण"),
+    ] {
+        let locale: ime_core::Locale = tag.parse().unwrap();
+        let mut engine = LatinEngine::for_locale(&locale, Some(directory.path().into())).unwrap();
+        engine.settings.auto_correction = false;
+        engine.start(Session {
+            locale: locale.clone(),
+            ..Default::default()
+        });
+        assert!(engine.dictionary.len() > 90_000, "{tag}: real dictionary");
+        assert!(
+            engine.spellcheck(word, 8).valid,
+            "{tag}: common vocabulary {word}"
+        );
+        let mut prefix = String::new();
+        for c in marked.chars() {
+            prefix.push(c);
+            let update = engine.process(Action::text(c.to_string()));
+            assert_eq!(
+                update.composition.text, prefix,
+                "{tag}: signs must stay in the word"
+            );
+        }
+        let committed = engine.process(Action::Space);
+        assert!(committed.operations.contains(&Operation::Commit {
+            text: marked.into()
+        }));
+        engine
+            .personal
+            .add_word(&locale, personal.into(), 240, None);
+        engine.flush().unwrap();
+        drop(engine);
+        let mut restored = LatinEngine::for_locale(&locale, Some(directory.path().into())).unwrap();
+        restored.start(Session {
+            locale: locale.clone(),
+            ..Default::default()
+        });
+        let prefix: String = personal.chars().take(4).collect();
+        assert!(
+            restored
+                .process(Action::text(prefix))
+                .candidates
+                .iter()
+                .any(|c| c.text == personal),
+            "{tag}: persisted user vocabulary"
+        );
+        assert!(restored.spellcheck(personal, 8).valid);
+    }
+}
+
+#[test]
+fn common_email_domains_complete_before_and_after_at() {
+    let mut engine = engine();
+    engine.settings.candidate_count = 48;
+    for typed in ["Alice+2", "Alice+2@"] {
+        engine.start(Session {
+            kind: EditorKind::Email,
+            ..Session::default()
+        });
+        let update = engine.process(Action::text(typed));
+        for domain in [
+            "gmail.com",
+            "outlook.com",
+            "yahoo.com",
+            "icloud.com",
+            "hotmail.com",
+            "aol.com",
+            "proton.me",
+            "protonmail.com",
+            "live.com",
+            "msn.com",
+            "me.com",
+            "mac.com",
+            "mail.com",
+            "gmx.com",
+        ] {
+            assert!(
+                update
+                    .candidates
+                    .iter()
+                    .any(|c| c.text == format!("Alice+2@{domain}")),
+                "{typed}: {domain}"
+            );
+        }
+        let candidate = update
+            .candidates
+            .iter()
+            .find(|c| c.text == "Alice+2@outlook.com")
+            .unwrap();
+        let update = engine.process(Action::SelectCandidate {
+            id: candidate.id.clone(),
+        });
+        assert!(update.operations.contains(&Operation::Commit {
+            text: "Alice+2@outlook.com".into()
+        }));
+    }
+    for (typed, expected) in [
+        ("Alice@OUT", "Alice@outlook.com"),
+        ("Alice@protonm", "Alice@protonmail.com"),
+    ] {
+        engine.start(Session {
+            kind: EditorKind::Email,
+            ..Session::default()
+        });
+        let update = engine.process(Action::text(typed));
+        assert!(update.candidates.iter().any(|c| c.text == expected));
+        assert!(
+            !update
+                .candidates
+                .iter()
+                .any(|c| c.text == "Alice@gmail.com")
+        );
+    }
+}
+
+#[test]
+fn email_completion_preserves_addresses_and_does_not_correct_or_space() {
+    let mut engine = engine();
+    let session = Session {
+        kind: EditorKind::Email,
+        ..Session::default()
+    };
+    engine.start(session.clone());
+    let update = engine.process(Action::text("keyboarf"));
+    assert!(
+        update
+            .candidates
+            .iter()
+            .all(|c| c.text.starts_with("keyboarf"))
+    );
+    assert_eq!(update.candidates[0].text, "keyboarf");
+    let update = engine.process(Action::Space);
+    assert!(update.operations.contains(&Operation::Commit {
+        text: "keyboarf".into()
+    }));
+    assert!(update.candidates.is_empty());
+    let update = engine.process(Action::Space);
+    assert_eq!(
+        update.operations,
+        vec![
+            Operation::DeleteSurrounding {
+                before: 1,
+                after: 0
+            },
+            Operation::Commit { text: ". ".into() }
+        ]
+    );
+
+    engine.start(session.clone());
+    for ch in "Alice.Smith+2@gm".chars() {
+        engine.process(Action::text(ch.to_string()));
+    }
+    let update = engine.process(Action::text("a"));
+    assert_eq!(update.composition.text, "Alice.Smith+2@gma");
+    assert!(update.candidates.iter().all(|c| !c.is_correction));
+    let candidate = update
+        .candidates
+        .iter()
+        .find(|c| c.text == "Alice.Smith+2@gmail.com")
+        .unwrap();
+    let selected = engine.process(Action::SelectCandidate {
+        id: candidate.id.clone(),
+    });
+    assert!(selected.operations.contains(&Operation::Commit {
+        text: "Alice.Smith+2@gmail.com".into()
+    }));
+    engine.start(session.clone());
+    let update = engine.process(Action::text("Alice"));
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|c| c.text == "Alice.Smith+2@gmail.com")
+    );
+    engine.start(Session {
+        private_mode: true,
+        ..session.clone()
+    });
+    let update = engine.process(Action::text("Alice"));
+    assert!(
+        !update
+            .candidates
+            .iter()
+            .any(|c| c.text == "Alice.Smith+2@gmail.com")
+    );
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|c| c.text == "Alice@gmail.com")
+    );
+    engine.start(session.clone());
+    engine.settings.personalized_suggestions = false;
+    let update = engine.process(Action::text("Alice"));
+    assert!(
+        !update
+            .candidates
+            .iter()
+            .any(|c| c.text == "Alice.Smith+2@gmail.com")
+    );
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|c| c.text == "Alice@gmail.com")
+    );
+    engine.settings.suggestions = false;
+    assert!(engine.process(Action::text("@g")).candidates.is_empty());
+}
+
+#[test]
+fn email_cursor_edits_replace_the_whole_address() {
+    let mut engine = engine();
+    engine.start(Session {
+        kind: EditorKind::Email,
+        surrounding_before: "Alice.Smith+2@g".into(),
+        surrounding_after: "ail.com".into(),
+        ..Session::default()
+    });
+    let update = engine.process(Action::text("m"));
+    assert_eq!(update.composition.text, "Alice.Smith+2@gmail.com");
+    assert_eq!(update.composition.cursor, "Alice.Smith+2@gm".len());
+    assert!(update.operations.contains(&Operation::DeleteSurrounding {
+        before: "Alice.Smith+2@g".chars().count(),
+        after: "ail.com".chars().count()
+    }));
+    assert_eq!(
+        engine.process(Action::Delete).composition.text,
+        "Alice.Smith+2@gail.com"
+    );
+    let update = engine.selection_changed("Alice.Smith+2@gm", "");
+    let candidate = update
+        .candidates
+        .iter()
+        .find(|c| c.text == "Alice.Smith+2@gmail.com")
+        .unwrap();
+    let update = engine.process(Action::SelectCandidate {
+        id: candidate.id.clone(),
+    });
+    assert!(update.operations.contains(&Operation::DeleteSurrounding {
+        before: "Alice.Smith+2@gm".chars().count(),
+        after: 0
+    }));
+    assert!(update.operations.contains(&Operation::Commit {
+        text: "Alice.Smith+2@gmail.com".into()
+    }));
+}
+
+#[test]
+fn extending_a_committed_or_reselected_word_ranks_the_whole_word() {
+    let mut engine = LatinEngine::bundled(None).unwrap();
+    for via_selection in [false, true] {
+        engine.start(Session {
+            surrounding_before: "This is actual".into(),
+            surrounding_after: " text".into(),
+            ..Session::default()
+        });
+        if via_selection {
+            engine.selection_changed("This is actual", " text");
+        }
+        let update = engine.process(Action::text("l"));
+        assert_eq!(update.composition.text, "actuall");
+        assert!(matches!(
+            update.operations.first(),
+            Some(Operation::DeleteSurrounding {
+                before: 6,
+                after: 0
+            })
+        ));
+        let update = engine.process(Action::text("y"));
+        assert_eq!(update.composition.text, "actually");
+        assert!(update.candidates.iter().any(|c| c.text == "actually"));
+        let committed = engine.process(Action::Space);
+        assert_eq!(
+            committed
+                .operations
+                .iter()
+                .filter_map(|op| if let Operation::Commit { text } = op {
+                    Some(text.as_str())
+                } else {
+                    None
+                })
+                .collect::<String>(),
+            "actually "
+        );
+        assert_eq!(engine.context_before, "This is actually ");
+        assert_eq!(engine.context_after, " text");
+    }
+}
+
+#[test]
+fn inserting_inside_a_word_preserves_its_suffix_and_cursor() {
+    let mut engine = LatinEngine::bundled(None).unwrap();
+    engine.start(Session {
+        surrounding_before: "a key".into(),
+        surrounding_after: "oard example".into(),
+        ..Session::default()
+    });
+    let update = engine.process(Action::text("b"));
+    assert_eq!(update.composition.text, "keyboard");
+    assert_eq!(update.composition.cursor, 4);
+    assert!(matches!(
+        update.operations.first(),
+        Some(Operation::DeleteSurrounding {
+            before: 3,
+            after: 4
+        })
+    ));
+    let update = engine.process(Action::Delete);
+    assert_eq!(update.composition.text, "keyoard");
+    assert_eq!(update.composition.cursor, 3);
+    assert_eq!(engine.context_before, "a ");
+    assert_eq!(engine.context_after, " example");
+}
+
+fn engine() -> LatinEngine {
+    LatinEngine::bundled(None).unwrap()
+}
+
+#[test]
+fn deleting_a_word_separator_reopens_the_whole_composition() {
+    let mut engine = engine();
+    engine.settings.auto_correction = false;
+    for word in ["its", "keyboard", "café"] {
+        engine.start(Session {
+            surrounding_before: "Before ".into(),
+            surrounding_after: " after".into(),
+            ..Session::default()
+        });
+        engine.process(Action::text(word));
+        for _ in 0..3 {
+            engine.process(Action::Space);
+            let update = engine.process(Action::Delete);
+            assert_eq!(update.composition.text, word);
+            assert_eq!(update.composition.cursor, word.len());
+            assert_eq!(engine.context_before, "Before ");
+            assert_eq!(engine.context_after, " after");
+            assert!(
+                update
+                    .candidates
+                    .iter()
+                    .any(|candidate| candidate.text == word)
+            );
+            if word == "its" {
+                assert!(
+                    update
+                        .candidates
+                        .iter()
+                        .any(|candidate| candidate.text == "it's")
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn deleting_after_an_editor_restart_or_cursor_move_uses_the_current_word_range() {
+    let mut engine = engine();
+    engine.start(Session {
+        surrounding_before: "Before its ".into(),
+        surrounding_after: " after".into(),
+        ..Session::default()
+    });
+    assert_eq!(engine.process(Action::Delete).composition.text, "its");
+    engine.selection_changed("A keyx", "board example");
+    let update = engine.process(Action::Delete);
+    assert_eq!(update.composition.text, "keyboard");
+    assert_eq!(update.composition.cursor, 3);
+    assert_eq!(engine.context_before, "A ");
+    assert_eq!(engine.context_after, " example");
+    engine.selection_changed("Before  ", " after");
+    assert!(engine.process(Action::Delete).composition.text.is_empty());
+}
+
+#[test]
+fn contractions_rank_as_alternatives_and_respect_case_preferences() {
+    let mut engine = engine();
+    for (typed, expected) in [
+        ("its", "it's"),
+        ("ive", "I've"),
+        ("dont", "don't"),
+        ("youre", "you're"),
+        ("isnt", "isn't"),
+        ("Ive", "I've"),
+        ("IVE", "I'VE"),
+    ] {
+        engine.start(Session::default());
+        let update = engine.process(Action::text(typed));
+        assert!(
+            update
+                .candidates
+                .iter()
+                .take(3)
+                .any(|candidate| candidate.text == expected),
+            "{typed}: {:?}",
+            update
+                .candidates
+                .iter()
+                .map(|c| &c.text)
+                .collect::<Vec<_>>()
+        );
+    }
+    engine.settings.lowercase_suggestions = true;
+    engine.start(Session::default());
+    let update = engine.process(Action::text("ive"));
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|candidate| candidate.text == "i've")
+    );
+    engine.start(Session::default());
+    engine.process(Action::text("its"));
+    let update = engine.process(Action::Space);
+    assert!(
+        update
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::Commit { text } if text == "its"))
+    );
+    assert!(
+        !update
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::Commit { text } if text == "it's"))
+    );
+}
+
+#[test]
+fn indexed_spelling_matches_exhaustive_weighted_search() {
+    let engine = engine();
+    for geometry in [
+        KeyboardGeometry { keys: vec![] },
+        KeyboardGeometry::qwerty(),
+    ] {
+        for word in [
+            "a",
+            "ac",
+            "actually",
+            "keybo",
+            "keyboarf",
+            "qwerty",
+            "its",
+            "ive",
+            "dont",
+            "rocknroll",
+            "café",
+            "über",
+            "İ",
+            "zzzzzz",
+            "actuallykeyboard",
+        ] {
+            for positioned in [false, true] {
+                let input = vec![if positioned { (2, 1) } else { (-1, -1) }; word.chars().count()];
+                let folded = word.to_lowercase();
+                let mut reference = SpellingDistance::new(&folded, &input, &geometry);
+                let mut seen = std::collections::HashSet::new();
+                let expected: Vec<_> = engine
+                    .dictionary
+                    .prefix_indices(&folded)
+                    .into_iter()
+                    .chain(engine.dictionary.length_indices(folded.chars().count()))
+                    .filter(|&i| seen.insert(i))
+                    .filter_map(|i| {
+                        let entry = engine.dictionary.entry(i).word.to_lowercase();
+                        let d = reference.measure(&entry);
+                        let contraction = entry.contains(['\'', '’'])
+                            && entry
+                                .chars()
+                                .filter(|c| !matches!(c, '\'' | '’'))
+                                .eq(folded.chars().filter(|c| !matches!(c, '\'' | '’')));
+                        (d <= 2.25 || entry.starts_with(&folded) || contraction).then_some((i, d))
+                    })
+                    .collect();
+                let actual = engine
+                    .dictionary
+                    .spelling
+                    .search(&folded, &input, &geometry);
+                assert_eq!(actual, expected, "{word}, positioned={positioned}");
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg(feature = "source-data")]
+#[ignore = "complete short-prefix ranking and personalization oracle across all bundled vocabularies"]
+fn prepared_completion_frontiers_preserve_full_ranking() {
+    for tag in [
+        "en-US", "de-DE", "es-ES", "fr-FR", "it-IT", "pt-BR", "ru-RU", "cs-CZ", "da-DK", "el-GR",
+        "fi-FI", "hr-HR", "lt-LT", "lv-LV", "nb-NO", "nl-NL", "pl-PL", "pt-PT", "ro-RO", "sl-SI",
+        "sr-RS", "sv-SE", "tr-TR", "he-IL", "ar-SA", "hi-IN",
+    ] {
+        let locale: ime_core::Locale = tag.parse().unwrap();
+        let dictionary = Arc::new(LatinDictionary::from_packed(
+            crate::bundled_bytes::packed(&locale),
+            locale.id.language.as_str(),
+        ));
+        let mut engine = LatinEngine::with_dictionary(dictionary, &locale, None, false);
+        engine.start(Session {
+            locale: locale.clone(),
+            ..Session::default()
+        });
+        let words: Vec<_> = engine
+            .dictionary
+            .spelling
+            .common(true, 48)
+            .map(|id| engine.dictionary.entry(id).word.to_owned())
+            .filter(|word| word.chars().count() >= 3)
+            .take(2)
+            .collect();
+        let mut queries = std::collections::BTreeSet::<String>::new();
+        for word in &words {
+            for length in 1..=word.chars().count().min(6) {
+                queries.insert(
+                    lower_for_locale(word, &locale)
+                        .chars()
+                        .take(length)
+                        .collect(),
+                );
+            }
+        }
+        // Force a long low-frequency completion outside the base frontier
+        // to beat ordinary corpus scores through real user vocabulary.
+        let long = engine
+            .dictionary
+            .iter_views()
+            .find(|entry| {
+                entry.word.chars().count() > 7
+                    && queries
+                        .iter()
+                        .any(|q| entry.word.to_lowercase().starts_with(q))
+            })
+            .map(|entry| entry.word.to_owned());
+        if let Some(word) = long {
+            engine.personal.add(ime_dictionary::UserEntry {
+                locale: locale.clone(),
+                reading: word.to_lowercase(),
+                text: word,
+                previous: String::new(),
+                left_pos: 0,
+                right_pos: 0,
+                learned: false,
+                use_count: 100_000,
+            });
+        }
+        for block in [false, true] {
+            engine.settings.block_potentially_offensive = block;
+            for query in &queries {
+                let folded = crate::dictionary::fold_case(query);
+                if engine.dictionary.prefix_indices(&folded).len() > 128 {
+                    assert!(
+                        engine
+                            .dictionary
+                            .packed
+                            .as_ref()
+                            .unwrap()
+                            .completion_frontier(&folded)
+                            .is_some(),
+                        "missing {tag}/{folded}"
+                    );
+                }
+                for positioned in [false, true] {
+                    let input =
+                        vec![if positioned { (2, 1) } else { (-1, -1) }; query.chars().count()];
+                    for limit in [48, 128] {
+                        let fast = engine.rank(query, &input, limit);
+                        let full = engine.rank_exhaustive(query, &input, limit);
+                        let view = |values: Vec<Ranked>| {
+                            values
+                                .into_iter()
+                                .map(|r| (r.word, r.score, r.appropriate))
+                                .collect::<Vec<_>>()
+                        };
+                        assert_eq!(
+                            view(fast),
+                            view(full),
+                            "{tag}/{query}/{block}/{positioned}/{limit}"
+                        );
+                    }
+                }
+            }
+        }
+        assert!(engine.dictionary.materialized.get().is_none());
+    }
+}
+
+#[test]
+fn indexed_ranking_preserves_scores_order_and_personalization() {
+    let mut engine = engine();
+    engine.start(Session::default());
+    engine
+        .personal
+        .add_word(&engine.session.locale, "keyboardist".into(), 250, None);
+    for word in [
+        "a", "ac", "actually", "keybo", "keyboarf", "its", "ive", "dont", "café", "zzzzzz",
+    ] {
+        let input = vec![(-1, -1); word.chars().count()];
+        let indexed = engine.rank(word, &input, 48);
+        let exhaustive = engine.rank_exhaustive(word, &input, 48);
+        assert_eq!(
+            indexed
+                .iter()
+                .map(|r| (&r.word, r.score, r.appropriate))
+                .collect::<Vec<_>>(),
+            exhaustive
+                .iter()
+                .map(|r| (&r.word, r.score, r.appropriate))
+                .collect::<Vec<_>>(),
+            "{word}"
+        );
+    }
+}
+
+#[test]
+fn typing_uses_full_dictionary_for_completion_and_correction() {
+    let mut engine = engine();
+    engine.start(Session::default());
+    let update = engine.process(Action::text("keybo"));
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|value| value.text == "keyboard")
+    );
+
+    engine.start(Session::default());
+    engine.process(Action::text("keyboarf"));
+    let update = engine.process(Action::Space);
+    assert!(update.operations.iter().any(|operation| matches!(operation,
+        Operation::Commit { text } if text == "keyboard")));
+}
+
+#[test]
+fn address_fields_keep_their_spacing_contract_and_candidate_suffixes() {
+    for kind in [EditorKind::Url, EditorKind::Email] {
+        let mut engine = engine();
+        engine.start(Session {
+            kind,
+            ..Session::default()
+        });
+        engine.process(Action::text("keyboarf"));
+        let space = engine.process(Action::Space);
+        assert!(space.operations.contains(&Operation::Commit {
+            text: "keyboarf".into()
+        }));
+        let second_space = engine.process(Action::Space);
+        assert!(
+            second_space
+                .operations
+                .contains(&Operation::Commit { text: ". ".into() })
+        );
+        let dot = engine.process(Action::text("."));
+        assert_eq!(
+            format!("{}{}", engine.context_before, dot.composition.text),
+            "keyboarf. ."
+        );
+
+        engine.start(Session {
+            kind,
+            ..Session::default()
+        });
+        let update = engine.process(Action::text("keybo"));
+        let candidate = &update.candidates[0];
+        let selected = engine.process(Action::SelectCandidate {
+            id: candidate.id.clone(),
+        });
+        assert!(selected.operations.contains(&Operation::Commit {
+            text: candidate.text.clone()
+        }));
+    }
+}
+
+#[test]
+fn editor_can_show_suggestions_without_authorizing_auto_correction() {
+    let mut engine = engine();
+    engine.start(Session {
+        allow_auto_correction: false,
+        ..Session::default()
+    });
+    let update = engine.process(Action::text("keyboarf"));
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|candidate| candidate.text == "keyboard")
+    );
+    assert!(
+        update
+            .candidates
+            .iter()
+            .all(|candidate| !candidate.is_correction)
+    );
+    let update = engine.process(Action::Space);
+    assert!(update.operations.contains(&Operation::Commit {
+        text: "keyboarf".into()
+    }));
+}
+
+#[test]
+fn form_editor_can_accept_candidates_without_appending_a_space() {
+    let mut engine = engine();
+    engine.start(Session {
+        allow_auto_space: false,
+        ..Session::default()
+    });
+    let update = engine.process(Action::text("keybo"));
+    let candidate = update
+        .candidates
+        .iter()
+        .find(|candidate| candidate.text == "keyboard")
+        .unwrap();
+    let selected = engine.process(Action::SelectCandidate {
+        id: candidate.id.clone(),
+    });
+    assert!(selected.operations.contains(&Operation::Commit {
+        text: "keyboard".into()
+    }));
+}
+
+#[test]
+fn user_shortcuts_history_contacts_and_privacy_are_separate() {
+    let mut engine = engine();
+    engine.start(Session::default());
+    engine.personal.add_word(
+        &engine.session.locale,
+        "On my way".into(),
+        250,
+        Some("omw".into()),
+    );
+    let update = engine.process(Action::text("omw"));
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|value| value.text == "On my way")
+    );
+
+    engine.start(Session::default());
+    engine.import_contacts(["Zaphod Beeblebrox".into()]);
+    let update = engine.process(Action::text("zaph"));
+    assert!(update.candidates.iter().any(|value| value.text == "zaphod"));
+
+    let private = Session {
+        private_mode: true,
+        ..Session::default()
+    };
+    engine.start(private);
+    let update = engine.process(Action::text("omw"));
+    assert!(
+        !update
+            .candidates
+            .iter()
+            .any(|value| value.text == "On my way")
+    );
+}
+
+#[test]
+fn supplementary_delete_counts_one_scalar_and_cursor_is_utf8() {
+    let mut engine = engine();
+    engine.start(Session::default());
+    let update = engine.process(Action::text("é"));
+    assert_eq!(2, update.composition.cursor);
+    let update = engine.process(Action::Delete);
+    assert!(matches!(
+        update.operations.last(),
+        Some(Operation::FinishComposition)
+    ));
+
+    let session = Session {
+        kind: EditorKind::Password,
+        surrounding_before: "𐐀".into(),
+        ..Session::default()
+    };
+    engine.start(session);
+    let update = engine.process(Action::Delete);
+    assert!(matches!(
+        update.operations.as_slice(),
+        [Operation::DeleteSurrounding {
+            before: 1,
+            after: 0
+        }]
+    ));
+}
+
+#[test]
+fn spacing_recorrection_and_spellcheck_behave_like_latin_ime() {
+    let mut engine = engine();
+    let session = Session {
+        surrounding_before: "hello ".into(),
+        ..Session::default()
+    };
+    engine.start(session);
+    let update = engine.process(Action::text(","));
+    assert!(
+        matches!(update.operations.as_slice(), [Operation::DeleteSurrounding { before: 1, after: 0 }, Operation::Commit { text }] if text == ",")
+    );
+
+    engine.start(Session {
+        surrounding_before: "hello ".into(),
+        ..Session::default()
+    });
+    engine.process(Action::text("world"));
+    let update = engine.process(Action::text("."));
+    assert!(
+        !update
+            .operations
+            .iter()
+            .any(|operation| matches!(operation, Operation::DeleteSurrounding { .. }))
+    );
+    assert_eq!(engine.context_before, "hello world.");
+
+    let result = engine.spellcheck("keyboarf", 5);
+    assert!(!result.valid);
+    assert!(result.suggestions.iter().any(|word| word == "keyboard"));
+
+    let update = engine.selection_changed("a keyb", "oard test");
+    assert!(
+        update
+            .candidates
+            .iter()
+            .any(|value| value.text == "keyboard")
+    );
+}

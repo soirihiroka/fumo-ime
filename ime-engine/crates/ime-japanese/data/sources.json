@@ -1,0 +1,22 @@
+{
+  "provider": "Google Mozc",
+  "revision": "a4541df29db443b49f81cf54665873b68fde9efa",
+  "license": "BSD-3-Clause; see MOZC-LICENSE.txt",
+  "files": [
+    {
+      "path": "ime-engine/crates/ime-japanese/data/godan-hiragana.tsv",
+      "source": "https://raw.githubusercontent.com/google/mozc/a4541df29db443b49f81cf54665873b68fde9efa/src/data/preedit/godan-hiragana.tsv",
+      "sha256": "3042f7c67ac63af1bb6f5e8eaa33f773bbaa5803b7d0589cbd4be41da750014b"
+    },
+    {
+      "path": "ime-engine/crates/ime-japanese/data/MOZC-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/google/mozc/a4541df29db443b49f81cf54665873b68fde9efa/LICENSE",
+      "sha256": "44cdd923b91ea9199293abecc2762c70c87dbf1e581c027a94c416368d1a648c"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/google/mozc/1bde69a3a3308a9fac42cef5f0d308859ddd2e5a/src/android/resources_oss/res/xml/kbd_godan_kana.xml",
+      "sha256": "df854fce6f0dc156e241b02fadb6775275ff5c3b91fb28698f6bcb0337a32a74",
+      "use": "Layout positions and directional key mapping; no icons/artwork reused."
+    }
+  ]
+}

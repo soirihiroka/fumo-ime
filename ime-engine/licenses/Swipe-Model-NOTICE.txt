@@ -1,0 +1,24 @@
+Offline spatial swipe model
+
+Copyright (c) 2026 Parth Parekh. MIT License; see Swipe-TCN-MIT.txt.
+Model source: https://huggingface.co/xxparthparekhxx/compose-keyboard-swipe-encoder
+Pinned model revision: 409f7ae27dc8de8af4ecc8ba9fb12a770b5b1ed6
+Original flat SHA256: d569395f022496a7dd4ae6cb4199306a2ed2f0a0957f9423fd8e249d53b58e9d
+Code: https://github.com/xxparthparekhxx/keyboard/tree/01cc732a04bf2c9c5aba45b12bf40d5efd25adbf
+
+Derived runtime asset: tcn-v1.ort; model weights unchanged. Converted to ORT
+format with native trajectory features and runtime-geometry DCT readout.
+ReduceL2 is expressed as square/sum/sqrt; Gemm as MatMul/Add for the minimal
+ONNX Runtime already included in the application.
+
+The publisher trained this model using the MIT swipe.futo.org gesture dataset.
+Copyright (c) 2025 FUTO; see Swipe-FUTO-Data-MIT.txt.
+Dataset: https://huggingface.co/datasets/futo-org/swipe.futo.org
+FUTO's separately licensed model weights and GPL inference library are not used.
+
+Runtime asset SHA256: 879adb3d669e28e9bfb9c8c999f94f9e972a33de0eea0c644d9dcfea527988d9
+
+Coverage policy: the neural recognizer is enabled for LatinEngine word
+dictionaries. Japanese, Chinese and Korean phonetic providers retain their
+existing recognizers until real language-code training/evaluation validates
+transfer. Published English accuracy is not a CJK accuracy claim.

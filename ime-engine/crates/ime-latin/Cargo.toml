@@ -1,0 +1,38 @@
+[package]
+name = "ime-latin"
+version.workspace = true
+edition.workspace = true
+
+[features]
+source-data = []
+neural = ["dep:ime-gesture", "ime-gesture/onnx"]
+bindings = ["dep:uniffi", "ime-core/bindings", "ime-dictionary/bindings", "ime-prediction/bindings"]
+
+[[example]]
+name = "compile_latin_dictionaries"
+required-features = ["source-data"]
+
+[dependencies]
+ime-data.workspace = true
+ime-gesture = {path="../ime-gesture",optional=true}
+ime-key.workspace = true
+fst = "0.4.7"
+rmp-serde.workspace = true
+uniffi = { workspace = true, optional = true }
+ime-core.workspace = true
+ime-session.workspace = true
+ime-lexicon.workspace = true
+ime-prediction.workspace = true
+ime-composition.workspace = true
+ime-candidates.workspace = true
+ime-dictionary.workspace = true
+ime-storage.workspace = true
+icu_locale_core.workspace = true
+serde.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+serde_json = "1.0"
+ime-layout = { path = "../ime-layout" }
+ime-emoji.workspace = true
+tempfile.workspace = true

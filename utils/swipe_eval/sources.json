@@ -1,0 +1,61 @@
+{
+  "purpose": "Reproducible swipe research inputs; weights, datasets and evaluation outputs are ignored working artifacts, not bundled by these tools.",
+  "sources": [
+    {
+      "id": "youcoded-model",
+      "url": "https://huggingface.co/youcoded/swipe-typing/resolve/c12f9e049ff9fba47c8f489ee807b92c2563a75d/swipe-model.bin",
+      "revision": "c12f9e049ff9fba47c8f489ee807b92c2563a75d",
+      "sha256": "941272a7017229a73e07d1c0bd766757e739174db3a42fb622c26256b8c46110",
+      "bytes": 2115260,
+      "license": "MIT",
+      "notice": "licenses/OpenSwipe-Model-Notice.md",
+      "limitation": "Training includes FUTO swipe-5, so swipe-5 Spanish/French/German are not independent holdouts for this checkpoint."
+    },
+    {
+      "id": "youcoded-engine",
+      "url": "https://github.com/itsdestin/openswipe/tree/da7742dca99b56b589145945be0e8f5c3aa7543c/engine",
+      "revision": "da7742dca99b56b589145945be0e8f5c3aa7543c",
+      "license": "MIT",
+      "license_scope": "Only reviewed MIT engine source/header files. GPL frontend layers and separately licensed language/next-word assets are excluded.",
+      "notice": "licenses/OpenSwipe-Engine-MIT.txt"
+    },
+    {
+      "id": "compose-keyboard-model",
+      "url": "https://huggingface.co/xxparthparekhxx/compose-keyboard-swipe-encoder/tree/409f7ae27dc8de8af4ecc8ba9fb12a770b5b1ed6",
+      "revision": "409f7ae27dc8de8af4ecc8ba9fb12a770b5b1ed6",
+      "sha256": "d569395f022496a7dd4ae6cb4199306a2ed2f0a0957f9423fd8e249d53b58e9d",
+      "license": "MIT",
+      "code_revision": "01cc732a04bf2c9c5aba45b12bf40d5efd25adbf",
+      "code_url": "https://github.com/xxparthparekhxx/keyboard/tree/01cc732a04bf2c9c5aba45b12bf40d5efd25adbf",
+      "notice": "licenses/ComposeKeyboard-MIT.txt"
+    },
+    {
+      "id": "futo-human-swipes",
+      "url": "https://huggingface.co/datasets/futo-org/swipe.futo.org/tree/d71bf5fd7f45b3e7c2ed2d76a21b0dbd3b4ba566",
+      "revision": "d71bf5fd7f45b3e7c2ed2d76a21b0dbd3b4ba566",
+      "license": "MIT",
+      "notice": "licenses/FUTO-Swipe-Data-MIT.txt",
+      "split_scope": "Published split is anonymous-session disjoint, not verified person disjoint. FUTO separately licensed model weights and GPL runtime are not used."
+    },
+    {
+      "id": "how-we-swipe",
+      "url": "https://osf.io/sj67f/",
+      "archive_url": "https://osf.io/download/x4yjn/?direct",
+      "archive_sha256": "c7e6398d630906d664654d8f5a7ba2b1531882636fd110d8d6c05a723ca00874",
+      "bytes": 69925564,
+      "license": "MIT",
+      "license_metadata": "https://api.osf.io/v2/nodes/sj67f/",
+      "license_text": "https://api.osf.io/v2/licenses/563c1cf88c5e4a3877f9e972/",
+      "notice": "licenses/How-We-Swipe-MIT.txt",
+      "selection": "Participant UID hash partition; first structurally valid attempts retained without outcome/model/lexicon filtering."
+    },
+    {
+      "id": "onnxruntime-c-api",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/include/onnxruntime/core/session/onnxruntime_c_api.h",
+      "revision": "v1.23.2",
+      "sha256": "71125e66180a991d65c9bdbad4aa20daaa1f7a48c7a5c0fa5f18f250ac839a02",
+      "license": "MIT",
+      "usage": "Public API23, dynamically loaded from runtime already bundled in Android. Slot constants reproducible with generate_ort_api.py; no additional runtime copy is shipped."
+    }
+  ]
+}

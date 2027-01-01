@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name" translatable="false">FUMO Keyboard</string>
+    <string name="ime_name" translatable="false">FUMO Keyboard</string>
+    <string name="layout_qwerty" translatable="false">QWERTY</string>
+    <string name="layout_dvorak" translatable="false">Dvorak</string>
+    <string name="layout_pinyin" translatable="false">拼音 QWERTY</string>
+    <string name="layout_gojuon" translatable="false">五十音</string>
+    <string name="subtype_en_qwerty" translatable="false">English (US)\nQWERTY</string>
+    <string name="subtype_en_dvorak" translatable="false">English (US)\nDvorak</string>
+    <string name="subtype_ja_qwerty" translatable="false">日本語\nQWERTY</string>
+    <string name="subtype_ja_gojuon" translatable="false">日本語\n五十音</string>
+    <string name="subtype_zh_qwerty" translatable="false">中文（简体）\n拼音 QWERTY</string>
+    <string name="spellchecker_name">FUMO Keyboard Latin spell checker</string>
+    <string name="subtype_english">English</string>
+    <string name="subtype_german">German</string>
+    <string name="subtype_spanish">Spanish</string>
+    <string name="subtype_french">French</string>
+    <string name="subtype_italian">Italian</string>
+    <string name="subtype_portuguese_brazil">Portuguese (Brazil)</string>
+    <string name="subtype_russian">Russian</string>
+</resources>

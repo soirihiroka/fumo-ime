@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_data_downloading">Lejupielādē %1$s valodas datus · %2$d%%</string>
+    <string name="language_data_download_size">Valodas dati: %1$s. Lejupielādējiet vienreiz, pēc tam izmantojiet bezsaistē.</string>
+</resources>

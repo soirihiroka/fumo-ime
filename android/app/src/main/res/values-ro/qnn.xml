@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (experimental)</string>
+    <string name="qnn_experimental_explanation">Doar Tiny pentru engleză. HTP folosește calcule FP16, ceea ce poate schimba cuvintele recunoscute. La prima utilizare se pregătește o memorie cache locală.</string>
+    <string name="qnn_cpu_fallback">Celelalte modele și cazurile neacceptate folosesc ONNX Runtime original pe CPU.</string>
+    <string name="qnn_auto_cpu_default">Modul automat folosește implicit procesarea pe CPU.</string>
+    <string name="qnn_managed_precision">Fișierele modelului își păstrează precizia originală. Calculele HTP folosesc FP16.</string>
+</resources>

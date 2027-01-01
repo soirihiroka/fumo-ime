@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_data_downloading">Ladataan kielen %1$s tietoja · %2$d%%</string>
+    <string name="language_data_download_size">Kielitiedot: %1$s. Ladataan kerran, minkä jälkeen ne toimivat ilman verkkoyhteyttä.</string>
+</resources>

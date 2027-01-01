@@ -1,0 +1,23 @@
+[package]
+name = "ime-render"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+ime-core = { workspace = true, features = ["bindings"] }
+ime-prediction.workspace = true
+ime-emoji.workspace = true
+ime-layout = { path = "../ime-layout", features = ["bindings"] }
+ime-engine = { path = "../..", features = ["bindings"] }
+uniffi.workspace = true
+thiserror = "2.0.20"
+taffy = "=0.15.1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+skia-safe = { version = "=0.153.3", features = ["gl", "textlayout"] }
+jni = "0.21.1"
+ndk-sys = "0.6.0"
+libc = "0.2"

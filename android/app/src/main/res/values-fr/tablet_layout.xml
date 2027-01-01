@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Pleine largeur</string>
+    <string name="tablet_layout_modes_explanation">Pleine largeur garde le clavier de la tablette en un seul bloc, même en paysage. Automatique adapte le clavier à la largeur ; Bureau ajoute Tab, Verr. Maj et les touches de curseur.</string>
+</resources>

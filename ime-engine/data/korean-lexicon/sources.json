@@ -1,0 +1,53 @@
+{
+  "source_repository": "https://github.com/open-korean-text/open-korean-text",
+  "source_revision": "74cc4ae7d3dab232747cd5ddb723e4b73c476e4f",
+  "license": "Apache-2.0",
+  "license_url": "https://github.com/open-korean-text/open-korean-text/blob/74cc4ae7d3dab232747cd5ddb723e4b73c476e4f/LICENSE",
+  "copyright": "Copyright 2014 Twitter, Inc.; Open Korean Text contributors",
+  "inputs": [
+    {
+      "file": "source/entity-freq.txt.gz",
+      "url": "https://raw.githubusercontent.com/open-korean-text/open-korean-text/74cc4ae7d3dab232747cd5ddb723e4b73c476e4f/src/main/resources/org/openkoreantext/processor/util/freq/entity-freq.txt.gz",
+      "sha256": "8b539ba60b61aa7d3fe474ad3c4a49054db63f83958bdd8a9ae787bb49313087",
+      "size": 385753
+    },
+    {
+      "file": "source/profane.txt",
+      "url": "https://raw.githubusercontent.com/open-korean-text/open-korean-text/74cc4ae7d3dab232747cd5ddb723e4b73c476e4f/src/main/resources/org/openkoreantext/processor/util/noun/profane.txt",
+      "sha256": "f42c2df4600be582e4bcf6e396c7874ef704094d2fa46d3cab14c4805381c24f",
+      "size": 569
+    }
+  ],
+  "generator": "utils/compile_korean_data.py",
+  "selection": "NFC modern Hangul syllable-only words,1..24syllables; weights from upstream entity-freq; exact upstream profane terms flagged. No Wikipedia-title list or other third-party dictionary is imported.",
+  "word_count": 61638,
+  "prefix_top_k": 32,
+  "key_model_order": 3,
+  "outputs": [
+    {
+      "file": "words.bin",
+      "sha256": "09dad9662812fc733a0205f80528f3bd30565fe1e98ba429538e2637e1d8cb24",
+      "size": 1079170
+    },
+    {
+      "file": "prefix.fst",
+      "sha256": "ddbf207b10616bd85d4729d2bf71e6dea78c71035a80cda6968e9e3f2486ba70",
+      "size": 902783
+    },
+    {
+      "file": "completions.bin",
+      "sha256": "1373186916d35739b57b42d3c1695e917936c30acfb846ccf0aee320353d27ea",
+      "size": 1867880
+    },
+    {
+      "file": "key-model.bin",
+      "sha256": "9f6242cafd379c75039e78f9c2145f88c8d1de83f4111cc20bb46e8cb39b38ab",
+      "size": 96050
+    },
+    {
+      "file": "swipe.bin",
+      "sha256": "f2d62206b476d99c74aaa8ad50b5734a6eb24623442a602a0d8d7566aa698454",
+      "size": 5418389
+    }
+  ]
+}

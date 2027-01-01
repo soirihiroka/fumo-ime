@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Yhden käden näppäimistö</string>
+    <string name="native_move_keyboard_left">Siirrä näppäimistö vasemmalle</string>
+    <string name="native_move_keyboard_right">Siirrä näppäimistö oikealle</string>
+    <string name="native_use_full_width_keyboard">Käytä täysleveää näppäimistöä</string>
+</resources>

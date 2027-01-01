@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Клавиатура для одной руки</string>
+    <string name="native_move_keyboard_left">Переместить клавиатуру влево</string>
+    <string name="native_move_keyboard_right">Переместить клавиатуру вправо</string>
+    <string name="native_use_full_width_keyboard">Использовать клавиатуру во всю ширину</string>
+</resources>

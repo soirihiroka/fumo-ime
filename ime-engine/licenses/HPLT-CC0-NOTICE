@@ -1,0 +1,14 @@
+Arabic and Hindi dictionary inputs derive from HPLT 2.0 cleaned (HPLT project).
+Data license: CC0 1.0 Universal. No HPLT code is linked into the keyboard.
+Official source and license: https://huggingface.co/datasets/HPLT/HPLT2.0_cleaned
+Project: https://hplt-project.org/
+
+The keyboard derives word counts from one complete pinned Parquet shard per
+language. It ships vocabulary/frequency tables, not source documents. Corpus
+revision, URLs, SHA-256 digests, document/token counts, tokenization, frequency
+quantization and retained vocabulary counts are recorded in:
+  ime-engine/data/latin/native-sources.json
+Reproduction: utils/import_script_vocabularies.py
+
+Citation: HPLT project, HPLT 2.0 cleaned monolingual data release.
+CC0 legal text follows in HPLT-CC0-1.0.txt.

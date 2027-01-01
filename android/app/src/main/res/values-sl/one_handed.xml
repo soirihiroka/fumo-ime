@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_handed_mode">Enoročna tipkovnica</string>
+    <string name="one_handed_off">Izklopljeno</string>
+    <string name="one_handed_left">Levo</string>
+    <string name="one_handed_right">Desno</string>
+</resources>

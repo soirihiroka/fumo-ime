@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_backend" translatable="false">Qualcomm QNN / HTP</string>
+    <string name="qnn_experimental_backend">%1$s (experimental)</string>
+    <string name="qnn_experimental_explanation">English Tiny only. HTP uses FP16 calculations, which can change recognized words. First use prepares a local cache.</string>
+    <string name="qnn_cpu_fallback">Other models and unsupported cases use the original ONNX Runtime on the CPU.</string>
+    <string name="qnn_auto_cpu_default">Automatic uses CPU processing by default.</string>
+    <string name="qnn_managed_precision">Model files keep their original precision. HTP calculations use FP16.</string>
+</resources>

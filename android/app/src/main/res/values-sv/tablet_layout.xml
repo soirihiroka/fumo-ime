@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_layout_full_width">Full bredd</string>
+    <string name="tablet_layout_modes_explanation">Full bredd håller surfplattans tangentbord samlat, även i liggande läge. Automatiskt anpassar sig till bredden; Skrivbord lägger till Tab, Caps Lock och piltangenter.</string>
+</resources>

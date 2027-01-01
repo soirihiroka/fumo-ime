@@ -1,0 +1,4 @@
+# Preserve upstream source and license text byte-for-byte, including whitespace.
+ime-engine/crates/ime-render/assets/aosp-ripple/** -whitespace
+ime-engine/licenses/* -whitespace
+android/app/src/main/java/com/composables/icons/materialsymbols/**/*.kt -whitespace

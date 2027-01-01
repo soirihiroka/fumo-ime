@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_one_handed_keyboard">Πληκτρολόγιο με ένα χέρι</string>
+    <string name="native_move_keyboard_left">Μετακίνηση πληκτρολογίου αριστερά</string>
+    <string name="native_move_keyboard_right">Μετακίνηση πληκτρολογίου δεξιά</string>
+    <string name="native_use_full_width_keyboard">Χρήση πληκτρολογίου πλήρους πλάτους</string>
+</resources>

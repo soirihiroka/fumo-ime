@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qnn_experimental_backend">%1$s (експериментално)</string>
+    <string name="qnn_experimental_explanation">Само Tiny за енглески. HTP користи FP16 прорачуне, што може променити препознате речи. При првој употреби припрема се локална кеш меморија.</string>
+    <string name="qnn_cpu_fallback">Остали модели и неподржани случајеви користе изворни ONNX Runtime на CPU-у.</string>
+    <string name="qnn_auto_cpu_default">Аутоматски режим подразумевано користи CPU.</string>
+    <string name="qnn_managed_precision">Датотеке модела задржавају изворну прецизност. HTP прорачуни користе FP16.</string>
+</resources>

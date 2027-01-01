@@ -1,0 +1,20 @@
+{
+  "official_semantics": {
+    "ContribOperators-v1.29.0.md": {
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.29.0/docs/ContribOperators.md",
+      "sha256": "40b2f44feecd3f886ee844ae97d05b221ea124c40eff9e64b846a9e92f18e7f7"
+    },
+    "dynamic_quantize_matmul-v1.29.0.cc": {
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.29.0/onnxruntime/contrib_ops/cpu/quantization/dynamic_quantize_matmul.cc",
+      "sha256": "a618b3ba5da1466b6a71b8344b590984e515f596e5dfd9bfe9acc2aff44f4573"
+    }
+  },
+  "formula": {
+    "DynamicQuantizeMatMul": "qA,sA,zA=DynamicQuantizeLinear(A); accumulator=MatMulInteger(qA,B,zA,zB); Y=Cast(accumulator,float)*(sA*sB)+optional_bias",
+    "MatMulIntegerToFloat": "accumulator=MatMulInteger(A,B,zA,zB); Y=Cast(accumulator,float)*(sA*sB)+optional_bias"
+  },
+  "scope": "Observed Moonshine float32 scalar-A-scale / scalar-or-per-column-B-scale graph; unsupported non-scalar A-scale is rejected rather than guessing CPU FixupScaleTensor ordering. Missing optional ZPs retain the operator default zero; original initializer tensors are never rewritten. Shared original QKV DQL remains shared.",
+  "software": "Official Linux ORT1.29.0; optimizations DISABLED for independent CPU validation; ORT_DISABLE_TELEMETRY=1 before process initialization.",
+  "tests": "Run utils/qnn_probe/test_quantized_expansion.py: 64 independently executed CPU semantic cases; exact-shape real speech/hardware comparisons are separate ignored receipts.",
+  "hardware": "CPU equivalence is not QNN numerical equivalence. The released QNN fusion can bypass activation integer rounding; actual HTP tensors and original-SDK transcript replay are required."
+}
