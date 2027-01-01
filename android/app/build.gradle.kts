@@ -137,6 +137,12 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
+    // The test editor runs in the test APK's own :editor process. Its
+    // classloader cannot see the app's stdlib, which AGP normally deduplicates.
+    val editorRuntime = configurations.detachedConfiguration(
+        create("org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlin.get()}@jar")
+    )
+    androidTestRuntimeOnly(files(editorRuntime))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -1,3 +1,6 @@
+# Imported inference sources retain upstream implementations and notices.
+android/ime-bridge/src/main/cpp/rwkv/** linguist-vendored
+
 # Preserve upstream source and license text byte-for-byte, including whitespace.
 ime-engine/crates/ime-render/assets/aosp-ripple/** -whitespace
 ime-engine/licenses/* -whitespace

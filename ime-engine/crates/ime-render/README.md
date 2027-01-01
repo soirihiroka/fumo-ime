@@ -50,10 +50,13 @@ its displayed action changes to collapse. Native panel scrolling uses AOSP's
 OverScroller spline, independently of the prediction spring.
 
 `ripple.rs` and `android/draw/ripples.rs` use the vendored AOSP patterned shader
-and animation session. The visual control mask and clip chain are applied before
+and a Rust animation session. The visual control mask and clip chain are applied before
 shader drawing. Key effects use the actual painted keycap mask through the shared
 native keycap helper. Source receipts and the exact shader verifier are under
-`assets/aosp-ripple` and `utils/verify_aosp_ripple.py`.
+`assets/aosp-ripple` and `utils/verify_aosp_ripple.py`. Only the verifier
+fetches the three pinned AOSP Java references. It checks their hashes on
+each run and caches them in `ime-engine/target/aosp-ripple`. The Android
+build uses the checked-in SkSL and Rust sources and works offline.
 
 Portable tests cover exact rounded hits, clipped scrolling geometry, stable
 identities, disappearing controls, unchanged-frame reuse, continuous drag,
