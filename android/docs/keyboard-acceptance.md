@@ -98,6 +98,14 @@ language store for first-install tests. Leave the user's main app intact.
   of the two row switches. Check for a single commit on release, cancellation
   outside the popup, and a single deletion for a toned emoji. With synthetic
   recents, compare the order of entries and check private fields for leakage.
+- In the emoji tray, scroll from Recents to Smileys. The single category
+  button follows the visible section and the search field stays wide. Tap
+  the button, jump to Animals, scroll within the section and tap the
+  magnifier. The row folds back to the current icon without moving the grid
+  or starting a query. Tap the field to search. Check the ABC return path.
+  Repeat at a narrow width and with animations disabled. At normal speed,
+  check the first frame after a pause and reverse the row while it opens.
+  The highlight should stay legible and moving tabs should ignore touches.
 - Run `kaomojiTabScrollsCommitsAndReturnsToEmoji`. Select the `:-)` tab.
   Insert a classic face, delete one character and insert a heart and a shrug.
   Check the exact editor contents including the backslash. Swipe the category

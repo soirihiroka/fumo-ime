@@ -35,6 +35,8 @@
     <string name="native_edit">Modifica</string>
     <string name="native_edit_clip">Modifica clip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Categorie di emoji</string>
+    <string name="native_collapse_categories">Comprimi categorie</string>
     <string name="native_finishing">Finitura...</string>
     <string name="native_flags">Bandiere</string>
     <string name="native_food_and_drink">Cibi e bevande</string>

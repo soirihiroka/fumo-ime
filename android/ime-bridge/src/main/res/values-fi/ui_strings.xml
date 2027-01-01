@@ -35,6 +35,8 @@
     <string name="native_edit">Muokkaa</string>
     <string name="native_edit_clip">Muokkaa leikettä</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emojiluokat</string>
+    <string name="native_collapse_categories">Piilota luokat</string>
     <string name="native_finishing">Viimeistellään…</string>
     <string name="native_flags">Liput</string>
     <string name="native_food_and_drink">Ruoka ja juoma</string>

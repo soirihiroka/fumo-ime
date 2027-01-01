@@ -35,6 +35,8 @@
     <string name="native_edit">편집</string>
     <string name="native_edit_clip">클립 편집</string>
     <string name="native_emoji">이모티콘</string>
+    <string name="native_emoji_categories">이모티콘 카테고리</string>
+    <string name="native_collapse_categories">카테고리 접기</string>
     <string name="native_finishing">마무리…</string>
     <string name="native_flags">플래그</string>
     <string name="native_food_and_drink">음식 및 음료</string>

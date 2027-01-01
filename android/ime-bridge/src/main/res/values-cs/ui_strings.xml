@@ -35,6 +35,8 @@
     <string name="native_edit">Upravit</string>
     <string name="native_edit_clip">Upravit klip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Kategorie emodži</string>
+    <string name="native_collapse_categories">Sbalit kategorie</string>
     <string name="native_finishing">Dokončování…</string>
     <string name="native_flags">Vlajky</string>
     <string name="native_food_and_drink">Jídlo a pití</string>

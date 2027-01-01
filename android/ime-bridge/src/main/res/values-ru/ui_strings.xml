@@ -35,6 +35,8 @@
     <string name="native_edit">Править</string>
     <string name="native_edit_clip">Редактировать клип</string>
     <string name="native_emoji">Эмодзи</string>
+    <string name="native_emoji_categories">Категории эмодзи</string>
+    <string name="native_collapse_categories">Свернуть категории</string>
     <string name="native_finishing">Завершение…</string>
     <string name="native_flags">Флаги</string>
     <string name="native_food_and_drink">Еда и напитки</string>

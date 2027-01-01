@@ -35,6 +35,8 @@
     <string name="native_edit">Düzenle</string>
     <string name="native_edit_clip">Klibi düzenle</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emoji kategorileri</string>
+    <string name="native_collapse_categories">Kategorileri daralt</string>
     <string name="native_finishing">Bitiriliyor…</string>
     <string name="native_flags">Bayraklar</string>
     <string name="native_food_and_drink">Yiyecek ve içecek</string>

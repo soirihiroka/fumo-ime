@@ -35,6 +35,8 @@
     <string name="native_edit">Redaguoti</string>
     <string name="native_edit_clip">Redaguoti klipą</string>
     <string name="native_emoji">Jaustukas</string>
+    <string name="native_emoji_categories">Jaustukų kategorijos</string>
+    <string name="native_collapse_categories">Suskleisti kategorijas</string>
     <string name="native_finishing">Baigiama…</string>
     <string name="native_flags">Vėliavos</string>
     <string name="native_food_and_drink">Maistas ir gėrimai</string>

@@ -35,6 +35,8 @@
     <string name="native_edit">Rediģēt</string>
     <string name="native_edit_clip">Rediģēt klipu</string>
     <string name="native_emoji">Emocijzīme</string>
+    <string name="native_emoji_categories">Emocijzīmju kategorijas</string>
+    <string name="native_collapse_categories">Sakļaut kategorijas</string>
     <string name="native_finishing">Notiek pabeigšana…</string>
     <string name="native_flags">Karogi</string>
     <string name="native_food_and_drink">Ēdiens un dzērieni</string>

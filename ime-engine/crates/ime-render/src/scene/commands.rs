@@ -68,6 +68,16 @@ impl Scene {
                     notices.push(self.geometry_request());
                 }
             }
+            UiCommand::SetEmojiCategories { expanded } => {
+                let view = self.emoji_picker.view();
+                if self.content.panel == Panel::Emoji
+                    && !view.faces
+                    && !view.searching
+                    && view.query.is_empty()
+                {
+                    self.picker_motion.categories.target = if expanded { 1. } else { 0. };
+                }
+            }
             UiCommand::EmojiCategory { name } => {
                 self.jump_to_category(&name);
             }

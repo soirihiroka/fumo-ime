@@ -35,6 +35,8 @@
     <string name="native_edit">编辑</string>
     <string name="native_edit_clip">编辑剪辑</string>
     <string name="native_emoji">表情符号</string>
+    <string name="native_emoji_categories">表情符号类别</string>
+    <string name="native_collapse_categories">收起类别</string>
     <string name="native_finishing">整理中……</string>
     <string name="native_flags">旗帜</string>
     <string name="native_food_and_drink">食物和饮料</string>

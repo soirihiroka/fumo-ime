@@ -35,6 +35,8 @@
     <string name="native_edit">Uredi</string>
     <string name="native_edit_clip">Uredi isječak</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Kategorije emojija</string>
+    <string name="native_collapse_categories">Sažmi kategorije</string>
     <string name="native_finishing">Završetak...</string>
     <string name="native_flags">Zastave</string>
     <string name="native_food_and_drink">Hrana i piće</string>

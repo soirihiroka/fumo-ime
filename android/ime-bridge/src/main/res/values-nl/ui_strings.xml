@@ -35,6 +35,8 @@
     <string name="native_edit">Bewerken</string>
     <string name="native_edit_clip">Clip bewerken</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emojicategorieën</string>
+    <string name="native_collapse_categories">Categorieën samenvouwen</string>
     <string name="native_finishing">Afwerking…</string>
     <string name="native_flags">Vlaggen</string>
     <string name="native_food_and_drink">Eten en drinken</string>

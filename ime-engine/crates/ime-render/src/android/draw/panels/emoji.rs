@@ -106,51 +106,60 @@ impl Painter {
             bounds(layout.search)
         };
         canvas.draw_rect(header, &paint(s.colors.background));
-        self.control(
-            canvas,
-            s,
-            bounds(layout.back),
-            if picker.searching { 6002 } else { 4000 },
-            s.text(if picker.searching {
-                "Back to emoji"
-            } else {
-                "Back to keyboard"
-            }),
-            Some("arrow_back"),
-            if picker.searching {
-                UiCommand::BrowseEmoji
-            } else {
-                UiCommand::ShowKeys
-            },
-            true,
-            nodes,
-        );
-        let back = bounds(layout.back);
-        let back_cap = Rect::from_xywh(
-            back.center_x() - 17. * d,
-            back.center_y() - 17. * d,
-            34. * d,
-            34. * d,
-        );
-        canvas.draw_round_rect(back_cap, 17. * d, 17. * d, &paint(s.colors.cap));
-        self.override_last(
-            nodes,
-            round_mask(back_cap, 17. * d),
-            mask(back),
-            s.colors.foreground,
-        );
-        // Paint the icon after its circular container.
-        self.icon(
-            canvas,
-            "arrow_back",
-            Rect::from_xywh(
-                back.center_x() - 12. * d,
-                back.center_y() - 12. * d,
-                24. * d,
-                24. * d,
-            ),
-            s.colors.foreground,
-        );
+        if full_search {
+            self.control(
+                canvas,
+                s,
+                bounds(layout.back),
+                if picker.searching { 6002 } else { 4000 },
+                s.text(if picker.searching {
+                    "Back to emoji"
+                } else {
+                    "Back to keyboard"
+                }),
+                Some("arrow_back"),
+                if picker.searching {
+                    UiCommand::BrowseEmoji
+                } else {
+                    UiCommand::ShowKeys
+                },
+                true,
+                nodes,
+            );
+            let back = bounds(layout.back);
+            let back_cap = Rect::from_xywh(
+                back.center_x() - 17. * d,
+                back.center_y() - 17. * d,
+                34. * d,
+                34. * d,
+            );
+            canvas.draw_round_rect(back_cap, 17. * d, 17. * d, &paint(s.colors.cap));
+            self.override_last(
+                nodes,
+                round_mask(back_cap, 17. * d),
+                mask(back),
+                s.colors.foreground,
+            );
+            // Paint the icon after its circular container.
+            self.icon(
+                canvas,
+                "arrow_back",
+                Rect::from_xywh(
+                    back.center_x() - 12. * d,
+                    back.center_y() - 12. * d,
+                    24. * d,
+                    24. * d,
+                ),
+                s.colors.foreground,
+            );
+        }
+        let collapse = !full_search && scene.picker_motion.categories.target > 0.;
+        let action = if collapse {
+            UiCommand::SetEmojiCategories { expanded: false }
+        } else {
+            UiCommand::SearchEmoji
+        };
+        let search_id = if collapse { 6004 } else { 6000 };
         canvas.draw_round_rect(
             search,
             search.height() / 2.,
@@ -158,7 +167,7 @@ impl Painter {
             &paint(s.colors.cap),
         );
         let icon = Rect::from_xywh(
-            search.left + 12. * d,
+            search.left + search.height() / 2. - 10. * d,
             search.center_y() - 10. * d,
             20. * d,
             20. * d,
@@ -181,15 +190,11 @@ impl Painter {
             TextRole::Typing
         };
         let label = if picker.query.is_empty() {
-            s.text(if picker.searching {
-                "Search emoji"
-            } else {
-                "Search"
-            })
+            s.text("Search emoji")
         } else {
             &picker.query
         };
-        let size = 16. * d * s.font_scale.min(1.3);
+        let size = if full_search { 16. } else { 14. } * d * s.font_scale.min(1.3);
         canvas.save();
         canvas.clip_rect(text_rect, None, true);
         if picker.searching && !picker.query.is_empty() {
@@ -222,12 +227,19 @@ impl Painter {
             let opacity = if full_search {
                 1.
             } else {
-                (1. - scene.picker_motion.compact.value * 2.).max(0.)
+                (1. - scene.picker_motion.categories.value * 2.).max(0.)
             };
             let paragraph = self.paragraph_for_role(
                 label,
                 size,
-                alpha(s.colors.foreground, opacity),
+                alpha(
+                    if full_search {
+                        s.colors.foreground
+                    } else {
+                        s.colors.muted
+                    },
+                    opacity,
+                ),
                 text_rect.width(),
                 1,
                 false,
@@ -246,8 +258,14 @@ impl Painter {
         // Search is idempotent: tapping an active query never dismisses it.
         nodes.push((
             SemanticNode {
-                id: 6000,
-                label: s.text("Search emoji").into(),
+                id: search_id,
+                label: s
+                    .text(if collapse {
+                        "Collapse categories"
+                    } else {
+                        "Search emoji"
+                    })
+                    .into(),
                 text: picker.query.clone(),
                 state: String::new(),
                 left: search.left,
@@ -260,12 +278,12 @@ impl Painter {
                 has_long_click: false,
                 alternatives: Vec::new(),
             },
-            UiCommand::SearchEmoji,
+            action.clone(),
         ));
         if !self.ui_controls.is_reused() {
-            let id = ControlId::command(6000, &UiCommand::SearchEmoji);
+            let id = ControlId::command(search_id, &action);
             self.ui_controls.register_with_hit(
-                6000,
+                search_id,
                 id,
                 round_mask(search, search.height() / 2.),
                 mask(Rect::new(
@@ -449,12 +467,11 @@ impl Painter {
         let f = scene.frame;
         let picker = &scene.emoji;
         let mut layout = crate::emoji::EmojiLayout::for_picker(f, s, picker);
-        let tab_width = if picker.faces {
+        let tab_width = if picker.faces || picker.searching || !picker.query.is_empty() {
             0.
         } else {
-            layout.category_width(scene.picker_motion.compact.value, d)
+            layout.browse_header(scene.picker_motion.categories.value, d)
         };
-        let header = bounds(layout.header);
         if picker.faces {
             self.face_header(canvas, scene, nodes, &layout);
         } else {
@@ -634,78 +651,161 @@ impl Painter {
             );
         }
         if !picker.faces && picker.query.is_empty() {
-            let categories = crate::emoji::CATEGORIES;
-            let category_clip = bounds(layout.categories);
-            let positions = self.flow(
-                layout.categories,
-                &[(tab_width, header.height()); crate::emoji::CATEGORIES.len()],
-                false,
-                0.,
-                0.,
-            );
-            self.candidate_limit = positions
-                .last()
-                .map_or(0., |r| (r.right - category_clip.right).max(0.));
-            canvas.save();
-            canvas.clip_rect(category_clip, None, true);
-            self.ui_controls.push_clip(mask(category_clip));
-            self.ui_controls.push_layer(ScrollLayer::Candidates);
-            let radius = (tab_width / 2. - d).min(17. * d);
-            let center = category_clip.left
-                + (scene.picker_motion.indicator.value + 0.5) * tab_width
-                - scene.candidate_scroll;
-            canvas.draw_circle(
-                (center, category_clip.center_y()),
-                radius,
-                &paint(s.colors.primary_container),
-            );
-            for (index, (name, label, icon)) in categories.into_iter().enumerate() {
-                let r = bounds(positions[index]).with_offset((-scene.candidate_scroll, 0.));
-                if !r.intersects(category_clip) {
-                    continue;
-                }
-                let selected = picker.query.is_empty() && picker.category == name;
-                let pill = Rect::from_xywh(
-                    r.center_x() - radius,
-                    r.center_y() - radius,
-                    2. * radius,
-                    2. * radius,
-                );
-                self.control(
-                    canvas,
-                    s,
-                    r,
-                    6200 + index as u32,
-                    s.text(label),
-                    Some(icon),
-                    UiCommand::EmojiCategory { name: name.into() },
-                    true,
-                    nodes,
-                );
-                if let Some((node, _)) = nodes.last_mut() {
-                    node.selected = selected;
-                    node.scrollable = true;
-                    node.left = r.left.max(category_clip.left);
-                    node.right = r.right.min(category_clip.right);
-                }
-                if !self.ui_controls.is_reused() {
-                    let id = ControlId::named("emoji-category", name);
-                    self.ui_controls.register_with_hit(
-                        6200 + index as u32,
-                        id,
-                        round_mask(pill, radius),
-                        mask(r),
-                        true,
-                    );
-                    self.ui_controls.set_ink(id, s.colors.foreground);
-                }
-            }
-            self.ui_controls.pop_layer();
-            self.ui_controls.pop_clip();
-            canvas.restore();
+            self.emoji_categories(canvas, scene, nodes, &layout, tab_width);
         }
         let footer = bounds(layout.footer);
         self.expression_footer(canvas, scene, nodes, footer);
+    }
+
+    fn emoji_categories(
+        &mut self,
+        canvas: &Canvas,
+        scene: &DrawScene,
+        nodes: &mut Vec<(SemanticNode, UiCommand)>,
+        layout: &crate::emoji::EmojiLayout,
+        tab_width: f32,
+    ) {
+        let s = &scene.config.style;
+        let d = s.density;
+        let categories = crate::emoji::CATEGORIES;
+        let selected_index = categories
+            .iter()
+            .position(|(name, _, _)| *name == scene.emoji.category)
+            .unwrap_or(0);
+        let progress = scene.picker_motion.categories.value;
+        let category_clip = bounds(layout.categories);
+        let cap = Rect::new(
+            category_clip.left,
+            layout.search.top,
+            category_clip.right,
+            layout.search.bottom,
+        );
+        let half = cap.height() / 2.;
+        canvas.draw_round_rect(cap, half, half, &paint(s.colors.cap));
+        let folded = progress == 0.;
+        let mut expanded = *layout;
+        expanded.browse_header(1., d);
+        let available = expanded.categories.right - expanded.categories.left;
+        self.candidate_limit = if folded {
+            0.
+        } else {
+            (tab_width * categories.len() as f32 - available).max(0.)
+        };
+        // Slide the current category with its highlight. Other icons are
+        // revealed inside the pill and become interactive once stationary.
+        let first = expanded.categories.left - scene.candidate_scroll;
+        let selected_center = first + (selected_index as f32 + 0.5) * tab_width;
+        let left = first + (category_clip.right - half - selected_center) * (1. - progress);
+        canvas.save();
+        canvas.clip_rrect(skia_safe::RRect::new_rect_xy(cap, half, half), None, true);
+        if !folded {
+            self.ui_controls.push_clip(mask(category_clip));
+            self.ui_controls.push_layer(ScrollLayer::Candidates);
+        }
+        let radius = (tab_width / 2. - 2. * d).min(half - 3. * d);
+        let center = left + (scene.picker_motion.indicator.value + 0.5) * tab_width;
+        let highlight = Rect::from_xywh(
+            center - radius,
+            cap.center_y() - radius,
+            2. * radius,
+            2. * radius,
+        );
+        canvas.draw_circle(
+            (center, category_clip.center_y()),
+            radius,
+            &paint(alpha(s.colors.primary, progress)),
+        );
+        for (index, (name, label, icon)) in categories.into_iter().enumerate() {
+            let selected = index == selected_index;
+            if folded && !selected {
+                continue;
+            }
+            let r = if folded {
+                category_clip
+            } else {
+                Rect::from_xywh(
+                    left + index as f32 * tab_width,
+                    category_clip.top,
+                    tab_width,
+                    category_clip.height(),
+                )
+            };
+            if !r.intersects(category_clip) {
+                continue;
+            }
+            let side = 18. * d;
+            let glyph = Rect::from_xywh(
+                r.center_x() - side / 2.,
+                r.center_y() - side / 2.,
+                side,
+                side,
+            );
+            let opacity = if selected { 1. } else { progress };
+            self.icon(canvas, icon, glyph, alpha(s.colors.muted, opacity));
+            // Follow the moving highlight so even a partially covered icon
+            // keeps its contrast when skipping across several categories.
+            if !folded && glyph.intersects(highlight) {
+                canvas.save();
+                canvas.clip_rrect(skia_safe::RRect::new_oval(highlight), None, true);
+                self.icon(
+                    canvas,
+                    icon,
+                    glyph,
+                    alpha(s.colors.on_primary, progress * opacity),
+                );
+                canvas.restore();
+            }
+            if !folded && progress < 0.99 {
+                continue;
+            }
+            let (id, title, state, action) = if folded {
+                (
+                    6003,
+                    "Emoji categories",
+                    s.text(label),
+                    UiCommand::SetEmojiCategories { expanded: true },
+                )
+            } else {
+                (
+                    6200 + index as u32,
+                    label,
+                    "",
+                    UiCommand::EmojiCategory { name: name.into() },
+                )
+            };
+            nodes.push((
+                SemanticNode {
+                    id,
+                    label: s.text(title).into(),
+                    text: String::new(),
+                    state: state.into(),
+                    left: r.left.max(category_clip.left),
+                    right: r.right.min(category_clip.right),
+                    top: r.top,
+                    bottom: r.bottom,
+                    selected: !folded && selected,
+                    scrollable: !folded,
+                    enabled: true,
+                    has_long_click: false,
+                    alternatives: Vec::new(),
+                },
+                action,
+            ));
+            let shape = if folded {
+                round_mask(cap, half)
+            } else {
+                UiShape::Circle {
+                    center: (r.center_x(), r.center_y()),
+                    radius,
+                }
+            };
+            self.override_last(nodes, shape, mask(r), s.colors.foreground);
+        }
+        if !folded {
+            self.ui_controls.pop_layer();
+            self.ui_controls.pop_clip();
+        }
+        canvas.restore();
     }
     fn face_header(
         &mut self,
@@ -894,6 +994,9 @@ impl Painter {
         ] {
             let r = Rect::from_xywh(left, footer.top, edge, footer.height());
             self.control(canvas, s, r, id, s.text(label), icon, command, true, nodes);
+            if id == 6300 && !scene.emoji.faces && scene.emoji.query.is_empty() {
+                nodes.last_mut().unwrap().0.label = s.text("Back to keyboard").into();
+            }
             self.override_last(nodes, round_mask(r, 19. * d), mask(r), s.colors.foreground);
         }
     }

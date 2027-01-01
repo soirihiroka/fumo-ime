@@ -35,6 +35,8 @@
     <string name="native_edit">編集</string>
     <string name="native_edit_clip">クリップを編集する</string>
     <string name="native_emoji">絵文字</string>
+    <string name="native_emoji_categories">絵文字のカテゴリ</string>
+    <string name="native_collapse_categories">カテゴリを折りたたむ</string>
     <string name="native_finishing">仕上げ中…</string>
     <string name="native_flags">フラグ</string>
     <string name="native_food_and_drink">飲食</string>

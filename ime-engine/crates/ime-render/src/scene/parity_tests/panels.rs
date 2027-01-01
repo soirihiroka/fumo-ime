@@ -144,13 +144,13 @@ fn emoji_sections_share_one_continuous_grid_and_category_navigation() {
     let start = scene.panel_scroll;
     assert!(scene.animate(17));
     assert!(scene.panel_scroll > start);
-    assert!((0.0..1.0).contains(&scene.picker_motion.compact.value));
+    assert!((0.0..1.0).contains(&scene.picker_motion.categories.value));
     assert!(scene.picker_motion.indicator.value > 0.);
     for n in 2..60 {
         scene.animate(1 + n * 16);
     }
     assert!(!scene.animate(1000));
-    assert_eq!(scene.picker_motion.compact.value, 1.);
+    assert_eq!(scene.picker_motion.categories.value, 1.);
     assert_eq!(scene.picker_motion.indicator.value, 4.);
     assert_eq!(
         scene.panel_scroll,
@@ -691,6 +691,63 @@ fn accessible_alternatives_hide_base_keys_and_commit_selected_choice() {
     assert!(events.iter().any(|e|matches!(e,Notification::Layout(LayoutAction::Input(Action::Text{text,..})) if text==&label)));
     assert!(scene.touch.popup.is_none());
     assert!(scene.touch.pressed.is_empty());
+}
+
+#[test]
+fn emoji_header_follows_the_active_section_without_stealing_scroll_or_focus() {
+    for width in [280., 393., 800.] {
+        let mut scene = Scene::new(config(), width);
+        scene
+            .emoji_picker
+            .attach(Arc::new(ime_engine::SharedInputEngine::new(None).unwrap()));
+        scene.content(SurfaceContent {
+            panel: Panel::Emoji,
+            ..Default::default()
+        });
+        let mut layout = crate::emoji::EmojiLayout::new(scene.frame, &scene.config.style);
+        let sections = layout.sections(&scene.emoji_picker.view(), 1.);
+        scene.panel_limit = sections.last().unwrap().cells.bottom - layout.grid.bottom;
+        let offset = sections[8].heading.top - layout.grid.top;
+        scene.panel_scroll = offset;
+        scene.animate_picker(0.05, 0.);
+        assert_eq!(scene.emoji_picker.view().category, "SYMBOLS");
+        assert_eq!(scene.picker_motion.categories.value, 0.);
+        layout.browse_header(0., 1.);
+        assert!(layout.search.right - layout.search.left > width * 0.7);
+        let mut previous = layout.search.right;
+        for p in [0.1, 0.5, 0.8, 1.] {
+            layout.browse_header(p, 1.);
+            assert!(layout.search.right < previous);
+            assert!(layout.search.right < layout.categories.left);
+            previous = layout.search.right;
+        }
+        let tab = layout.browse_header(1., 1.);
+        scene.command(UiCommand::SetEmojiCategories { expanded: true });
+        scene.animate_picker(2., 1.);
+        let partial = scene.picker_motion.categories.value;
+        assert!(
+            partial > 0. && partial < 0.2,
+            "idle time skipped the reveal"
+        );
+        scene.command(UiCommand::SetEmojiCategories { expanded: false });
+        assert_eq!(scene.picker_motion.categories.value, partial);
+        scene.animate_picker(0.016, 0.);
+        assert_eq!(scene.picker_motion.categories.value, 0.);
+        assert_eq!(scene.candidate_scroll, 0.);
+        scene.command(UiCommand::SetEmojiCategories { expanded: true });
+        scene.animate_picker(0.016, 0.);
+        assert_eq!(scene.picker_motion.categories.value, 1.);
+        let left = layout.categories.left + 8. * tab - scene.candidate_scroll;
+        assert!(left >= layout.categories.left && left + tab <= layout.categories.right + 0.01);
+        assert_eq!(scene.panel_scroll, offset);
+        assert!(!scene.emoji_searching());
+        scene.command(UiCommand::SearchEmoji);
+        scene.command(UiCommand::SetEmojiCategories { expanded: true });
+        assert!(scene.emoji_searching());
+        assert_eq!(scene.picker_motion.categories.target, 0.);
+        scene.command(UiCommand::BrowseEmoji);
+        assert_eq!(scene.picker_motion.categories.value, 0.);
+    }
 }
 
 #[test]

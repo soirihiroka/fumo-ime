@@ -904,11 +904,6 @@ class NativeImeEditorInstrumentedTest {
     }
 
     @Test fun kaomojiTabScrollsCommitsAndReturnsToEmoji() {
-        fun press(label: String) {
-            val finger = Contacts()
-            finger.down(0, center(waitNode(label)))
-            finger.up(0)
-        }
         val prefix = "hello "
         reset(prefix)
         val normalHeight = imeBounds().height()
@@ -916,7 +911,7 @@ class NativeImeEditorInstrumentedTest {
         waitNode("Search emoji")
         await("Picker window and controls have expanded together") {
             val window = imeBounds()
-            window.height() > normalHeight && window.top == bounds(waitNode("Back to keyboard")).top
+            window.height() > normalHeight && window.top == bounds(waitNode("Search emoji")).top
         }
         val tray = imeBounds()
         press("Kaomoji")
@@ -977,6 +972,14 @@ class NativeImeEditorInstrumentedTest {
         tap("Emoji");waitNode("Search emoji")
         await("Emoji browse uses the compact tray height") {kotlin.math.abs(imeBounds().height()-ordinaryHeight-(124*density).toInt())<=2}
         val categories=listOf("Recently used","Smileys and emotions","People","Animals and nature","Food and drink","Travel and places","Activities","Objects","Symbols","Flags")
+        val wideSearch = bounds(waitNode("Search emoji"))
+        assertTrue("Search spans most of the header", wideSearch.width() > imeBounds().width() * .7)
+        val toggle = waitNode("Emoji categories")
+        assertTrue(toggle.stateDescription?.toString() in categories)
+        assertFalse(toggle.isScrollable)
+        assertTrue("Folded tabs are hidden from accessibility", categories.none { find(it) != null })
+        press("Emoji categories")
+        await("Category row expands") { find("Recently used") != null && find("Collapse categories") != null }
         val categoryNodes=categories.mapNotNull {find(it)}
         assertTrue("Header exposes a scrollable category strip",categoryNodes.size>=3&&categoryNodes.all {it.isScrollable})
         assertEquals(1,categoryNodes.count {it.isSelected})
@@ -992,6 +995,11 @@ class NativeImeEditorInstrumentedTest {
         }
         category("Flags",true);await("Selected category is exposed") {find("Flags")?.isSelected==true}
         category("Recently used",false);await("Private/nonpersonalized recents have an empty grid") {nodes().none {it.isLongClickable&&it.text?.toString()?.contains("🏽")==true}}
+        press("Collapse categories")
+        await("Magnifier restores the field without opening query input") {
+            find("Emoji categories")?.stateDescription == "Recently used" &&
+                find("Search emoji")?.let { bounds(it) == wideSearch } == true && find("q") == null
+        }
         val height=imeBounds().height();tap("Search emoji");waitNode("q")
         await("Search window finishes resizing") {imeBounds().height()!=height}
         automation.waitForIdle(100,2_000);type("rocket")
@@ -1656,8 +1664,8 @@ class NativeImeEditorInstrumentedTest {
     private fun openEmojiSearch(){
         tap("Emoji")
         await("Non-search emoji panel reaches its actual normal window bounds") {
-            val back=find("Back to keyboard")
-            back!=null&&find("Back to emoji")==null&&imeBounds().top==bounds(back).top
+            val search = find("Search emoji")
+            search != null && find("Back to emoji") == null && imeBounds().top == bounds(search).top
         }
         val height=imeBounds().height();tap("Search emoji");waitNode("Back to emoji")
         await("Search result strip resizes the IME window") {imeBounds().height()!=height}
@@ -1797,6 +1805,11 @@ class NativeImeEditorInstrumentedTest {
     }
     private fun center(node:AccessibilityNodeInfo)=bounds(currentNode(node)).let {PointF(it.exactCenterX(),it.exactCenterY())}
     private fun imeBounds()=Rect().also {automation.windows.first {it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}.getBoundsInScreen(it)}
+    private fun press(label: String) {
+        val finger = Contacts()
+        finger.down(0, center(waitNode(label)))
+        finger.up(0)
+    }
     private fun tap(label:String)=tap(waitNode(label))
     private fun tap(node:AccessibilityNodeInfo){
         val current=currentNode(node);val label=nodeLabel(current);val r=bounds(current)

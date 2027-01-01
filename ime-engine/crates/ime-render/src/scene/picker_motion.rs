@@ -6,7 +6,7 @@ use crate::emoji::{CATEGORIES, EmojiLayout};
 #[derive(Clone, Copy)]
 pub struct PickerMotion {
     pub reveal: Spring,
-    pub compact: Spring,
+    pub categories: Spring,
     pub indicator: Spring,
     pub tones: Spring,
     pub quick: Spring,
@@ -23,7 +23,7 @@ impl Default for PickerMotion {
     fn default() -> Self {
         Self {
             reveal: Spring::effects(1.),
-            compact: Spring::new(0., 1., 950.),
+            categories: Spring::new(0., 1., 1600.),
             indicator: Spring::new(0., 1., 1150.),
             tones: Spring::effects(1.),
             quick: Spring::effects(1.),
@@ -40,6 +40,7 @@ impl Default for PickerMotion {
 
 impl PickerMotion {
     pub fn enter(&mut self) {
+        self.categories = Spring::new(0., 1., 1600.);
         self.previous_scroll = 0.;
         self.scrollbar = Spring::new(0., 1., 440.);
         self.reveal = Spring::new(0., 1., 1200.);
@@ -47,7 +48,6 @@ impl PickerMotion {
     }
     pub fn change_tab(&mut self, faces: bool) {
         self.tab.target = if faces { 1. } else { 0. };
-        self.compact = Spring::new(0., 1., 950.);
         self.indicator = Spring::new(0., 1., 1150.);
         self.enter();
     }
@@ -69,6 +69,9 @@ impl Scene {
         else {
             return;
         };
+        if !view.faces {
+            self.picker_motion.categories.target = 1.;
+        }
         self.scroll_fling = None;
         self.emoji_picker.visible_category(name);
         let target = (section.heading.top - layout.grid.top - 4. * d).clamp(0., self.panel_limit);
@@ -169,16 +172,27 @@ impl Scene {
             }
             return active;
         }
-        m.compact.target = if self.panel_scroll > 4. * d { 1. } else { 0. };
-        let old = m.compact.value;
-        active |= m.compact.advance(dt, scale);
-        if old != m.compact.value {
+        let old = m.categories.value;
+        // Time spent waiting for the first touch after an idle frame is
+        // not part of the reveal. Keep the first step within one 60 Hz frame.
+        let step = if old == 0. || old == 1. {
+            dt.min(1. / 60.)
+        } else {
+            dt
+        };
+        active |= m.categories.advance(step, scale);
+        let progress = m.categories.value;
+        if old != progress {
             self.semantics_epoch += 1;
         }
-        let width = layout.category_width(m.compact.value, d);
+        // Work in the final row's coordinates. The renderer translates the
+        // selected tab to the single button as the row folds away.
+        let width = layout.browse_header(1., d);
         let available = layout.categories.right - layout.categories.left;
         let limit = (width * CATEGORIES.len() as f32 - available).max(0.);
-        if switched || old != m.compact.value {
+        if progress == 0. {
+            self.candidate_scroll = 0.;
+        } else if switched || old != progress {
             self.candidate_scroll = self.candidate_scroll.clamp(
                 ((index + 1.) * width - available).min(index * width),
                 index * width,

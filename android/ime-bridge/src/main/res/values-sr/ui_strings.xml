@@ -35,6 +35,8 @@
     <string name="native_edit">Уреди</string>
     <string name="native_edit_clip">Уреди клип</string>
     <string name="native_emoji">Емоји</string>
+    <string name="native_emoji_categories">Категорије емоџија</string>
+    <string name="native_collapse_categories">Скупи категорије</string>
     <string name="native_finishing">Завршавање…</string>
     <string name="native_flags">Заставе</string>
     <string name="native_food_and_drink">Храна и пиће</string>

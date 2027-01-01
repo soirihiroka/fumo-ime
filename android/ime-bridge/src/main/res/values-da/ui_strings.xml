@@ -35,6 +35,8 @@
     <string name="native_edit">Rediger</string>
     <string name="native_edit_clip">Rediger klip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emojikategorier</string>
+    <string name="native_collapse_categories">Skjul kategorier</string>
     <string name="native_finishing">Afslutter...</string>
     <string name="native_flags">Flag</string>
     <string name="native_food_and_drink">Mad og drikke</string>

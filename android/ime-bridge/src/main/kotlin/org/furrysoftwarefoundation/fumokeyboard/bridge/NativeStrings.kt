@@ -55,6 +55,8 @@ internal fun localizedNativeStrings(resources: Resources, stickerCount: Int): Ma
     "Edit" to resources.getString(R.string.native_edit),
     "Edit clip" to resources.getString(R.string.native_edit_clip),
     "Emoji" to resources.getString(R.string.native_emoji),
+    "Emoji categories" to resources.getString(R.string.native_emoji_categories),
+    "Collapse categories" to resources.getString(R.string.native_collapse_categories),
     "Finishing…" to resources.getString(R.string.native_finishing),
     "Flags" to resources.getString(R.string.native_flags),
     "Food and drink" to resources.getString(R.string.native_food_and_drink),

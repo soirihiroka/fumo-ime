@@ -437,14 +437,21 @@ pub struct EmojiLayout {
     pub glyph_size: f32,
 }
 impl EmojiLayout {
-    /// Shrink the search pill to its icon while browsing, sharing the
-    /// reclaimed space across the category tabs on phone-size screens.
-    pub fn category_width(&mut self, progress: f32, d: f32) -> f32 {
-        let shrink = (self.search.right - self.search.left - 44. * d).max(0.) * progress;
-        self.search.right -= shrink;
-        self.categories.left -= shrink;
-        let fit = (self.categories.right - self.categories.left) / CATEGORIES.len() as f32;
-        36. * d + (fit.clamp(29. * d, 48. * d) - 36. * d) * progress
+    /// The search field and the category row share the header. Animate their
+    /// common edge, keeping the magnifier and the outer margins stationary.
+    pub fn browse_header(&mut self, progress: f32, d: f32) -> f32 {
+        let margin = 8. * d;
+        let gap = 4. * d;
+        let diameter = self.search.bottom - self.search.top;
+        let right = self.header.right - margin;
+        let available = (right - margin - diameter - gap).max(diameter);
+        let expanded = available.min(48. * d * CATEGORIES.len() as f32);
+        let width = diameter + (expanded - diameter) * progress.clamp(0., 1.);
+        self.categories.left = right - width;
+        self.categories.right = right;
+        self.search.left = margin;
+        self.search.right = self.categories.left - gap;
+        (expanded / CATEGORIES.len() as f32).max(32. * d)
     }
     pub fn new(frame: crate::FrameLayout, style: &crate::SurfaceStyle) -> Self {
         let density = style.density;

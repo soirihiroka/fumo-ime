@@ -35,6 +35,8 @@
     <string name="native_edit">Επεξεργασία</string>
     <string name="native_edit_clip">Επεξεργασία κλιπ</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Κατηγορίες emoji</string>
+    <string name="native_collapse_categories">Σύμπτυξη κατηγοριών</string>
     <string name="native_finishing">Ολοκλήρωση…</string>
     <string name="native_flags">Σημαίες</string>
     <string name="native_food_and_drink">Φαγητό και ποτό</string>

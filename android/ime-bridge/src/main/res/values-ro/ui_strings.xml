@@ -35,6 +35,8 @@
     <string name="native_edit">Editați</string>
     <string name="native_edit_clip">Editați clipul</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Categorii de emoji</string>
+    <string name="native_collapse_categories">Restrânge categoriile</string>
     <string name="native_finishing">Se termină...</string>
     <string name="native_flags">Steaguri</string>
     <string name="native_food_and_drink">Mâncare și băutură</string>
