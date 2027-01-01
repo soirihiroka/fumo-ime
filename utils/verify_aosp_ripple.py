@@ -6,6 +6,8 @@ control supplies its actual shape and viewport clip chain on the Skia canvas.
 """
 
 from pathlib import Path
+import base64
+import urllib.request
 import hashlib
 import json
 import re
@@ -14,16 +16,30 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "ime-engine/crates/ime-render/assets/aosp-ripple"
 
 
+CACHE = ROOT / "ime-engine/target/aosp-ripple"
+
+
+def upstream(source):
+    """Only the reference audit needs AOSP Java. Verify downloaded and cached bytes."""
+    url = source["url"]
+    path = CACHE / url.rsplit("/", 1)[-1]
+    if path.exists():
+        raw = path.read_bytes()
+    else:
+        with urllib.request.urlopen(url + "?format=TEXT", timeout=60) as response:
+            raw = base64.b64decode(response.read(), validate=True)
+    if hashlib.sha256(raw).hexdigest() != source["sha256"]:
+        raise ValueError(f"Unexpected AOSP source digest for {path.name}")
+    if not path.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    return path
+
+
 def main():
-    receipt = json.loads(
-        (
-            ROOT / "ime-engine/crates/ime-render/assets/aosp-ripple/sources.json"
-        ).read_text()
-    )
-    for source in receipt["sources"]:
-        path = ROOT / source["file"]
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == source["sha256"], path
-    java = (ASSETS / "RippleShader.java").read_text()
+    receipt = json.loads((ASSETS / "sources.json").read_text())
+    references = [upstream(source) for source in receipt["sources"]]
+    java = next(p for p in references if p.name == "RippleShader.java").read_text()
     parts = []
     for name in ("SHADER_UNIFORMS", "SHADER_LIB", "SHADER_MAIN"):
         section = java.split("private static final String " + name + " =", 1)[1].split(

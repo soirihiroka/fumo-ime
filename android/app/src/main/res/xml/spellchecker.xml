@@ -1,14 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
-    android:label="@string/spellchecker_name">
-    <subtype android:label="@string/subtype_english" android:subtypeLocale="en_US" />
-    <subtype android:label="@string/subtype_german" android:subtypeLocale="de_DE" />
-    <subtype android:label="@string/subtype_spanish" android:subtypeLocale="es_US" />
-    <subtype android:label="@string/subtype_french" android:subtypeLocale="fr_FR" />
-    <subtype android:label="@string/subtype_italian" android:subtypeLocale="it_IT" />
-    <subtype android:label="@string/subtype_portuguese_brazil" android:subtypeLocale="pt_BR" />
-    <subtype android:label="@string/subtype_russian" android:subtypeLocale="ru_RU" />
-    <subtype android:label="@string/subtype_profile_he_il_qwerty" android:subtypeLocale="he_IL" />
-    <subtype android:label="@string/subtype_profile_ar_sa_qwerty" android:subtypeLocale="ar_SA" />
-    <subtype android:label="@string/subtype_profile_hi_in_qwerty" android:subtypeLocale="hi_IN" />
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android" android:label="@string/spellchecker_name">
+    <subtype android:label="@string/spelling_en_us" android:subtypeLocale="en_US" />
+    <subtype android:label="@string/spelling_en_gb" android:subtypeLocale="en_GB" />
+    <subtype android:label="@string/spelling_en_au" android:subtypeLocale="en_AU" />
+    <subtype android:label="@string/spelling_en_ca" android:subtypeLocale="en_CA" />
+    <subtype android:label="@string/spelling_en_in" android:subtypeLocale="en_IN" />
+    <subtype android:label="@string/spelling_en_ke" android:subtypeLocale="en_KE" />
+    <subtype android:label="@string/spelling_en_ng" android:subtypeLocale="en_NG" />
+    <subtype android:label="@string/spelling_en_ph" android:subtypeLocale="en_PH" />
+    <subtype android:label="@string/spelling_en_za" android:subtypeLocale="en_ZA" />
+    <subtype android:label="@string/spelling_es_es" android:subtypeLocale="es_ES" />
+    <subtype android:label="@string/spelling_es_mx" android:subtypeLocale="es_MX" />
+    <subtype android:label="@string/spelling_es_ar" android:subtypeLocale="es_AR" />
+    <subtype android:label="@string/spelling_es_us" android:subtypeLocale="es_US" />
+    <subtype android:label="@string/spelling_fr_fr" android:subtypeLocale="fr_FR" />
+    <subtype android:label="@string/spelling_fr_be" android:subtypeLocale="fr_BE" />
+    <subtype android:label="@string/spelling_fr_ca" android:subtypeLocale="fr_CA" />
+    <subtype android:label="@string/spelling_fr_ch" android:subtypeLocale="fr_CH" />
+    <subtype android:label="@string/spelling_de_de" android:subtypeLocale="de_DE" />
+    <subtype android:label="@string/spelling_de_ch" android:subtypeLocale="de_CH" />
+    <subtype android:label="@string/spelling_it_it" android:subtypeLocale="it_IT" />
+    <subtype android:label="@string/spelling_it_ch" android:subtypeLocale="it_CH" />
+    <subtype android:label="@string/spelling_pt_br" android:subtypeLocale="pt_BR" />
+    <subtype android:label="@string/spelling_ru_ru" android:subtypeLocale="ru_RU" />
+    <subtype android:label="@string/spelling_he_il" android:subtypeLocale="he_IL" />
+    <subtype android:label="@string/spelling_ar_sa" android:subtypeLocale="ar_SA" />
+    <subtype android:label="@string/spelling_ar_eg" android:subtypeLocale="ar_EG" />
+    <subtype android:label="@string/spelling_ar_ma" android:subtypeLocale="ar_MA" />
+    <subtype android:label="@string/spelling_hi_in" android:subtypeLocale="hi_IN" />
+    <subtype android:label="@string/spelling_cs_cz" android:subtypeLocale="cs_CZ" />
+    <subtype android:label="@string/spelling_da_dk" android:subtypeLocale="da_DK" />
+    <subtype android:label="@string/spelling_el_gr" android:subtypeLocale="el_GR" />
+    <subtype android:label="@string/spelling_fi_fi" android:subtypeLocale="fi_FI" />
+    <subtype android:label="@string/spelling_hr_hr" android:subtypeLocale="hr_HR" />
+    <subtype android:label="@string/spelling_lt_lt" android:subtypeLocale="lt_LT" />
+    <subtype android:label="@string/spelling_lv_lv" android:subtypeLocale="lv_LV" />
+    <subtype android:label="@string/spelling_nb_no" android:subtypeLocale="nb_NO" />
+    <subtype android:label="@string/spelling_nl_nl" android:subtypeLocale="nl_NL" />
+    <subtype android:label="@string/spelling_nl_be" android:subtypeLocale="nl_BE" />
+    <subtype android:label="@string/spelling_pl_pl" android:subtypeLocale="pl_PL" />
+    <subtype android:label="@string/spelling_pt_pt" android:subtypeLocale="pt_PT" />
+    <subtype android:label="@string/spelling_ro_ro" android:subtypeLocale="ro_RO" />
+    <subtype android:label="@string/spelling_ro_md" android:subtypeLocale="ro_MD" />
+    <subtype android:label="@string/spelling_sl_si" android:subtypeLocale="sl_SI" />
+    <subtype android:label="@string/spelling_sr_rs" android:subtypeLocale="sr_RS" />
+    <subtype android:label="@string/spelling_sv_se" android:subtypeLocale="sv_SE" />
+    <subtype android:label="@string/spelling_tr_tr" android:subtypeLocale="tr_TR" />
 </spell-checker>

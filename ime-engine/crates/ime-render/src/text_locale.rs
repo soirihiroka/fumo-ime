@@ -3,13 +3,14 @@
 pub(crate) enum TextRole {
     Ui,
     Typing,
+    Correction,
 }
 
 impl TextRole {
     pub(crate) fn locale<'a>(self, ui: &'a str, typing: &'a str) -> &'a str {
         let ui = if ui.is_empty() { "en-US" } else { ui };
         match self {
-            Self::Typing if !typing.is_empty() => typing,
+            Self::Typing | Self::Correction if !typing.is_empty() => typing,
             _ => ui,
         }
     }
@@ -24,6 +25,7 @@ mod tests {
         for ui in ["en-US", "es-ES", "zh-Hans", "ja", "ko"] {
             assert_eq!(TextRole::Ui.locale(ui, "ja"), ui);
             assert_eq!(TextRole::Typing.locale(ui, "ja"), "ja");
+            assert_eq!(TextRole::Correction.locale(ui, "ja"), "ja");
             assert_eq!(TextRole::Typing.locale(ui, "zh-TW"), "zh-TW");
             assert_eq!(TextRole::Typing.locale(ui, "zh-Hant-HK"), "zh-Hant-HK");
         }

@@ -17,13 +17,13 @@ import org.junit.Test
 /** Real static HTTPS downloads into an isolated owned directory, never the
  * user's language store. Run explicitly with languagePacksTest=true. */
 class LanguageDataInstrumentedTest {
-    @Test fun shippedNativeScriptsInstallWithExactBytesInAnEmptyStore() {
+    @Test fun shippedPacksInstallWithExactBytesInAnEmptyStore() {
         val target=InstrumentationRegistry.getInstrumentation().targetContext
         val work=File(target.cacheDir,"native-language-test-${UUID.randomUUID()}").apply { check(mkdirs()) }
         val context=IsolatedContext(target,work)
         try {
             val catalog=context.assets.open("catalog.json").bufferedReader().use {JSONObject(it.readText())}.getJSONArray("packs")
-            for((id,locale) in listOf("he" to "he_IL","ar" to "ar_SA","hi" to "hi_IN")) {
+            for((id,locale) in listOf("en" to "en_US","he" to "he_IL","ar" to "ar_SA","hi" to "hi_IN")) {
                 val pack=(0 until catalog.length()).map(catalog::getJSONObject).single {it.getString("id")==id}
                 val entries=pack.getJSONArray("files")
                 // Every object must be physically shipped, so this fresh-store

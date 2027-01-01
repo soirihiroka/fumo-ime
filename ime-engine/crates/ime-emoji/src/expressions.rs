@@ -3,6 +3,7 @@
 mod compile;
 #[cfg(feature = "compile-expressions")]
 pub use compile::compile_expression_indexes;
+pub mod faces;
 mod packed;
 
 #[cfg(any(test, feature = "compile-expressions"))]
@@ -122,12 +123,128 @@ impl ExpressionIndex {
 
 /// The picker shares the same precompiled CLDR keywords as word suggestions.
 /// It requests emoji only, so kaomoji never enter the Unicode emoji grid.
-pub(super) fn emoji_matches(query: &str) -> Vec<String> {
+pub(super) fn emoji_matches(query: &str) -> std::collections::HashMap<&'static str, bool> {
     let query = normalize(query);
     if query.is_empty() {
+        return Default::default();
+    }
+    // Keep exact CLDR meanings distinct from longer prefix matches.
+    let mut aliases = std::collections::HashMap::new();
+    for (text, exact) in packed::EMOJI.ranked(&query, false) {
+        // Several language entries may refer to the same glyph. Exact
+        // aliases are ordered first and should survive deduplication.
+        aliases.entry(text).or_insert(exact);
+    }
+    aliases
+}
+
+/// Rank complete meanings separately from prefix search. The picker can
+/// enumerate every keyword match, but a typing strip has room for two.
+pub fn inline_emoji(term: &str, continuations: usize, limit: usize) -> Vec<String> {
+    if limit == 0 || term.is_empty() {
         return Vec::new();
     }
-    packed::EMOJI.search(&query, usize::MAX)
+    let key = term.to_lowercase();
+    let shortcode = emojis::get_by_shortcode(&key.replace(' ', "_")).map(|e| e.as_str());
+    let mut values = packed::EMOJI.exact(&normalize(&key), usize::MAX);
+    if let Some(symbol) = shortcode
+        && !values.iter().any(|v| v == symbol)
+    {
+        values.push(symbol.to_owned());
+    }
+    // Unicode names identify the object more reliably than incidental
+    // annotations. Use the picker's common-emoji order to break keyword ties.
+    // A broad distribution of possible next words is evidence in favor of
+    // ordinary text when the only link is an incidental annotation.
+    let mut scored: Vec<_> = values
+        .into_iter()
+        .filter_map(|text| {
+            let emoji = emojis::get(&text)?;
+            let name = emoji.name();
+            let common = super::COMMON.iter().position(|&e| e == text);
+            let direct = shortcode == Some(&text) || name == key;
+            let named = name.split(' ').any(|part| part.eq_ignore_ascii_case(&key));
+            if continuations >= 128 && !direct && !named {
+                return None;
+            }
+            let relevance =
+                4 * i32::from(direct) + 2 * i32::from(common.is_some()) + i32::from(named);
+            // For equally relevant names prefer glyphs supported since
+            // earlier emoji releases, then the more concise name.
+            Some((
+                text,
+                relevance,
+                common.unwrap_or(usize::MAX),
+                (emoji.emoji_version(), name.len()),
+            ))
+        })
+        .collect();
+    scored.sort_by_key(|&(_, relevance, common, len)| (std::cmp::Reverse(relevance), common, len));
+    let best = scored.first().map_or(0, |v| v.1);
+    scored
+        .into_iter()
+        .take_while(|&(_, relevance, _, _)| best < 4 || relevance > 0)
+        .take(limit)
+        .map(|(text, ..)| text)
+        .collect()
+}
+
+/// A phrase replacement can consume text before the active composition.
+/// Require an exact word boundary in a Unicode name or shortcode. General
+/// search aliases lose this distinction during normalization.
+pub fn phrase_emoji(first: &str, last: &str) -> Option<&'static str> {
+    if first.is_empty()
+        || last.is_empty()
+        || !first.chars().chain(last.chars()).all(char::is_alphabetic)
+    {
+        return None;
+    }
+    let phrase = format!("{first} {last}").to_lowercase();
+    if let Some(emoji) = emojis::get_by_shortcode(&phrase.replace(' ', "_")) {
+        return Some(emoji.as_str());
+    }
+    packed::EMOJI
+        .exact(&normalize(&phrase), usize::MAX)
+        .into_iter()
+        .filter_map(|text| emojis::get(&text))
+        .find(|emoji| emoji.name().eq_ignore_ascii_case(&phrase))
+        .map(|emoji| emoji.as_str())
+}
+
+/// After a word boundary, only complete aliases may suggest an emoji.
+pub fn emoji_continuations(before: &str, limit: usize) -> Vec<String> {
+    contextual_emoji(before, 0, limit)
+}
+
+pub fn contextual_emoji(before: &str, continuations: usize, limit: usize) -> Vec<String> {
+    let Some(text) = before.strip_suffix(' ') else {
+        return Vec::new();
+    };
+    let mut tokens = text.rsplit(char::is_whitespace);
+    let Some(last) = tokens
+        .next()
+        .filter(|w| !w.is_empty() && w.chars().all(char::is_alphabetic))
+    else {
+        return Vec::new();
+    };
+    if let Some(first) = tokens
+        .next()
+        .filter(|w| !w.is_empty() && w.chars().all(char::is_alphabetic))
+    {
+        if limit > 0
+            && let Some(text) = phrase_emoji(first, last)
+        {
+            return vec![text.to_owned()];
+        }
+        let phrase = inline_emoji(&format!("{first} {last}"), 0, limit);
+        if !phrase.is_empty() {
+            return phrase;
+        }
+    }
+    if last.is_ascii() && last.len() < 3 {
+        return Vec::new();
+    }
+    inline_emoji(last, continuations, limit)
 }
 
 /// Shared English, Japanese (including romaji) and Chinese (including pinyin)

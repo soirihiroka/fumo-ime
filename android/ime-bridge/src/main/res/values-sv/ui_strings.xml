@@ -35,6 +35,8 @@
     <string name="native_edit">Redigera</string>
     <string name="native_edit_clip">Redigera klipp</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emojikategorier</string>
+    <string name="native_collapse_categories">Dölj kategorier</string>
     <string name="native_finishing">Avslutar...</string>
     <string name="native_flags">Flaggor</string>
     <string name="native_food_and_drink">Mat och dryck</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Stäng av klippbordet</string>
     <string name="native_turn_clipboard_on">Slå på klippbordet</string>
     <string name="native_unpin">Lossa</string>
+    <string name="native_undo_correction">Ångra rättning</string>
+    <string name="native_auto_correction">Automatisk korrigering</string>
     <string name="native_voice_typing">Röstskrivning</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d klistermärken</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Inga nyligen använda emojier ännu</string>
     <string name="native_emoji_search_unavailable">Emojisökning är inte tillgänglig</string>
     <string name="native_emoji_search_results">Sökresultat</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klassiska</string>
+    <string name="native_face_smiling">Leenden</string>
+    <string name="native_face_love">Kärlek</string>
+    <string name="native_face_hugging">Kramar</string>
+    <string name="native_face_flexing">Muskler</string>
+    <string name="native_face_animals">Djur</string>
+    <string name="native_face_surprise">Överraskning</string>
+    <string name="native_face_dancing">Dans</string>
+    <string name="native_face_shrug">Axelryckning</string>
+    <string name="native_face_table_flip">Välta bordet</string>
+    <string name="native_face_disapproval">Ogillande</string>
+    <string name="native_face_crying">Gråt</string>
+    <string name="native_face_nervous">Nervös</string>
+    <string name="native_face_pointers">Peka</string>
+    <string name="native_face_waving">Vinka</string>
+    <string name="native_face_angry">Arg</string>
+    <string name="native_face_more">Fler</string>
 </resources>

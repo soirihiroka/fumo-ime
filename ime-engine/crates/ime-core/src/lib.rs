@@ -10,7 +10,9 @@ use serde::{Deserialize, Serialize};
 pub struct EngineSettings {
     pub suggestions: bool,
     pub next_word_predictions: bool,
+    pub emoji_suggestions: bool,
     pub auto_correction: bool,
+    pub auto_capitalization: bool,
     pub auto_correction_threshold: f32,
     pub block_potentially_offensive: bool,
     pub personalized_suggestions: bool,
@@ -27,7 +29,9 @@ impl Default for EngineSettings {
         Self {
             suggestions: true,
             next_word_predictions: true,
+            emoji_suggestions: true,
             auto_correction: true,
+            auto_capitalization: true,
             auto_correction_threshold: 0.185,
             block_potentially_offensive: true,
             personalized_suggestions: true,
@@ -284,6 +288,12 @@ pub struct Update {
     pub generation: i64,
     pub composition: Composition,
     pub candidates: Vec<Candidate>,
+    /// Distinguish next words from alternatives for an existing editor token.
+    #[serde(default)]
+    pub predicting: bool,
+    /// One-use selection token for reverting the most recent correction.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub undo_correction_id: Option<String>,
     pub operations: Vec<Operation>,
     /// Probabilities for physical input keys, in one format for every language.
     #[serde(default)]

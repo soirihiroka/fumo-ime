@@ -3,6 +3,7 @@ package org.furrysoftwarefoundation.fumokeyboard.spell
 import android.service.textservice.SpellCheckerService
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
+import org.furrysoftwarefoundation.fumokeyboard.bridge.LanguageData
 import org.furrysoftwarefoundation.fumokeyboard.bridge.RustIme
 
 class FumoSpellCheckerService : SpellCheckerService() {
@@ -12,7 +13,10 @@ class FumoSpellCheckerService : SpellCheckerService() {
     private val checker: RustIme get() = checkerHolder.value
 
     override fun createSession(): Session = object : Session() {
-        override fun onCreate() = Unit
+        // Android may create a spell-check session before opening the IME.
+        override fun onCreate() {
+            LanguageData.request(applicationContext, locale ?: "en_US")
+        }
 
         override fun onGetSuggestions(textInfo: TextInfo, suggestionsLimit: Int): SuggestionsInfo {
             val result = checker.spellcheck(locale ?: "en_US", textInfo.text, suggestionsLimit)

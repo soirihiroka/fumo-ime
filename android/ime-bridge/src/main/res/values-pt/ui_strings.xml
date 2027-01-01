@@ -35,6 +35,8 @@
     <string name="native_edit">Editar</string>
     <string name="native_edit_clip">Editar clip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Categorias de emojis</string>
+    <string name="native_collapse_categories">Recolher categorias</string>
     <string name="native_finishing">A terminar…</string>
     <string name="native_flags">Bandeiras</string>
     <string name="native_food_and_drink">Comida e bebida</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Desativar a área de transferência</string>
     <string name="native_turn_clipboard_on">Ativar a área de transferência</string>
     <string name="native_unpin">Desafixar</string>
+    <string name="native_undo_correction">Anular correção</string>
+    <string name="native_auto_correction">Correção automática</string>
     <string name="native_voice_typing">Digitação por voz</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d autocolantes</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Ainda não há emojis recentes</string>
     <string name="native_emoji_search_unavailable">Pesquisa de emojis indisponível</string>
     <string name="native_emoji_search_results">Resultados da pesquisa</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Clássicos</string>
+    <string name="native_face_smiling">Sorrisos</string>
+    <string name="native_face_love">Amor</string>
+    <string name="native_face_hugging">Abraços</string>
+    <string name="native_face_flexing">Músculos</string>
+    <string name="native_face_animals">Animais</string>
+    <string name="native_face_surprise">Surpresa</string>
+    <string name="native_face_dancing">Dança</string>
+    <string name="native_face_shrug">Encolher os ombros</string>
+    <string name="native_face_table_flip">Virar a mesa</string>
+    <string name="native_face_disapproval">Desaprovação</string>
+    <string name="native_face_crying">Choro</string>
+    <string name="native_face_nervous">Nervosismo</string>
+    <string name="native_face_pointers">Apontar</string>
+    <string name="native_face_waving">Acenar</string>
+    <string name="native_face_angry">Zanga</string>
+    <string name="native_face_more">Mais</string>
 </resources>

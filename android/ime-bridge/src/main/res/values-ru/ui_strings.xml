@@ -35,6 +35,8 @@
     <string name="native_edit">Править</string>
     <string name="native_edit_clip">Редактировать клип</string>
     <string name="native_emoji">Эмодзи</string>
+    <string name="native_emoji_categories">Категории эмодзи</string>
+    <string name="native_collapse_categories">Свернуть категории</string>
     <string name="native_finishing">Завершение…</string>
     <string name="native_flags">Флаги</string>
     <string name="native_food_and_drink">Еда и напитки</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Отключить буфер обмена</string>
     <string name="native_turn_clipboard_on">Включите буфер обмена</string>
     <string name="native_unpin">Открепить</string>
+    <string name="native_undo_correction">Отменить исправление</string>
+    <string name="native_auto_correction">Автокоррекция</string>
     <string name="native_voice_typing">Голосовой ввод</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d стикеров</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Недавно использованных эмодзи пока нет</string>
     <string name="native_emoji_search_unavailable">Поиск эмодзи недоступен</string>
     <string name="native_emoji_search_results">Результаты поиска</string>
+    <string name="native_face_kaomoji">Каомодзи</string>
+    <string name="native_face_classic">Классика</string>
+    <string name="native_face_smiling">Улыбка</string>
+    <string name="native_face_love">Любовь</string>
+    <string name="native_face_hugging">Объятия</string>
+    <string name="native_face_flexing">Мускулы</string>
+    <string name="native_face_animals">Животные</string>
+    <string name="native_face_surprise">Удивление</string>
+    <string name="native_face_dancing">Танцы</string>
+    <string name="native_face_shrug">Пожимание плечами</string>
+    <string name="native_face_table_flip">Перевернуть стол</string>
+    <string name="native_face_disapproval">Неодобрение</string>
+    <string name="native_face_crying">Плач</string>
+    <string name="native_face_nervous">Волнение</string>
+    <string name="native_face_pointers">Указатели</string>
+    <string name="native_face_waving">Приветствие</string>
+    <string name="native_face_angry">Злость</string>
+    <string name="native_face_more">Ещё</string>
 </resources>

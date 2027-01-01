@@ -34,7 +34,15 @@ pub trait Decoder {
         (format!("{before}{prefix}"), format!("{suffix}{after}"))
     }
     fn suggestions(&mut self) -> Vec<Candidate>;
+    /// Static language model support for text predictions competing for
+    /// space with keyword associations. No user history is consulted.
+    fn continuation_count(&self, _word: &str) -> usize {
+        0
+    }
     fn candidate(&self, id: &str) -> Option<&Candidate>;
+    fn undo_correction_id(&self) -> Option<&str> {
+        None
+    }
     /// Input-key spellings with corpus weights, in the same format for every language.
     fn key_training_samples(&self) -> Vec<(String, u32)>;
 
@@ -144,11 +152,8 @@ pub fn update(decoder: &mut (impl Decoder + ?Sized), operations: Vec<Operation>)
     let words = decoder.suggestions();
     let mut candidates = expressions::suggestions(decoder, words);
     let settings = decoder.settings();
-    if !decoder.suggests()
-        || (decoder.predicting()
-            && decoder.expressions().composition().is_none()
-            && !settings.next_word_predictions)
-    {
+    let predicting = decoder.predicting() && decoder.expressions().composition().is_none();
+    if !decoder.suggests() || (predicting && !settings.next_word_predictions) {
         candidates.clear();
     }
     candidates.truncate(settings.candidate_count);
@@ -156,6 +161,8 @@ pub fn update(decoder: &mut (impl Decoder + ?Sized), operations: Vec<Operation>)
         generation: decoder.session().generation,
         composition: decoder.composition(),
         candidates,
+        predicting,
+        undo_correction_id: decoder.undo_correction_id().map(str::to_owned),
         operations,
         next_keys: Vec::new(),
     }

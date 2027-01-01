@@ -225,7 +225,7 @@ impl UserDictionary {
                 self.contacts.push(UserEntry {
                     locale: locale.clone(),
                     reading: word.to_lowercase(),
-                    text: word.to_lowercase(),
+                    text: word.into(),
                     previous: String::new(),
                     left_pos: 0,
                     right_pos: 0,
@@ -256,14 +256,17 @@ impl UserDictionary {
         });
     }
     pub fn word_score(&self, locale: &Locale, word: &str) -> Option<u32> {
+        self.word_match(locale, word).map(|(_, score)| score)
+    }
+    pub fn word_match(&self, locale: &Locale, word: &str) -> Option<(&str, u32)> {
         let key = word.to_lowercase();
         self.entries(locale, false)
             .find(|entry| entry.text.to_lowercase() == key)
-            .map(|entry| 1000 + entry.use_count)
+            .map(|entry| (entry.text.as_str(), 1000 + entry.use_count))
             .or_else(|| {
                 self.contacts(locale)
                     .find(|entry| entry.reading == key)
-                    .map(|entry| 500 + entry.use_count)
+                    .map(|entry| (entry.text.as_str(), 500 + entry.use_count))
             })
     }
     pub fn shortcut(&self, locale: &Locale, reading: &str) -> Option<&str> {

@@ -411,6 +411,9 @@ impl KeyboardSurface {
             .with_scene(|s| s.context_predictions(generation, candidates));
         self.shared.command(Command::Redraw);
     }
+    pub fn buffer_height(&self) -> u32 {
+        self.shared.with_scene(|s| s.buffer_height()).unwrap_or(0)
+    }
     pub fn desired_height(&self) -> u32 {
         self.shared
             .with_scene(|s| s.frame.height.ceil() as u32)

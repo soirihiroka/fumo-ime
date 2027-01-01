@@ -55,6 +55,86 @@
         android:imeSubtypeExtraValue="ProfileId=ja_JP:gojuon,KeyboardLayoutSet=gojuon"
         android:label="@string/subtype_ja_gojuon" />
     <subtype
+        android:subtypeId="558078531"
+        android:shortLabel="GB"
+        android:layoutLabel="@string/layout_profile_en_gb_qwerty"
+        android:imeSubtypeLocale="en_GB"
+        android:languageTag="en-GB"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_GB:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_gb_qwerty" />
+    <subtype
+        android:subtypeId="953340003"
+        android:shortLabel="AU"
+        android:layoutLabel="@string/layout_profile_en_au_qwerty"
+        android:imeSubtypeLocale="en_AU"
+        android:languageTag="en-AU"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_AU:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_au_qwerty" />
+    <subtype
+        android:subtypeId="694036318"
+        android:shortLabel="CA"
+        android:layoutLabel="@string/layout_profile_en_ca_qwerty"
+        android:imeSubtypeLocale="en_CA"
+        android:languageTag="en-CA"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_CA:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_ca_qwerty" />
+    <subtype
+        android:subtypeId="555893390"
+        android:shortLabel="IN"
+        android:layoutLabel="@string/layout_profile_en_in_qwerty"
+        android:imeSubtypeLocale="en_IN"
+        android:languageTag="en-IN"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_IN:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_in_qwerty" />
+    <subtype
+        android:subtypeId="880840207"
+        android:shortLabel="KE"
+        android:layoutLabel="@string/layout_profile_en_ke_qwerty"
+        android:imeSubtypeLocale="en_KE"
+        android:languageTag="en-KE"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_KE:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_ke_qwerty" />
+    <subtype
+        android:subtypeId="902142539"
+        android:shortLabel="NG"
+        android:layoutLabel="@string/layout_profile_en_ng_qwerty"
+        android:imeSubtypeLocale="en_NG"
+        android:languageTag="en-NG"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_NG:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_ng_qwerty" />
+    <subtype
+        android:subtypeId="564626181"
+        android:shortLabel="PH"
+        android:layoutLabel="@string/layout_profile_en_ph_qwerty"
+        android:imeSubtypeLocale="en_PH"
+        android:languageTag="en-PH"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_PH:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_ph_qwerty" />
+    <subtype
+        android:subtypeId="925990612"
+        android:shortLabel="ZA"
+        android:layoutLabel="@string/layout_profile_en_za_qwerty"
+        android:imeSubtypeLocale="en_ZA"
+        android:languageTag="en-ZA"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=en_ZA:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_en_za_qwerty" />
+    <subtype
         android:subtypeId="1059682207"
         android:shortLabel="ES"
         android:layoutLabel="@string/layout_profile_es_es_qwerty"
@@ -74,6 +154,26 @@
         android:isAsciiCapable="true"
         android:imeSubtypeExtraValue="ProfileId=es_MX:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
         android:label="@string/subtype_profile_es_mx_qwerty" />
+    <subtype
+        android:subtypeId="880671100"
+        android:shortLabel="AR"
+        android:layoutLabel="@string/layout_profile_es_ar_qwerty"
+        android:imeSubtypeLocale="es_AR"
+        android:languageTag="es-AR"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=es_AR:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_es_ar_qwerty" />
+    <subtype
+        android:subtypeId="558764534"
+        android:shortLabel="US"
+        android:layoutLabel="@string/layout_profile_es_us_qwerty"
+        android:imeSubtypeLocale="es_US"
+        android:languageTag="es-US"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=es_US:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_es_us_qwerty" />
     <subtype
         android:subtypeId="1061398659"
         android:shortLabel="FR"
@@ -95,6 +195,36 @@
         android:imeSubtypeExtraValue="ProfileId=fr_FR:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
         android:label="@string/subtype_profile_fr_fr_qwerty" />
     <subtype
+        android:subtypeId="891895657"
+        android:shortLabel="BE"
+        android:layoutLabel="@string/layout_profile_fr_be_azerty"
+        android:imeSubtypeLocale="fr_BE"
+        android:languageTag="fr-BE"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=fr_BE:azerty,KeyboardLayoutSet=azerty,AsciiCapable"
+        android:label="@string/subtype_profile_fr_be_azerty" />
+    <subtype
+        android:subtypeId="948599763"
+        android:shortLabel="CA"
+        android:layoutLabel="@string/layout_profile_fr_ca_qwerty"
+        android:imeSubtypeLocale="fr_CA"
+        android:languageTag="fr-CA"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=fr_CA:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_fr_ca_qwerty" />
+    <subtype
+        android:subtypeId="685595108"
+        android:shortLabel="CH"
+        android:layoutLabel="@string/layout_profile_fr_ch_qwertz"
+        android:imeSubtypeLocale="fr_CH"
+        android:languageTag="fr-CH"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=fr_CH:qwertz,KeyboardLayoutSet=qwertz,AsciiCapable"
+        android:label="@string/subtype_profile_fr_ch_qwertz" />
+    <subtype
         android:subtypeId="597664231"
         android:shortLabel="DE"
         android:layoutLabel="@string/layout_profile_de_de_qwertz"
@@ -115,6 +245,16 @@
         android:imeSubtypeExtraValue="ProfileId=de_DE:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
         android:label="@string/subtype_profile_de_de_qwerty" />
     <subtype
+        android:subtypeId="686267665"
+        android:shortLabel="CH"
+        android:layoutLabel="@string/layout_profile_de_ch_qwertz"
+        android:imeSubtypeLocale="de_CH"
+        android:languageTag="de-CH"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=de_CH:qwertz,KeyboardLayoutSet=qwertz,AsciiCapable"
+        android:label="@string/subtype_profile_de_ch_qwertz" />
+    <subtype
         android:subtypeId="820161030"
         android:shortLabel="IT"
         android:layoutLabel="@string/layout_profile_it_it_qwerty"
@@ -124,6 +264,16 @@
         android:isAsciiCapable="true"
         android:imeSubtypeExtraValue="ProfileId=it_IT:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
         android:label="@string/subtype_profile_it_it_qwerty" />
+    <subtype
+        android:subtypeId="728681606"
+        android:shortLabel="CH"
+        android:layoutLabel="@string/layout_profile_it_ch_qwertz"
+        android:imeSubtypeLocale="it_CH"
+        android:languageTag="it-CH"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=it_CH:qwertz,KeyboardLayoutSet=qwertz,AsciiCapable"
+        android:label="@string/subtype_profile_it_ch_qwertz" />
     <subtype
         android:subtypeId="874337860"
         android:shortLabel="BR"
@@ -164,6 +314,26 @@
         android:isAsciiCapable="false"
         android:imeSubtypeExtraValue="ProfileId=ar_SA:qwerty,KeyboardLayoutSet=qwerty"
         android:label="@string/subtype_profile_ar_sa_qwerty" />
+    <subtype
+        android:subtypeId="1046375888"
+        android:shortLabel="EG"
+        android:layoutLabel="@string/layout_profile_ar_eg_qwerty"
+        android:imeSubtypeLocale="ar_EG"
+        android:languageTag="ar-EG"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="false"
+        android:imeSubtypeExtraValue="ProfileId=ar_EG:qwerty,KeyboardLayoutSet=qwerty"
+        android:label="@string/subtype_profile_ar_eg_qwerty" />
+    <subtype
+        android:subtypeId="667558113"
+        android:shortLabel="MA"
+        android:layoutLabel="@string/layout_profile_ar_ma_qwerty"
+        android:imeSubtypeLocale="ar_MA"
+        android:languageTag="ar-MA"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="false"
+        android:imeSubtypeExtraValue="ProfileId=ar_MA:qwerty,KeyboardLayoutSet=qwerty"
+        android:label="@string/subtype_profile_ar_ma_qwerty" />
     <subtype
         android:subtypeId="705351522"
         android:shortLabel="IN"
@@ -265,6 +435,16 @@
         android:imeSubtypeExtraValue="ProfileId=nl_NL:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
         android:label="@string/subtype_profile_nl_nl_qwerty" />
     <subtype
+        android:subtypeId="1058696317"
+        android:shortLabel="BE"
+        android:layoutLabel="@string/layout_profile_nl_be_azerty"
+        android:imeSubtypeLocale="nl_BE"
+        android:languageTag="nl-BE"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=nl_BE:azerty,KeyboardLayoutSet=azerty,AsciiCapable"
+        android:label="@string/subtype_profile_nl_be_azerty" />
+    <subtype
         android:subtypeId="695184347"
         android:shortLabel="PL"
         android:layoutLabel="@string/layout_profile_pl_pl_qwerty"
@@ -294,6 +474,16 @@
         android:isAsciiCapable="true"
         android:imeSubtypeExtraValue="ProfileId=ro_RO:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
         android:label="@string/subtype_profile_ro_ro_qwerty" />
+    <subtype
+        android:subtypeId="740351279"
+        android:shortLabel="MD"
+        android:layoutLabel="@string/layout_profile_ro_md_qwerty"
+        android:imeSubtypeLocale="ro_MD"
+        android:languageTag="ro-MD"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:imeSubtypeExtraValue="ProfileId=ro_MD:qwerty,KeyboardLayoutSet=qwerty,AsciiCapable"
+        android:label="@string/subtype_profile_ro_md_qwerty" />
     <subtype
         android:subtypeId="780543105"
         android:shortLabel="SI"

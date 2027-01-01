@@ -2,6 +2,7 @@
 #pragma once
 
 #include "onnxruntime_c_api.h"
+#include "fumo-qnn-cache.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -14,7 +15,6 @@ struct FumoQnnBucketAsset {
 // Caller owns these strings only during the setter. The native adapter copies
 // every value. The hash callback is a process-lifetime Rust function using the
 // application's existing SHA-256 implementation, never a JNI/JNA callback.
-using FumoQnnHashFile = int (*)(const char *path, char *hex, size_t capacity);
 struct FumoQnnEncoderConfig {
   const FumoQnnBucketAsset *assets;
   size_t asset_count;
@@ -25,6 +25,7 @@ struct FumoQnnEncoderConfig {
   FumoQnnHashFile hash_file;
   const char *weights_path;
   const char *weights_sha256;
+  const fumo_qnn::CacheApi *cache_api;
 };
 
 // Counts successful, consumed encoder results. A failed/discarded HTP run that
@@ -58,7 +59,7 @@ enum FumoQnnFallback : uint64_t {
 };
 
 struct FumoQnnEncoder;
-extern "C" void fumo_qnn_set_encoder_config(const FumoQnnEncoderConfig *config);
+extern "C" void fumo_qnn_set_encoder_config_v2(const FumoQnnEncoderConfig *config);
 FumoQnnEncoder *fumo_qnn_encoder_create(const OrtApi *api, OrtEnv *environment,
                                         OrtMemoryInfo *memory, bool requested);
 void fumo_qnn_encoder_destroy(FumoQnnEncoder *encoder);

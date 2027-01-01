@@ -17,7 +17,9 @@ use std::{
 mod animation;
 mod commands;
 mod geometry;
+mod picker_motion;
 mod pointer;
+use picker_motion::PickerMotion;
 mod semantics;
 
 pub use geometry::*;
@@ -236,6 +238,7 @@ pub struct UiGesture {
     pub time: u64,
     pub last_time: u64,
     pub horizontal: bool,
+    pub uses_candidates: bool,
     pub scrollable: bool,
     pub moved: bool,
     pub long_fired: bool,
@@ -267,6 +270,8 @@ pub enum Notification {
 #[derive(Clone)]
 pub struct DrawScene {
     pub emoji: crate::emoji::PickerView,
+    pub picker_motion: PickerMotion,
+    pub quick_emoji: Arc<Vec<SurfaceEmoji>>,
     pub document: Option<DocumentSnapshot>,
     pub config: Arc<SurfaceConfiguration>,
     pub layout: Arc<Layout>,
@@ -283,6 +288,9 @@ pub struct DrawScene {
     pub trails: Vec<VisualTrail>,
     pub color_amounts: Vec<f32>,
     pub expanded: f32,
+    pub undo_reveal: f32,
+    pub correction_reveal: f32,
+    pub inline_emoji_reveal: [f32; 4],
     pub candidate_scroll: f32,
     pub panel_scroll: f32,
     pub language_picker: bool,
@@ -329,6 +337,8 @@ pub struct Scene {
     pub emoji_picker: Arc<EmojiPicker>,
     layout_request: ime_layout::LayoutRequest,
     emoji_browsing: bool,
+    picker_motion: PickerMotion,
+    quick_emoji: Arc<Vec<SurfaceEmoji>>,
     pub document: Option<Arc<Document>>,
     pub document_hit: DocumentHitMap,
     pub document_gesture: Option<DocumentGesture>,
@@ -354,6 +364,9 @@ pub struct Scene {
     pub epoch: u64,
     pub semantics_epoch: u64,
     pub expanded: Spring,
+    undo_reveal: Spring,
+    correction_reveal: Spring,
+    inline_emoji_reveal: [Spring; 4],
     pub candidate_scroll: f32,
     pub panel_scroll: f32,
     pub language_picker: bool,
@@ -378,7 +391,7 @@ pub struct Scene {
     pub candidate_limit: f32,
     pub panel_limit: f32,
     pub scroll_fling: Option<Fling>,
-    pub scroll_horizontal: bool,
+    pub scroll_candidates: bool,
     input_owner: u64,
     next_burst: u64,
     pub swiping: bool,
@@ -435,6 +448,8 @@ impl Scene {
         };
         DrawScene {
             emoji: self.emoji_picker.view(),
+            picker_motion: self.picker_motion,
+            quick_emoji: self.quick_emoji.clone(),
             document: self.document.as_ref().map(|d| d.snapshot()),
             config,
             layout: self.layout.clone(),
@@ -461,6 +476,9 @@ impl Scene {
             trails: self.trails.clone(),
             color_amounts: self.colors.iter().map(|color| color.value).collect(),
             expanded: self.expanded.value,
+            undo_reveal: self.undo_reveal.value.clamp(0., 1.),
+            correction_reveal: self.correction_reveal.value.clamp(0., 1.),
+            inline_emoji_reveal: self.inline_emoji_reveal.map(|spring| spring.value),
             candidate_scroll: self.candidate_scroll,
             panel_scroll: self.panel_scroll,
             language_picker: self.language_picker,
@@ -493,6 +511,12 @@ impl Scene {
         Self {
             layout_request,
             emoji_browsing: false,
+            picker_motion: PickerMotion::default(),
+            quick_emoji: if frame.quick_height > 0. {
+                crate::emoji::quick_entries(Vec::new())
+            } else {
+                Arc::default()
+            },
             emoji_picker: Arc::new(EmojiPicker::new()),
             document: None,
             document_hit: DocumentHitMap::default(),
@@ -520,6 +544,9 @@ impl Scene {
             epoch: 1,
             semantics_epoch: 1,
             expanded: Spring::spatial(0.),
+            undo_reveal: Spring::new(0., 1., 1500.),
+            correction_reveal: Spring::new(0., 1., 2200.),
+            inline_emoji_reveal: [Spring::new(1., 0.78, 1350.); 4],
             candidate_scroll: 0.,
             panel_scroll: 0.,
             language_picker: false,
@@ -545,7 +572,7 @@ impl Scene {
             candidate_limit: 0.,
             panel_limit: 0.,
             scroll_fling: None,
-            scroll_horizontal: false,
+            scroll_candidates: false,
             context_candidates: Vec::new(),
             base_engine: Arc::new(ime_core::Update::default()),
         }
@@ -603,13 +630,20 @@ impl Scene {
             self.language_picker = false;
             self.quick_language = false;
         }
+        let privacy_changed = self.config.style.key_options.personalized_emoji
+            != config.style.key_options.personalized_emoji;
         let generation_changed = self.config.editor_generation != config.editor_generation;
         if generation_changed {
             self.engine_revision = 0;
+            self.undo_reveal = Spring::new(0., 1., 1500.);
+            self.correction_reveal = Spring::new(0., 1., 2200.);
+            self.inline_emoji_reveal = [Spring::new(1., 0.78, 1350.); 4];
             self.context_candidates.clear();
             self.base_engine = Arc::new(ime_core::Update::default());
             self.engine = self.base_engine.clone();
-            self.candidate_scroll = 0.;
+            if self.content.panel != Panel::Emoji || self.config.session != config.session {
+                self.candidate_scroll = 0.;
+            }
             self.expanded.target = 0.;
         }
         let presented = self.picker_configuration(&config);
@@ -696,7 +730,13 @@ impl Scene {
         if generation_changed && !rebuild {
             notifications.push(self.geometry_request());
         }
+        let reload = privacy_changed
+            || generation_changed
+            || self.frame.quick_height != next_frame.quick_height;
         self.frame = next_frame;
+        if reload {
+            self.refresh_quick_emoji();
+        }
         self.interaction.set_swipe_enabled(allows_glide(&presented));
         self.epoch += 1;
         self.semantics_epoch += 1;
@@ -774,6 +814,11 @@ impl Scene {
             local
         }
     }
+    /// Keep a single bottom-anchored buffer through keyboard, picker and
+    /// search transitions. Window insets still use the actual visible frame.
+    pub fn buffer_height(&self) -> u32 {
+        self.frame.reserved_height.max(self.frame.height).ceil() as u32
+    }
     pub fn overlay_inset(&self) -> f32 {
         (self.frame.height.ceil() - self.keyboard_height.ceil()).max(0.)
     }
@@ -841,11 +886,13 @@ impl Scene {
         config
     }
     fn picker_changed(&mut self) {
+        self.picker_motion.stop_jump();
+        self.picker_motion.drag = None;
+        self.picker_motion.hover = None;
         self.invalidate_controls();
         self.panel_scroll = 0.;
         self.candidate_scroll = 0.;
         self.emoji_variants = None;
-        self.refresh_frame();
         self.semantics_epoch += 1;
         let request = self.picker_request(&self.config.request);
         if request != self.layout_request {
@@ -874,6 +921,7 @@ impl Scene {
                 self.geometry_request();
             }
         }
+        self.refresh_frame();
         if self.emoji_searching() {
             self.apply_key_probabilities(&self.emoji_picker.view().update);
         } else {
@@ -887,6 +935,7 @@ impl Scene {
         if !self.emoji_searching() {
             return false;
         }
+        let previous = self.emoji_picker.view().items;
         match action {
             LayoutAction::Input(Action::Space) if self.japanese_space_control() => self
                 .emoji_picker
@@ -912,14 +961,36 @@ impl Scene {
             | LayoutAction::CancelSwipeDeletion => return true,
             _ => return false,
         }
+        if !Arc::ptr_eq(&previous, &self.emoji_picker.view().items) {
+            self.picker_motion.new_results();
+        }
         self.picker_changed();
         true
     }
+    /// Hold the ordering stable during typing and repeated emoji taps.
+    /// Re-read recents at session and panel boundaries, outside the draw loop.
+    fn refresh_quick_emoji(&mut self) {
+        if self.frame.quick_height <= 0. {
+            self.quick_emoji = Arc::default();
+            return;
+        }
+        let personalized = self.engine_revision != 0
+            && !self.content.private_mode
+            && self.config.style.key_options.personalized_emoji;
+        let next = self.emoji_picker.quick_access(personalized);
+        if self.quick_emoji != next {
+            self.quick_emoji = next;
+            self.picker_motion.quick = Spring::new(0., 1., 1400.);
+            self.picker_motion.quick.target = 1.;
+        }
+    }
+
     pub fn content(&mut self, content: SurfaceContent) {
         if *self.content == content {
             return;
         }
         let panel_changed = self.content.panel != content.panel;
+        let privacy_changed = self.content.private_mode != content.private_mode;
         let picker_transition =
             panel_changed && (self.content.panel == Panel::Emoji || content.panel == Panel::Emoji);
         if panel_changed {
@@ -936,9 +1007,14 @@ impl Scene {
         }
         self.content = Arc::new(content);
         if picker_transition {
+            self.picker_motion = PickerMotion::default();
+            self.picker_motion.enter();
             self.picker_changed();
         } else {
             self.refresh_frame();
+        }
+        if privacy_changed || (panel_changed && self.content.panel == Panel::Keys) {
+            self.refresh_quick_emoji();
         }
         self.semantics_epoch += 1;
     }
@@ -946,19 +1022,78 @@ impl Scene {
         if update.generation != self.config.editor_generation || revision <= self.engine_revision {
             return false;
         }
-        if self.engine.candidates != update.candidates {
+        // In the picker this layer belongs to the category strip or query
+        // results. Host suggestions can change after every insertion.
+        if self.content.panel != Panel::Emoji && self.engine.candidates != update.candidates {
             self.candidate_scroll = 0.;
         }
         if !self.emoji_searching() {
             self.apply_key_probabilities(&update);
         }
+        self.undo_reveal.target = if update.undo_correction_id.is_some() {
+            1.
+        } else {
+            0.
+        };
+        // Candidate IDs change on every publication. Keep the emphasis
+        // continuous while the proposed replacement stays the same.
+        let correction = update.candidates.iter().find(|c| c.is_correction);
+        let previous = self.base_engine.candidates.iter().find(|c| c.is_correction);
+        if correction.map(|c| &c.text) != previous.map(|c| &c.text) {
+            self.correction_reveal = Spring::new(0., 1., 2200.);
+            if correction.is_some() {
+                self.correction_reveal.target = 1.;
+            }
+        }
+        // Bind animation to the visible glyph, not its per-query action ID.
+        // Retain motion when a new suggestion moves between adjacent slots.
+        let old = self.inline_emoji_reveal;
+        for (index, spring) in self.inline_emoji_reveal.iter_mut().enumerate() {
+            let Some(next) = update
+                .candidates
+                .get(index)
+                .filter(|c| ime_emoji::is_emoji(&c.text))
+            else {
+                *spring = Spring::new(1., 0.78, 1350.);
+                continue;
+            };
+            let previous = self
+                .base_engine
+                .candidates
+                .iter()
+                .take(old.len())
+                .position(|c| c.text == next.text);
+            *spring = previous.map_or_else(|| Spring::new(0., 0.78, 1350.), |i| old[i]);
+            spring.target = 1.;
+        }
         self.base_engine = update;
         self.merge_context();
-        if self.content.panel == Panel::Emoji {
+        if self.content.panel == Panel::Emoji && !self.emoji_picker.view().faces {
+            // A growing recent section must not push the user's current
+            // section away from their finger after each insertion.
+            let d = self.config.style.density;
+            let layout = crate::emoji::EmojiLayout::new(self.frame, &self.config.style);
+            let first_height = || {
+                layout
+                    .sections(&self.emoji_picker.view(), d)
+                    .get(1)
+                    .map(|s| s.heading.top - layout.grid.top - 4. * d)
+            };
+            let before = first_height();
             self.emoji_picker.refresh();
+            if let (Some(old), Some(new)) = (before, first_height())
+                && self.panel_scroll >= old
+                && self.panel_scroll > 0.
+            {
+                self.panel_scroll += new - old;
+            }
         }
         self.refresh_frame();
+        let first = self.engine_revision == 0;
         self.engine_revision = revision;
+        if first {
+            self.refresh_quick_emoji();
+        }
         self.semantics_epoch += 1;
         true
     }

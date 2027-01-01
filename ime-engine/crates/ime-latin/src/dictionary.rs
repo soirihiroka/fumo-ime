@@ -5,7 +5,7 @@ use std::sync::{Arc, OnceLock};
 use unicode_normalization::UnicodeNormalization;
 
 const MAGIC: u32 = 0x9BC1_3AFE;
-const MAX_WORD_CODEPOINTS: usize = 48;
+pub(crate) const MAX_WORD_CODEPOINTS: usize = 48;
 
 /// Unicode lowercasing leaves Greek final sigma distinct, whereas lexical
 /// case-insensitive lookup must match both σ/ς after an uppercase Σ.
@@ -97,6 +97,8 @@ pub struct LatinDictionary {
     #[cfg(test)]
     by_length: OnceLock<HashMap<usize, Vec<usize>>>,
     next_words: HashMap<usize, Vec<(usize, u8)>>,
+    pub(crate) continuations: std::collections::BTreeMap<(usize, usize), Vec<(usize, u8)>>,
+    pub(crate) case_pairs: std::collections::BTreeMap<(usize, usize), String>,
 }
 
 #[derive(Debug)]
@@ -108,6 +110,67 @@ struct RawEntry {
 
 impl LatinDictionary {
     pub fn from_aosp_v2(bytes: &[u8]) -> Result<Self, DictionaryError> {
+        Self::from_aosp_with_supplement(bytes, Vec::new())
+    }
+
+    #[cfg(any(test, feature = "source-data"))]
+    pub(crate) fn english_source() -> Result<Self, DictionaryError> {
+        let mut dictionary = Self::from_aosp_with_supplement(
+            include_bytes!("../../../data/latin/main_en.dict"),
+            Self::compact_entries(include_bytes!("../../../data/latin/supplement_en.dict"))?,
+        )?;
+        dictionary.add_context(include_str!("../../../data/latin/english-context.tsv"));
+        Ok(dictionary)
+    }
+
+    #[cfg(any(test, feature = "source-data"))]
+    fn add_context(&mut self, table: &str) {
+        // Resolve folded histories exactly as the runtime does. Prefer the
+        // highest-frequency valid surface form for each continuation.
+        for line in table.lines() {
+            let (phrase, count) = line.split_once('\t').expect("context count");
+            let (history, word) = phrase.rsplit_once(' ').expect("context word");
+            let Some(target) = self
+                .entry_indices(word)
+                .filter(|&i| !self.entry(i).not_a_word)
+                .max_by_key(|&i| self.entry(i).frequency)
+            else {
+                continue;
+            };
+            let n = count.parse::<u32>().expect("positive count");
+            let weight = ((1. + n as f64).log2() * 16.).round() as u8;
+            let row = if let Some((left, right)) = history.split_once(' ') {
+                let (Some(a), Some(b)) = (self.entry_index(left), self.entry_index(right)) else {
+                    continue;
+                };
+                self.continuations.entry((a, b)).or_default()
+            } else {
+                let Some(id) = self.entry_index(history) else {
+                    continue;
+                };
+                if word.chars().any(char::is_uppercase) {
+                    let second = self.entry_index(word).expect("word resolved above");
+                    self.case_pairs.insert((id, second), phrase.into());
+                }
+                self.next_words.entry(id).or_default()
+            };
+            row.push((target, weight));
+        }
+        for row in self
+            .next_words
+            .values_mut()
+            .chain(self.continuations.values_mut())
+        {
+            row.sort_by_key(|&(id, weight)| {
+                std::cmp::Reverse((weight, self.entries[id].frequency))
+            });
+        }
+    }
+
+    fn from_aosp_with_supplement(
+        bytes: &[u8],
+        supplement: Vec<LexicalEntry>,
+    ) -> Result<Self, DictionaryError> {
         let mut cursor = Cursor::new(bytes);
         let magic = cursor.u32()?;
         if magic != MAGIC {
@@ -169,7 +232,17 @@ impl LatinDictionary {
             }
         }
 
-        let entries: Vec<_> = raw.into_iter().map(|value| value.entry).collect();
+        // Keep the original IDs, frequencies, flags and shortcut triggers.
+        // Append only new folded identities before building any indexes.
+        let mut entries: Vec<_> = raw.into_iter().map(|value| value.entry).collect();
+        if !supplement.is_empty() {
+            let mut known: HashSet<_> = entries.iter().map(|e| fold_case(&e.word)).collect();
+            entries.extend(
+                supplement
+                    .into_iter()
+                    .filter(|e| known.insert(fold_case(&e.word))),
+            );
+        }
         let index = ReadingIndex::new(
             entries
                 .iter()
@@ -196,6 +269,8 @@ impl LatinDictionary {
             #[cfg(test)]
             by_length: OnceLock::from(by_length),
             next_words,
+            continuations: Default::default(),
+            case_pairs: Default::default(),
         })
     }
 
@@ -213,6 +288,34 @@ impl LatinDictionary {
         } else {
             fold_case
         };
+        let entries = Self::compact_entries(bytes)?;
+        let index = ReadingIndex::new(entries.iter().enumerate().map(|(i, e)| (fold(&e.word), i)));
+        #[cfg(test)]
+        let mut by_length = HashMap::<usize, Vec<usize>>::new();
+        #[cfg(test)]
+        for (i, entry) in entries.iter().enumerate() {
+            by_length
+                .entry(entry.word.chars().count())
+                .or_default()
+                .push(i);
+        }
+        Ok(Self {
+            fold,
+            spelling: crate::spelling::SpellingIndex::with_fold(&entries, fold),
+            gesture: crate::gesture::GestureLexicon::new(&entries),
+            entries,
+            index: Some(index),
+            packed: None,
+            materialized: OnceLock::new(),
+            #[cfg(test)]
+            by_length: OnceLock::from(by_length),
+            next_words: HashMap::new(),
+            continuations: Default::default(),
+            case_pairs: Default::default(),
+        })
+    }
+
+    fn compact_entries(bytes: &[u8]) -> Result<Vec<LexicalEntry>, DictionaryError> {
         if bytes.get(..8) != Some(b"FUMOLX02") {
             return Err(DictionaryError::BadMagic(0));
         }
@@ -273,28 +376,7 @@ impl LatinDictionary {
         if cursor.position != bytes.len() {
             return Err(DictionaryError::InvalidAddress(cursor.position));
         }
-        let index = ReadingIndex::new(entries.iter().enumerate().map(|(i, e)| (fold(&e.word), i)));
-        #[cfg(test)]
-        let mut by_length = HashMap::<usize, Vec<usize>>::new();
-        #[cfg(test)]
-        for (i, entry) in entries.iter().enumerate() {
-            by_length
-                .entry(entry.word.chars().count())
-                .or_default()
-                .push(i);
-        }
-        Ok(Self {
-            fold,
-            spelling: crate::spelling::SpellingIndex::with_fold(&entries, fold),
-            gesture: crate::gesture::GestureLexicon::new(&entries),
-            entries,
-            index: Some(index),
-            packed: None,
-            materialized: OnceLock::new(),
-            #[cfg(test)]
-            by_length: OnceLock::from(by_length),
-            next_words: HashMap::new(),
-        })
+        Ok(entries)
     }
 
     /// Build a phonetic vocabulary using the same geometry decoder as Latin.
@@ -359,6 +441,8 @@ impl LatinDictionary {
             #[cfg(test)]
             by_length: OnceLock::from(by_length),
             next_words: HashMap::new(),
+            continuations: Default::default(),
+            case_pairs: Default::default(),
         }
     }
 
@@ -386,6 +470,8 @@ impl LatinDictionary {
             #[cfg(test)]
             by_length: OnceLock::new(),
             next_words: HashMap::new(),
+            continuations: Default::default(),
+            case_pairs: Default::default(),
         }
     }
     /// Explicit whole-vocabulary compatibility API. Native typing uses borrowed
@@ -399,7 +485,10 @@ impl LatinDictionary {
         }
     }
     pub fn contains(&self, word: &str) -> bool {
-        self.entry_index(word).is_some()
+        // The source also indexes misspellings as triggers for replacements.
+        // A folded spelling may have multiple case variants.
+        self.entry_indices(word)
+            .any(|id| !self.entry(id).not_a_word)
     }
     pub fn get(&self, word: &str) -> Option<&LexicalEntry> {
         self.entry_index(word).map(|id| &self.entries()[id])
@@ -408,16 +497,21 @@ impl LatinDictionary {
         self.entry_index(word).map(|id| self.entry(id))
     }
     pub(crate) fn entry_index(&self, word: &str) -> Option<usize> {
+        self.entry_indices(word).next()
+    }
+    pub(crate) fn entry_indices(&self, word: &str) -> crate::packed::Ids<'_> {
+        use crate::packed::Ids;
         let word = (self.fold)(word);
         match &self.packed {
-            Some(data) => data.lookup(&word).next(),
-            None => self
-                .index
-                .as_ref()
-                .unwrap()
-                .get(&word)
-                .and_then(|ids| ids.first())
-                .copied(),
+            Some(data) => data.lookup(&word),
+            None => Ids::Owned(
+                self.index
+                    .as_ref()
+                    .unwrap()
+                    .get(&word)
+                    .unwrap_or_default()
+                    .iter(),
+            ),
         }
     }
     pub(crate) fn entry(&self, id: usize) -> EntryView<'_> {
@@ -483,6 +577,29 @@ impl LatinDictionary {
             (low..=length + 2)
                 .flat_map(move |len| by_length.get(&len).into_iter().flatten().copied()),
         )
+    }
+    pub(crate) fn pair_spelling(&self, left: &str, right: &str) -> Option<&str> {
+        let pair = (self.entry_index(left)?, self.entry_index(right)?);
+        match &self.packed {
+            Some(data) => data.pair_spelling(pair),
+            None => self.case_pairs.get(&pair).map(String::as_str),
+        }
+    }
+    pub(crate) fn next_after_pair(
+        &self,
+        first: usize,
+        second: usize,
+    ) -> crate::packed::Bigrams<'_> {
+        match &self.packed {
+            Some(data) => data.next_pair(first, second),
+            None => crate::packed::Bigrams::Owned(
+                self.continuations
+                    .get(&(first, second))
+                    .map(Vec::as_slice)
+                    .unwrap_or_default()
+                    .iter(),
+            ),
+        }
     }
     pub(crate) fn next_indices(&self, id: usize) -> crate::packed::Bigrams<'_> {
         match &self.packed {
@@ -794,9 +911,7 @@ mod tests {
 
     #[test]
     fn packed_english_preserves_all_entry_fields_scores_and_gesture_order_without_materializing() {
-        let source =
-            LatinDictionary::from_aosp_v2(include_bytes!("../../../data/latin/main_en.dict"))
-                .unwrap();
+        let source = LatinDictionary::english_source().unwrap();
         let packed =
             LatinDictionary::from_packed(ime_data::bytes!("latin-dictionaries/en.bin"), "en");
         assert_eq!(source.len(), packed.len());
@@ -809,6 +924,20 @@ mod tests {
             assert_eq!(
                 packed.next_indices(id).collect::<Vec<_>>(),
                 source.next_indices(id).collect::<Vec<_>>()
+            );
+        }
+        assert!(!source.continuations.is_empty());
+        assert!(!source.case_pairs.is_empty());
+        for (&(first, second), spelling) in &source.case_pairs {
+            let (a, b) = spelling.split_once(' ').unwrap();
+            assert_eq!(packed.entry_index(a), Some(first));
+            assert_eq!(packed.entry_index(b), Some(second));
+            assert_eq!(packed.pair_spelling(a, b), Some(spelling.as_str()));
+        }
+        for (&(first, second), links) in &source.continuations {
+            assert_eq!(
+                &packed.next_after_pair(first, second).collect::<Vec<_>>(),
+                links
             );
         }
         let geometry = crate::KeyboardGeometry::qwerty();

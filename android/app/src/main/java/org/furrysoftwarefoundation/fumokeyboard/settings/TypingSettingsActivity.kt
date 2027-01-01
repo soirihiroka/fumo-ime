@@ -46,6 +46,21 @@ class TypingSettingsActivity : SettingsPageActivity() {
                             )
                         }
                     }
+                    SwitchRow(getString(R.string.ui_next_word_suggestions), settings.nextWordSuggestions) { value ->
+                        save { it.copy(nextWordSuggestions = value) }
+                    }
+                    SwitchRow(getString(R.string.ui_emoji_suggestions), settings.emojiSuggestions) { value ->
+                        save { it.copy(emojiSuggestions = value) }
+                    }
+                    SwitchRow(getString(R.string.ui_auto_capitalization), settings.autoCapitalization) { value ->
+                        save { it.copy(autoCapitalization = value) }
+                    }
+                    SwitchRow(getString(R.string.ui_double_space_period), settings.doubleSpacePeriod) { value ->
+                        save { it.copy(doubleSpacePeriod = value) }
+                    }
+                    SwitchRow(getString(R.string.ui_block_potentially_offensive), settings.blockPotentiallyOffensive) { value ->
+                        save { it.copy(blockPotentiallyOffensive = value) }
+                    }
                     SwitchRow(getString(R.string.ui_auto_correction), settings.autoCorrection) { value ->
                         save {
                             it.copy(

@@ -35,6 +35,8 @@
     <string name="native_edit">Düzenle</string>
     <string name="native_edit_clip">Klibi düzenle</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emoji kategorileri</string>
+    <string name="native_collapse_categories">Kategorileri daralt</string>
     <string name="native_finishing">Bitiriliyor…</string>
     <string name="native_flags">Bayraklar</string>
     <string name="native_food_and_drink">Yiyecek ve içecek</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Panoyu kapat</string>
     <string name="native_turn_clipboard_on">Panoyu aç</string>
     <string name="native_unpin">Sabitlemeyi kaldır</string>
+    <string name="native_undo_correction">Düzeltmeyi geri al</string>
+    <string name="native_auto_correction">Otomatik düzeltme</string>
     <string name="native_voice_typing">Sesle yazma</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d çıkartma</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Henüz son kullanılan emoji yok</string>
     <string name="native_emoji_search_unavailable">Emoji araması kullanılamıyor</string>
     <string name="native_emoji_search_results">Arama sonuçları</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Klasik</string>
+    <string name="native_face_smiling">Gülümseme</string>
+    <string name="native_face_love">Aşk</string>
+    <string name="native_face_hugging">Sarılma</string>
+    <string name="native_face_flexing">Kas gösterme</string>
+    <string name="native_face_animals">Hayvanlar</string>
+    <string name="native_face_surprise">Şaşkınlık</string>
+    <string name="native_face_dancing">Dans</string>
+    <string name="native_face_shrug">Omuz silkme</string>
+    <string name="native_face_table_flip">Masayı devirme</string>
+    <string name="native_face_disapproval">Onaylamama</string>
+    <string name="native_face_crying">Ağlama</string>
+    <string name="native_face_nervous">Gerginlik</string>
+    <string name="native_face_pointers">İşaret etme</string>
+    <string name="native_face_waving">El sallama</string>
+    <string name="native_face_angry">Kızgın</string>
+    <string name="native_face_more">Diğer</string>
 </resources>

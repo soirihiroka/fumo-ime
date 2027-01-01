@@ -94,19 +94,26 @@ none alone establishes Android end-to-end transcription latency.
 
 ## Original SDK transcript capture and replay (Linux diagnostic)
 
-`ort_encoder_replay.cpp` intercepts only the original encoder's
+The [Rust diagnostic](encoder-replay/src/lib.rs) intercepts only the original encoder's
 `features[1,N,320] -> encoded[1,N,320]` `OrtApi::Run`. All other calls, model
 weights, preprocessing, adapter, decoder and tokenizer remain the original
 Moonshine Voice 0.1.6 SDK. It explicitly loads a pinned full ORT library and
 copies its official API29 table; it does not depend on `RTLD_NEXT` lookup of a
-Python-local shared library. Compile against the official ORT1.29 C header:
+Python-local shared library. Build from the repository root with Cargo and
+libclang. Set `ORT_INCLUDE` to the directory containing the official 1.29
+`onnxruntime_c_api.h` and companion headers. Bindgen generates the matching
+table in Cargo's build directory. This tool is separate from the Android build.
 
 ```sh
-g++ -std=c++17 -shared -fPIC -O2 -I OFFICIAL_ORT_INCLUDE \
-  utils/qnn_probe/ort_encoder_replay.cpp -o IGNORED/libencoder_replay.so -ldl -pthread
+export ORT_INCLUDE=/path/to/official/ort/include
+export FUMO_DIAG_ORT=/path/to/libonnxruntime.so.1.29.0
+manifest=utils/qnn_probe/encoder-replay/Cargo.toml
+cargo test --locked --manifest-path "$manifest" -- --include-ignored
+cargo build --locked --release --manifest-path "$manifest"
+shim="$PWD/utils/qnn_probe/encoder-replay/target/release/libencoder_replay.so"
 ```
 
-Launch `capture_sdk_encoder.py` with `LD_PRELOAD` set to that library,
+Launch `capture_sdk_encoder.py` with `LD_PRELOAD="$shim"`,
 `FUMO_DIAG_ORT` to the explicit full ORT1.29 library, and
 `ORT_DISABLE_TELEMETRY=1` **before process initialization**. Supply `--sdk-root`
 with the extracted original wheel (including its private DT_NEEDED runtime),

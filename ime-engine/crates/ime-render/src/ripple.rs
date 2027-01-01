@@ -1,6 +1,6 @@
 // Patterned control ink, ported from AOSP android-16.0.0_r4.
 // Copyright (C) 2020-2021 The Android Open Source Project, Apache-2.0.
-// Exact upstream sources and hashes: assets/aosp-ripple/ and the source receipt
+// AOSP reference URLs and hashes are pinned in
 // ime-engine/crates/ime-render/assets/aosp-ripple/sources.json. Geometry belongs to ui.rs.
 use crate::ui::ControlId;
 use std::collections::VecDeque;

@@ -22,9 +22,20 @@ Matching is case
 insensitive, folds katakana to hiragana, and supports keyword prefixes. Plain
 ASCII input needs three characters; colon input can search after one character.
 Exact gemoji shortcodes take priority: `sob` / `:sob` / `:sob:` offer 😭.
-`app` offers both apples. Suggestions never automatically replace words with
-expressions. Selecting an expression replaces the whole current composition,
-including leading/trailing colons, without adding a space or learning a word.
+The typing strip reserves the first two choices for words. Complete names,
+shortcodes and keywords can use the last column for up to two emoji. The
+ranking considers the proposed correction, the quick-access ordering and
+the breadth of the decoder's continuation table. Broad prefix matches such
+as `app` for both apples remain available by scrolling. Explicit shortcodes
+and picker search retain their original lookup order.
+
+Suggestions never automatically replace words with expressions. Selecting
+an expression replaces the current composition, including leading/trailing
+colons, without adding a space or learning a word. A two-word name or
+shortcode such as `ice cream` can replace both words when selected at the
+end of the active second word. With a trailing space, selection appends the
+emoji instead. The original word boundary must match the name or shortcode
+for a replacement spanning committed text.
 
 Kaomoji are available through moods (`happy`, `うれしい`, `kaixin`, etc.),
 `kaomoji` / `かおもじ` / `颜文字`, A岛 source aliases such as `wulian`, and collection

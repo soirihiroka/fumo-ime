@@ -35,6 +35,8 @@
     <string name="native_edit">Modifica</string>
     <string name="native_edit_clip">Modifica clip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Categorie di emoji</string>
+    <string name="native_collapse_categories">Comprimi categorie</string>
     <string name="native_finishing">Finitura...</string>
     <string name="native_flags">Bandiere</string>
     <string name="native_food_and_drink">Cibi e bevande</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Disattiva gli appunti</string>
     <string name="native_turn_clipboard_on">Attiva gli appunti</string>
     <string name="native_unpin">Sblocca</string>
+    <string name="native_undo_correction">Annulla correzione</string>
+    <string name="native_auto_correction">Correzione automatica</string>
     <string name="native_voice_typing">Digitazione vocale</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d adesivi</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Nessuna emoji recente</string>
     <string name="native_emoji_search_unavailable">Ricerca emoji non disponibile</string>
     <string name="native_emoji_search_results">Risultati di ricerca</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Classici</string>
+    <string name="native_face_smiling">Sorrisi</string>
+    <string name="native_face_love">Amore</string>
+    <string name="native_face_hugging">Abbracci</string>
+    <string name="native_face_flexing">Muscoli</string>
+    <string name="native_face_animals">Animali</string>
+    <string name="native_face_surprise">Sorpresa</string>
+    <string name="native_face_dancing">Ballo</string>
+    <string name="native_face_shrug">Spallucce</string>
+    <string name="native_face_table_flip">Tavolo ribaltato</string>
+    <string name="native_face_disapproval">Disapprovazione</string>
+    <string name="native_face_crying">Pianto</string>
+    <string name="native_face_nervous">Nervosismo</string>
+    <string name="native_face_pointers">Indicare</string>
+    <string name="native_face_waving">Saluti</string>
+    <string name="native_face_angry">Rabbia</string>
+    <string name="native_face_more">Altro</string>
 </resources>

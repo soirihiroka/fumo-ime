@@ -10,3 +10,7 @@ onnx = ["dep:libloading"]
 
 [dependencies]
 libloading = { version="0.9",optional=true }
+
+[[example]]
+name = "ort_trunk"
+required-features = ["onnx"]

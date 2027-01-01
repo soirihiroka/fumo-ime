@@ -12,9 +12,28 @@ import org.w3c.dom.Element
 class KeyboardSubtypeCatalogTest {
     @Test fun languageSearchAcceptsTheUiLanguageIndependentlyOfTypingLanguages() {
         assertEquals(listOf("ja_JP"), EnabledKeyboard.languagesMatching("japonais", Locale.FRENCH).map { it.locale })
-        assertEquals(listOf("fr_FR"), EnabledKeyboard.languagesMatching("フランス", Locale.JAPANESE).map { it.locale })
+        assertTrue(EnabledKeyboard.languagesMatching("フランス", Locale.JAPANESE).any { it.locale == "fr_FR" })
         assertTrue(EnabledKeyboard.languagesMatching("日本語", Locale.FRENCH).any { it.locale == "ja_JP" })
     }
+    @Test fun regionalProfilesCanBeFoundAndRestoredIndependently() {
+        for ((query, id) in listOf(
+            "British" to "en_GB:qwerty", "en-CA" to "en_CA:qwerty",
+            "French Switzerland" to "fr_CH:qwertz", "Dutch Belgium" to "nl_BE:azerty",
+            "Arabic Morocco" to "ar_MA:qwerty", "Spanish Argentina" to "es_AR:qwerty"
+        )) {
+            assertTrue(query, EnabledKeyboard.languagesMatching(query, Locale.ENGLISH).any { it.id == id })
+            assertEquals(id, EnabledKeyboard.decode(id).single().id)
+        }
+    }
+
+    @Test fun everyAlphabeticLocaleHasOneSpellCheckerSubtype() {
+        val expected = EnabledKeyboard.available.filter {
+            it.language == org.furrysoftwarefoundation.fumokeyboard.core.InputLanguage.LATIN
+        }.map { it.locale }.distinct()
+        val declared = elements(File(resources, "xml/spellchecker.xml"), "subtype")
+        assertEquals(expected, declared.map { it.android("subtypeLocale") })
+    }
+
     private val namespace="http://schemas.android.com/apk/res/android"
     private val resources:File get()=listOf(File("src/main/res"),File("app/src/main/res"),File("android/app/src/main/res"))
         .first {File(it,"xml/method.xml").isFile}

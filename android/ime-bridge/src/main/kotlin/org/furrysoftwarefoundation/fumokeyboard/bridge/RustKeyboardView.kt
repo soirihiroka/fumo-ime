@@ -115,7 +115,7 @@ open class RustKeyboardView(
         plane.setSurfaceLifecycle(SurfaceView.SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT)
         plane.setZOrderMediaOverlay(true)
         plane.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        addView(plane, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(plane, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, android.view.Gravity.BOTTOM))
         plane.holder.addCallback(object : SurfaceHolder.Callback2 {
             override fun surfaceCreated(holder:SurfaceHolder) { finishRedraws();surfaceGeneration++;android.util.Log.d("FumoSurface","created ${debugSurfaceState()}");attach(holder) }
             override fun surfaceChanged(holder:SurfaceHolder,format:Int,width:Int,height:Int) { finishRedraws();surfaceGeneration++;android.util.Log.d("FumoSurface","changed ${width}x$height ${debugSurfaceState()}");attach(holder) }
@@ -257,13 +257,19 @@ open class RustKeyboardView(
         val profile = state.profile;val colors = palette ?: systemPalette(context,state.darkTheme)
         val trail = when(state.swipeTrailColor) { SwipeTrailColor.BLUE -> 0xff80bfffU;SwipeTrailColor.PINK -> 0xffffa1d4U
             SwipeTrailColor.TEAL -> 0xff78ddc6U;else -> colors.primary }
+        val keys = state.keyboardKeys
+        val options = KeyOptions(
+            keys.numberRow, keys.passwordNumberRow, UtilityKey.valueOf(keys.shortcut.name),
+            keys.comma, keys.period, keys.emojiRow, keys.symbolsEmojiRow, keys.emojiScale,
+            state.personalizedEmoji
+        )
         val style=SurfaceStyle(colors,metrics.density,c.fontScale,c.screenWidthDp.toUInt(),c.screenHeightDp.toUInt(),
             c.smallestScreenWidthDp.toUInt(),if(mode==SurfaceMode.CLIPBOARD_EDITOR || mode==SurfaceMode.MEDIA_LIBRARY) height.toFloat() else maximum.bounds.height().toFloat(),maximum.bounds.top.toFloat(),if(mode==SurfaceMode.KEYBOARD) stableStatus else statusTop,hypot(metrics.widthPixels/metrics.xdpi.coerceAtLeast(1f),metrics.heightPixels/metrics.ydpi.coerceAtLeast(1f)),
             navigationBottom,if(inlineHost==null) 0f else 48*metrics.density,state.heightScale,state.heightRevision,Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f),
             mode,Effect.valueOf(state.keyEffectStyle.name),state.keyPreview,state.swipeTyping,state.split,
             uniffi.ime_render.TabletLayout.valueOf(state.tabletLayoutMode.name),uniffi.ime_render.OneHanded.valueOf(state.oneHandedMode.name),state.showHitTestBorders,
             state.shiftMode.ordinal.toUInt(),state.enterKey.name,state.actionLabel,state.languageLabel,state.language.name,
-            trail,colors.secondary,state.swipeTrailThickness,state.swipeTrailTaper,state.swipeTrailHead,state.swipeTrailGlow,c.locales[0].toLanguageTag(),nativeStrings())
+            trail,colors.secondary,state.swipeTrailThickness,state.swipeTrailTaper,state.swipeTrailHead,state.swipeTrailGlow,c.locales[0].toLanguageTag(),options,nativeStrings())
         return SurfaceConfiguration(session,generation,state.activeKeyboardId,LayoutRequest(Locale.forLanguageTag(profile.locale.replace('_','-')),
             when(profile.arrangement.lowercase()) { "dvorak"->Arrangement.DVORAK;"gojuon"->Arrangement.GOJUON;"kana12"->Arrangement.KANA12
                 "godan"->Arrangement.GODAN;"kana_jis","kanajis"->Arrangement.KANA_JIS;"pinyin9"->Arrangement.PINYIN9
@@ -369,6 +375,16 @@ open class RustKeyboardView(
         val desired=if(nativeHeight>0) nativeHeight else (402*resources.displayMetrics.density).roundToInt()
         val h=resolveSize(desired,heightMeasureSpec);val w=resolveSize(resources.displayMetrics.widthPixels,widthMeasureSpec)
         super.onMeasure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(h,MeasureSpec.EXACTLY))
+        // Resizing the SurfaceView's buffer queue on every picker transition
+        // briefly displays the old buffer at the new top edge. Only the host
+        // window needs to resize. Rust clears unused pixels above the keys.
+        if (mode == SurfaceMode.KEYBOARD) {
+            val buffer = surface?.bufferHeight()?.toInt() ?: h
+            if (buffer > h) plane.measure(
+                MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(buffer, MeasureSpec.EXACTLY),
+            )
+        }
     }
     override fun onVisibilityAggregated(isVisible:Boolean) {
         super.onVisibilityAggregated(isVisible)
@@ -524,9 +540,20 @@ open class RustKeyboardView(
                 isEnabled=node.enabled;isSelected=node.selected;isClickable=node.enabled;isFocusable=true;isVisibleToUser=isShown
                 isAccessibilityFocused=focused==id;isScrollable=node.scrollable;isLongClickable=node.hasLongClick
                 val r=Rect(node.left.toInt(),node.top.toInt(),node.right.toInt(),node.bottom.toInt())
-                setBoundsInParent(Rect(r).apply {if(mode==SurfaceMode.KEYBOARD)offset(0,height-snapshot.height.toInt())})
-                val location=IntArray(2);getLocationOnScreen(location)
-                if(mode==SurfaceMode.KEYBOARD)location[1]=context.getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds.bottom-snapshot.height.toInt()
+                // Android applies the accessibility window's screen transform
+                // separately. Also expose the unscaled coordinates in the host
+                // window, including the bottom offset while the IME resizes.
+                val local = Rect(r)
+                if (mode == SurfaceMode.KEYBOARD) local.offset(0, height - snapshot.height.toInt())
+                setBoundsInParent(local)
+                val location = IntArray(2)
+                getLocationInWindow(location)
+                setBoundsInWindow(Rect(local).apply { offset(location[0], location[1]) })
+                getLocationOnScreen(location)
+                if (mode == SurfaceMode.KEYBOARD) {
+                    location[1] = context.getSystemService(android.view.WindowManager::class.java)
+                        .maximumWindowMetrics.bounds.bottom - snapshot.height.toInt()
+                }
                 r.offset(location[0],location[1]);setBoundsInScreen(r)
                 if((id==1||id==15)&&android.util.Log.isLoggable("FumoA11y",android.util.Log.DEBUG)) {
                     val natural=IntArray(2);getLocationOnScreen(natural)

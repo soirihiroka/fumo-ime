@@ -39,6 +39,22 @@ class QnnContextCacheTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=scratch) as directory:
             work = Path(directory)
             executable = work / "cache-tests"
+            engine = ROOT / "ime-engine"
+            subprocess.run(
+                [
+                    "cargo",
+                    "build",
+                    "--locked",
+                    "-p",
+                    "ime-qnn-cache",
+                    "--example",
+                    "cache_abi",
+                    "--target-dir",
+                    str(engine / "target"),
+                ],
+                cwd=engine,
+                check=True,
+            )
             result = subprocess.run(
                 [
                     compiler,
@@ -49,7 +65,10 @@ class QnnContextCacheTest(unittest.TestCase):
                     "-O1",
                     "-g",
                     str(FIXTURE),
-                    str(NATIVE / "fumo-qnn-cache.cpp"),
+                    str(engine / "target/debug/examples/libcache_abi.a"),
+                    "-lpthread",
+                    "-ldl",
+                    "-lm",
                     f"-I{NATIVE}",
                     *shlex.split(flags),
                     f"-Wl,-rpath,{library_directory}",

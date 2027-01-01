@@ -35,6 +35,8 @@
     <string name="native_edit">Edit</string>
     <string name="native_edit_clip">Edit clip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Emoji categories</string>
+    <string name="native_collapse_categories">Collapse categories</string>
     <string name="native_finishing">Finishing…</string>
     <string name="native_flags">Flags</string>
     <string name="native_food_and_drink">Food and drink</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Turn clipboard off</string>
     <string name="native_turn_clipboard_on">Turn clipboard on</string>
     <string name="native_unpin">Unpin</string>
+    <string name="native_undo_correction">Undo correction</string>
+    <string name="native_auto_correction">Auto-correction</string>
     <string name="native_voice_typing">Voice typing</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d stickers</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">No recent emoji yet</string>
     <string name="native_emoji_search_unavailable">Emoji search unavailable</string>
     <string name="native_emoji_search_results">Search results</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Classic</string>
+    <string name="native_face_smiling">Smiling</string>
+    <string name="native_face_love">Love</string>
+    <string name="native_face_hugging">Hugging</string>
+    <string name="native_face_flexing">Flexing</string>
+    <string name="native_face_animals">Animals</string>
+    <string name="native_face_surprise">Surprise</string>
+    <string name="native_face_dancing">Dancing</string>
+    <string name="native_face_shrug">Shrug</string>
+    <string name="native_face_table_flip">Table flip</string>
+    <string name="native_face_disapproval">Disapproval</string>
+    <string name="native_face_crying">Crying</string>
+    <string name="native_face_nervous">Nervous</string>
+    <string name="native_face_pointers">Pointers</string>
+    <string name="native_face_waving">Waving</string>
+    <string name="native_face_angry">Angry</string>
+    <string name="native_face_more">More</string>
 </resources>

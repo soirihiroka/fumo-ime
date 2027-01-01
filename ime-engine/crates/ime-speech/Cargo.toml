@@ -9,6 +9,7 @@ bindings = ["dep:uniffi", "ime-core/bindings"]
 [dependencies]
 libloading = "0.9"
 ime-core.workspace = true
+ime-qnn-cache = { path = "../ime-qnn-cache" }
 burn = { version = "=0.21.0", default-features = false, features = ["std", "ndarray", "wgpu", "fusion"] }
 burn-ndarray = { version = "=0.21.0", default-features = false, features = ["std", "simd", "multi-threads"] }
 wgpu = { version = "29", default-features = false, features = ["vulkan"] }

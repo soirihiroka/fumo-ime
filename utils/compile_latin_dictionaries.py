@@ -154,7 +154,7 @@ def inspect_packed(path: Path, stats: dict) -> dict:
         assert position == len(value)
         link_counts[name] = {"source_entries": rows, "links": links}
     assert link_counts["shortcut_data"]["links"] == stats["shortcuts"]
-    assert link_counts["bigram_data"]["links"] == stats["bigrams"]
+    assert link_counts["bigram_data"]["links"] == stats["bigrams"] + stats["trigrams"]
     return digest(path) | {
         "entry_count": entries,
         "max_extra": max_extra,
@@ -201,6 +201,7 @@ def main() -> None:
     extra_path = ROOT / "ime-engine/data/latin/extra-sources.json"
     base = json.loads(base_path.read_text())
     extra = json.loads(extra_path.read_text())
+    supplement = ROOT / "ime-engine/data/latin/supplement-en-sources.json"
     native_path = ROOT / "ime-engine/data/latin/native-sources.json"
     native = json.loads(native_path.read_text())
     extras = {
@@ -239,6 +240,23 @@ def main() -> None:
             if source_name in extras
             else base["bundled"][source_name]
         )
+        if language == "en":
+            metadata = json.loads(supplement.read_text())
+            extra_words = digest(supplement.parent / metadata["output"])
+            assert extra_words["sha256"] == metadata["output_sha256"]
+            context_path = supplement.parent / "english-context.json"
+            context = json.loads(context_path.read_text())
+            links = digest(context_path.parent / context["output"])
+            if links["sha256"] != context["output_sha256"]:
+                raise ValueError(
+                    "English continuation counts do not match the corpus receipt"
+                )
+            upstream = upstream | {
+                "context": links,
+                "context_provenance": digest(context_path),
+                "supplement": extra_words,
+                "provenance": digest(supplement),
+            }
         source_digest = digest(source)
         expected = upstream.get("output_sha256", upstream.get("sha256"))
         assert source_digest["sha256"] == expected
@@ -257,7 +275,7 @@ def main() -> None:
         }
         receipt = {
             "format": "FUMOLT01 +u32LE count/max_extra +14(offsetu64LE,lenu64LE) sections; typed13-byte word records and immutable FSTs",
-            "license": "Apache-2.0 and CC0-1.0; see each dictionary upstream_provenance",
+            "license": "Apache-2.0, CC0-1.0 and English-Supplement-NOTICE; see upstream_provenance",
             "notice": digest(ROOT / "ime-engine/licenses/LatinIME-NOTICE"),
             "generation_feature": "ime-latin/source-data; disabled in ordinary Android builds",
             "source_policy": "No new vocabulary/flag/shortcut/bigram filtering. Retains all entries yielded by the existing source readers. Earlier upstream import limits remain recorded in upstream_provenance.",
@@ -270,6 +288,8 @@ def main() -> None:
                 digest(ROOT / name)
                 for name in [
                     "utils/compile_latin_dictionaries.py",
+                    "ime-engine/crates/ime-latin/src/dictionary.rs",
+                    "ime-engine/crates/ime-latin/src/packed.rs",
                     "ime-engine/crates/ime-latin/src/packed_compile.rs",
                     "ime-engine/crates/ime-latin/examples/compile_latin_dictionaries.rs",
                 ]

@@ -225,11 +225,11 @@ internal fun KeyboardSetupScreen(
             } else {
                 item {
                     val bytes = remember(displayedSelection.locale) { LanguageData.downloadBytes(context, displayedSelection.locale) }
-                    Text(strings.getString(R.string.language_data_download_size,
+                    if (bytes > 0) Text(strings.getString(R.string.language_data_download_size,
                         android.text.format.Formatter.formatShortFileSize(context, bytes)),
                         style = MaterialTheme.typography.bodyMedium)
                     val download = downloadStates[LanguageData.id(displayedSelection.locale)]
-                    if (installing && download != null && !download.ready) {
+                    if (bytes > 0 && installing && download != null && !download.ready) {
                         Text(strings.getString(R.string.language_data_downloading, displayedSelection.name,
                             (download.received * 100 / download.total.coerceAtLeast(1)).toInt()))
                     }

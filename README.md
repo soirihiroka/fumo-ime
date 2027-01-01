@@ -17,8 +17,21 @@ cargo test --manifest-path ime-engine/Cargo.toml --workspace --locked
 ```
 
 See [device testing](AGENTS.md#device-testing) before running any live tests.
+Use the [keyboard compatibility checks](android/docs/keyboard-acceptance.md)
+for editor, language, emoji and animation comparisons.
 
 ## Project guide
+
+Write portable keyboard logic in Rust and Android integration in Kotlin.
+The Android `src/*/java` directories contain Kotlin sources. Use the existing
+UniFFI bindings between them. The [RWKV and ggml sources](android/ime-bridge/src/main/cpp/rwkv/FUMO-PROVENANCE.txt)
+are pinned upstream inference dependencies. The [Moonshine adapters](android/ime-bridge/src/main/cpp/moonshine/README.md)
+connect native speech sessions to ONNX Runtime and QNN. Their
+[compiled context cache](ime-engine/crates/ime-qnn-cache/src/lib.rs) lives in Rust.
+The [Linux encoder diagnostic](utils/qnn_probe/encoder-replay/src/lib.rs) also
+uses Rust. The Moonshine integration tests and the external OpenSwipe comparison
+driver directly exercise C++ interfaces.
+Keep the [C client test](ime-engine/tests/c_abi.c) as a check of the public C API.
 
 - [Rust engine and public APIs](ime-engine/README.md)
 - [Native layout and rendering](ime-engine/crates/ime-render/README.md)
@@ -35,8 +48,7 @@ including merge commits. Both must be `+0000`.
 
 For each release, increase both fields in [android/version.properties](android/version.properties).
 Use a three-part numeric version name and an Android version code higher than
-all previously distributed builds. The next version after `1.1.8` could be
-`1.1.9`. Run the same policy check locally after fetching `origin/main`.
+all previously distributed builds. Run the same policy check locally after fetching `origin/main`.
 
 ```sh
 python3 utils/ci_release.py check "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
@@ -52,5 +64,6 @@ Only then does GitHub publish `v<versionName>` with both installers,
 workflow. Running the workflow manually on `main` tests the build and signing
 without publishing a tag or release.
 
-The [Cloudflare Pages download site](download/README.md) has a separate manual
-deployment process. Keep local signing material outside the checkout.
+The [download site](https://fumo-ime.pages.dev) links directly to the signed
+GitHub release assets. Cloudflare Pages builds [the static site](download/README.md)
+from `main`. Keep local signing material outside the checkout.

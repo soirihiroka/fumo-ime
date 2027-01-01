@@ -44,6 +44,22 @@ pub(super) static KAOMOJI: AliasIndex = AliasIndex {
 };
 impl AliasIndex {
     pub(super) fn search(&self, query: &str, limit: usize) -> Vec<String> {
+        self.lookup(query, limit, false)
+    }
+    pub(super) fn exact(&self, query: &str, limit: usize) -> Vec<String> {
+        self.lookup(query, limit, true)
+    }
+    fn lookup(&self, query: &str, limit: usize, exact: bool) -> Vec<String> {
+        self.ranked(query, exact)
+            .take(limit)
+            .map(|(text, _)| text.to_owned())
+            .collect()
+    }
+    pub(super) fn ranked(
+        &self,
+        query: &str,
+        exact: bool,
+    ) -> impl Iterator<Item = (&'static str, bool)> {
         let bytes = self.bytes;
         let entry_count = number(bytes, 8) as usize;
         let alias_count = number(bytes, 12) as usize;
@@ -53,6 +69,10 @@ impl AliasIndex {
         for i in prefix_range(bytes, rows, alias_count, query) {
             let at = rows + i * 12;
             let score = u8::from(string(number(bytes, at)) != query);
+            if exact && score != 0 {
+                // The exact key sorts before all longer prefix matches.
+                break;
+            }
             let start = number(bytes, at + 4) as usize;
             let count = number(bytes, at + 8) as usize;
             found.extend((start..start + count).map(|i| (score, number(bytes, links + i * 4))));
@@ -61,10 +81,8 @@ impl AliasIndex {
         let mut seen = std::collections::HashSet::new();
         found
             .into_iter()
-            .filter(|&(_, i)| seen.insert(i))
-            .take(limit)
-            .map(|(_, i)| string(number(bytes, 20 + i as usize * 4)).to_owned())
-            .collect()
+            .filter(move |&(_, i)| seen.insert(i))
+            .map(move |(score, i)| (string(number(bytes, 20 + i as usize * 4)), score == 0))
     }
 }
 static NAMES: &[u8] = include_bytes!("../../../../data/expressions-packed/names.index");

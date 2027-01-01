@@ -57,8 +57,9 @@ def compile_language(language: str) -> dict:
         inputs = sorted((DATA / "latin").glob("*.dict")) + [
             DATA / "latin/extra-sources.json",
             DATA / "latin/native-sources.json",
+            DATA / "latin/supplement-en-sources.json",
         ]
-        license = "Apache-2.0 and CC0-1.0; ime-engine/licenses/LatinIME-NOTICE and HPLT-CC0-NOTICE; pinned source receipts in data/latin/extra-sources.json and ime-engine/data/latin/sources.json"
+        license = "See ime-engine/licenses/English-Supplement-NOTICE, LatinIME-NOTICE and HPLT-CC0-NOTICE; pinned source receipts in data/latin/extra-sources.json and ime-engine/data/latin/sources.json"
         frequency = "Original u8 dictionary frequency, max(1); excludes offensive and shortcut-only words; locale-correct Unicode lowercase (Turkish I→ı and İ→i)"
     else:
         inputs = [DATA / "japanese.msgpack", DATA / "japanese-connections.msgpack"]

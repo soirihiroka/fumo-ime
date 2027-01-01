@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -23,8 +25,7 @@ import uniffi.ime_speech.ModelId
 import uniffi.ime_speech.Precision
 import uniffi.ime_speech.use
 
-/** Opt-in SDM845 regression. Requires installed original Tiny and the public WAV.
- * No preferences, model downloads, model removals or accelerator-asset sabotage. */
+/** Opt-in SDM845 regression. Use installed files or the isolated QA test fixture. */
 class SpeechQnnUnsupportedHardwareWorkerTest {
     private data class Run(
         val final: RemoteSpeechSession.Update,
@@ -70,10 +71,12 @@ class SpeechQnnUnsupportedHardwareWorkerTest {
         }
     }
 
-    private fun modelHashes(directory: File): Map<String, String> = listOf(
+    private val modelFiles = listOf(
         "adapter.ort", "cross_kv.ort", "decoder_kv.ort", "encoder.ort",
         "frontend.model.ort", "frontend.weights.ort", "streaming_config.json", "tokenizer.bin",
-    ).associateWith { name ->
+    )
+
+    private fun modelHashes(directory: File): Map<String, String> = modelFiles.associateWith { name ->
         val file = File(directory, name)
         check(file.isFile) { "Install original optimized English Tiny first: $name" }
         file.inputStream().use { input ->
@@ -94,6 +97,41 @@ class SpeechQnnUnsupportedHardwareWorkerTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val modelRoot = File(context.noBackupFilesDir, "speech-models")
         val modelDirectory = File(modelRoot, "moonshine-streaming-tiny")
+        val fixture = InstrumentationRegistry.getArguments().getString("useSpeechFixture") == "true"
+        if (!fixture) {
+            verifyRecognition(context, modelRoot, modelDirectory)
+            return@runBlocking
+        }
+
+        // The non-debuggable QA process cannot be populated with run-as. Stage
+        // only absent inputs and never replace a pre-existing model or recording.
+        check(context.packageName.endsWith(".releasecheck"))
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val created = mutableListOf<File>()
+        fun stage(file: File, name: String = file.name) {
+            if (file.exists()) return
+            assets.open("english-tiny/$name").use { input ->
+                Files.newOutputStream(file.toPath(), StandardOpenOption.CREATE_NEW).use { output ->
+                    created.add(file)
+                    input.copyTo(output)
+                }
+            }
+        }
+        val createdDirectory = modelDirectory.mkdirs()
+        try {
+            modelFiles.forEach { stage(File(modelDirectory, it)) }
+            val recording = "test-${UUID.randomUUID()}.wav"
+            stage(File(context.cacheDir, recording), "speech-reference.wav")
+            verifyRecognition(context, modelRoot, modelDirectory, recording)
+        } finally {
+            created.forEach { file -> check(file.delete() || !file.exists()) }
+            if (createdDirectory) modelDirectory.delete()
+        }
+    }
+
+    private suspend fun verifyRecognition(
+        context: Context, modelRoot: File, modelDirectory: File, recording: String = "speech-reference.wav",
+    ) {
         val preferences = context.getSharedPreferences("speech", Context.MODE_PRIVATE)
         val savedPreferences = preferences.all.toMap()
         val before = withContext(Dispatchers.IO) {
@@ -108,7 +146,7 @@ class SpeechQnnUnsupportedHardwareWorkerTest {
             assertTrue(File(assets, "encoder-b136.onnx").isFile)
             modelHashes(modelDirectory)
         }
-        val audio = speechTestAudio(context)
+        val audio = speechTestAudio(context, recording)
         assertTrue("Use a complete public fixture with progressive speech", audio.size >= 48_000)
         val namespace = "test-${UUID.randomUUID()}"
         val ownedCache = File(context.noBackupFilesDir, "qnn-context/tests/$namespace")

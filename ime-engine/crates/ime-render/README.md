@@ -50,10 +50,13 @@ its displayed action changes to collapse. Native panel scrolling uses AOSP's
 OverScroller spline, independently of the prediction spring.
 
 `ripple.rs` and `android/draw/ripples.rs` use the vendored AOSP patterned shader
-and animation session. The visual control mask and clip chain are applied before
+and a Rust animation session. The visual control mask and clip chain are applied before
 shader drawing. Key effects use the actual painted keycap mask through the shared
 native keycap helper. Source receipts and the exact shader verifier are under
-`assets/aosp-ripple` and `utils/verify_aosp_ripple.py`.
+`assets/aosp-ripple` and `utils/verify_aosp_ripple.py`. Only the verifier
+fetches the three pinned AOSP Java references. It checks their hashes on
+each run and caches them in `ime-engine/target/aosp-ripple`. The Android
+build uses the checked-in SkSL and Rust sources and works offline.
 
 Portable tests cover exact rounded hits, clipped scrolling geometry, stable
 identities, disappearing controls, unchanged-frame reuse, continuous drag,
@@ -67,6 +70,25 @@ query document. Query keys, conversion, cursor movement, clearing and Back never
 pass through the Android host editor. Only a selected emoji creates an ordinary
 host edit token; recents remain in the existing Rust engine store. Android supplies
 panel navigation and localized strings, with no emoji result/state DTOs.
+
+The quick row and the picker share Unicode metadata, variant selection and
+insertion. Search replaces the optional quick row. On tall portrait screens
+`SearchGrid` lays out two rows of emoji in columns above the query. The
+`PanelHorizontal` layer scrolls the result grid while the candidate layer
+scrolls the query decoder’s words and conversions below it. Short screens
+retain one row shared between results and conversions. The backing surface
+reserves enough space for search without expanding the browse tray.
+Android measures the visible keyboard for editor insets and bottom-aligns the
+larger backing surface. This keeps the keys anchored while the toolbar moves
+and avoids replacing the surface during the transition.
+
+The text-face tab uses the same grid, scroll positions and category animation
+as Unicode emoji. Its sections come from `ime-emoji/src/expressions/faces.rs`.
+It groups the existing packed entries by mood and supplements them with
+project-authored text faces. Selection validates the entire string before
+committing it after any composition. It never writes to Unicode emoji history.
+A drag that crosses the movement threshold belongs to the viewport so it
+continues after the originating item is culled.
 
 Control registration is one-to-one between semantic node and stable identity.
 Replacing a provisional registration removes its old hit mask and order entry;

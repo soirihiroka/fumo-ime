@@ -57,6 +57,11 @@ impl Scene {
             PointerEvent::Up { id, x, y, time } => (id, x, y, time, 1),
             PointerEvent::Move { id, x, y, time } => (id, x, y, time, 2),
             PointerEvent::Cancel { id } => {
+                if self.picker_motion.drag == Some(id) {
+                    self.picker_motion.drag = None;
+                    self.picker_motion.hover = None;
+                    return vec![Notification::Dirty];
+                }
                 if self
                     .space_language
                     .as_ref()
@@ -91,6 +96,25 @@ impl Scene {
                 return self.pointer(PointerEvent::Cancel { id }, now);
             }
         };
+        // The popup replaces the grid controls when published. Transfer the
+        // original contact so sliding to a tone works across that frame.
+        if let Some(owner) = self.picker_motion.drag {
+            if owner != id {
+                return Vec::new();
+            }
+            let hit = self.ui_hit(x, y);
+            let choice = hit.filter(|node| (8100..8199).contains(node));
+            self.picker_motion.hover = choice.map(|node| (node - 8100) as usize);
+            if kind == 1 {
+                self.picker_motion.drag = None;
+                self.picker_motion.hover = None;
+                if let Some(node) = choice {
+                    return self.activate(node, false);
+                }
+                // Lifting on the source leaves the menu available for a tap.
+            }
+            return vec![Notification::Dirty];
+        }
         // A held key palette owns its contact above the grid as well. A
         // second finger cannot activate the toolbar underneath its choices.
         if self.touch.popup.is_some() {
@@ -197,7 +221,7 @@ impl Scene {
                 && !self.engine.candidates.is_empty()
                 && !self.modal()
                 && y >= self.frame.toolbar_top
-                && y < self.frame.grid_top
+                && y < self.frame.toolbar_top + self.frame.toolbar_height
                 && x >= self.frame.toolbar_height
                 && x < self.frame.width - self.frame.toolbar_height;
             if node.is_some()
@@ -209,6 +233,7 @@ impl Scene {
                     return Vec::new();
                 }
                 self.scroll_fling = None;
+                self.picker_motion.stop_jump();
                 if let Some(node) = node {
                     self.press_ui_ripple(id, node, x, y, now);
                 }
@@ -240,6 +265,10 @@ impl Scene {
                     time,
                     last_time: time,
                     horizontal,
+                    uses_candidates: horizontal
+                        && !node
+                            .and_then(|id| controls.by_node(id))
+                            .is_some_and(|g| g.layer == crate::ui::ScrollLayer::PanelHorizontal),
                     scrollable,
                     moved: false,
                     long_fired: false,
@@ -301,6 +330,12 @@ impl Scene {
                 gesture.last.1 - y
             };
             if kind == 2 && gesture.moved && gesture.scrollable {
+                // A scroll belongs to the viewport once it crosses touch slop.
+                // The original cell is culled as it leaves the visible grid.
+                if self.content.panel == Panel::Emoji && !self.modal() {
+                    gesture.control = None;
+                    gesture.node = None;
+                }
                 if let Some(drag) = self.resize_drag.filter(|drag| drag.pointer == id) {
                     let scale = drag.update(self.frame.height - y);
                     gesture.last = (x, y);
@@ -312,7 +347,7 @@ impl Scene {
                 let maximum = 8000. * self.config.style.density;
                 gesture.velocity =
                     (gesture.velocity * 0.4 + delta / dt * 0.6).clamp(-maximum, maximum);
-                if gesture.horizontal {
+                if gesture.uses_candidates {
                     self.candidate_scroll =
                         (self.candidate_scroll + delta).clamp(0., self.candidate_limit);
                 } else {
@@ -336,8 +371,8 @@ impl Scene {
                 }
                 if gesture.moved {
                     if gesture.scrollable && self.content.panel != Panel::Resize {
-                        self.scroll_horizontal = gesture.horizontal;
-                        let origin = if gesture.horizontal {
+                        self.scroll_candidates = gesture.uses_candidates;
+                        let origin = if gesture.uses_candidates {
                             self.candidate_scroll
                         } else {
                             self.panel_scroll
@@ -548,13 +583,24 @@ impl Scene {
                     self.candidate_menu = Some(id.clone());
                 }
                 UiCommand::SelectEmoji { text } => {
-                    self.emoji_variants = self
-                        .emoji_picker
-                        .view()
-                        .items
+                    let view = self.emoji_picker.view();
+                    let entries = if self.content.panel == Panel::Emoji {
+                        &view.items
+                    } else {
+                        &self.quick_emoji
+                    };
+                    self.emoji_variants = entries
                         .iter()
                         .find(|e| &e.text == text && e.variants.len() > 1)
                         .cloned();
+                    if self.emoji_variants.is_some() {
+                        self.picker_motion.tones = Spring::new(0., 0.85, 1300.);
+                        self.picker_motion.tones.target = 1.;
+                        if let Some(held) = self.held_ui.take() {
+                            self.ui_ripples.release(held.pointer, self.last_frame);
+                            self.picker_motion.drag = Some(held.pointer);
+                        }
+                    }
                     self.emoji_variant_anchor = Some(Bounds {
                         left: node.left,
                         top: node.top,

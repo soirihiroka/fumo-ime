@@ -51,6 +51,7 @@ import org.furrysoftwarefoundation.fumokeyboard.bridge.NeuralPrediction
 import org.furrysoftwarefoundation.fumokeyboard.bridge.RustIme
 import org.furrysoftwarefoundation.fumokeyboard.bridge.LanguageData
 import org.furrysoftwarefoundation.fumokeyboard.bridge.RustKeyboardView
+import org.furrysoftwarefoundation.fumokeyboard.core.EditorInputKind
 import org.furrysoftwarefoundation.fumokeyboard.core.EditorOperation
 import org.furrysoftwarefoundation.fumokeyboard.core.EditorSession
 import org.furrysoftwarefoundation.fumokeyboard.core.EngineUpdate
@@ -65,6 +66,7 @@ import org.furrysoftwarefoundation.fumokeyboard.core.LetterCase
 import org.furrysoftwarefoundation.fumokeyboard.core.ShiftMode
 import org.furrysoftwarefoundation.fumokeyboard.core.SymbolPage
 import org.furrysoftwarefoundation.fumokeyboard.core.acceptsImage
+import org.furrysoftwarefoundation.fumokeyboard.core.editorInputPolicy
 import org.furrysoftwarefoundation.fumokeyboard.core.supportsImages
 import org.furrysoftwarefoundation.fumokeyboard.data.BackspaceSwipeMode
 import org.furrysoftwarefoundation.fumokeyboard.data.ClipboardHistory
@@ -541,7 +543,12 @@ class FumoInputMethodService : InputMethodService() {
                             value.suggestions,
                             value.personalization,
                             value.autoCorrection,
-                            value.lowercaseSuggestions
+                            lowercaseSuggestions = value.lowercaseSuggestions,
+                            autoCapitalization = value.autoCapitalization,
+                            nextWordSuggestions = value.nextWordSuggestions,
+                            emojiSuggestions = value.emojiSuggestions,
+                            doubleSpacePeriod = value.doubleSpacePeriod,
+                            blockPotentiallyOffensive = value.blockPotentiallyOffensive,
                         )
                         if (value.contactSuggestions &&
                             checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
@@ -1549,8 +1556,14 @@ class FumoInputMethodService : InputMethodService() {
         capsJob = null
     }
 
-    private fun cursorCapsModeNow(inputType: Int, language: InputLanguage): Int {
+    private fun requestedCaps(inputType: Int, language: InputLanguage): Int {
         val requested = automaticCapsRequest(inputType, language, settings.currentKeyboard.locale)
+        // Keep explicit all-caps fields usable when sentence capitalization is disabled.
+        return if (settings.autoCapitalization) requested else requested and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+    }
+
+    private fun cursorCapsModeNow(inputType: Int, language: InputLanguage): Int {
+        val requested = requestedCaps(inputType, language)
         return when {
             requested == 0 -> 0
             requested and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0 -> requested
@@ -1569,7 +1582,7 @@ class FumoInputMethodService : InputMethodService() {
         if (deleteHeld || activeSwipeContacts.isNotEmpty()) return
         if (shiftMode == ShiftMode.CAPS_LOCK || lastShiftPress != 0L) return
         val editor = currentInputEditorInfo ?: return
-        val requested = automaticCapsRequest(editor.inputType, language, settings.currentKeyboard.locale)
+        val requested = requestedCaps(editor.inputType, language)
         if (requested == 0 || requested and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0) {
             applyAutomaticShift(editor.inputType, language, requested)
             return
@@ -1691,6 +1704,8 @@ class FumoInputMethodService : InputMethodService() {
                 darkTheme = if (settings.followSystemTheme) resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES else settings.darkTheme,
                 showEmoji = showEmoji,
                 keyPreview = settings.keyPreview,
+                keyboardKeys = settings.keyboardKeys,
+                personalizedEmoji = settings.personalization && !privateMode,
                 heightScale = settings.heightScale,
                 heightRevision = settings.heightRevision.toULong(),
                 keyEffectStyle = settings.keyEffectStyle,
@@ -1733,9 +1748,21 @@ class FumoInputMethodService : InputMethodService() {
         if (update.operations.isNotEmpty() && predictedSelection != null) {
             expectedSelections.record(predictedSelection.first, predictedSelection.second)
         }
+        // CJK decoders track the composing reading rather than a mirror of
+        // committed editor text. Resolve an idle backspace against the editor
+        // with the same Rust grapheme counter used for swipe deletion.
+        val deletion = update.operations.singleOrNull() as? EditorOperation.DeleteSurrounding
+        val count = if (language != InputLanguage.LATIN && deletion?.before == 1 &&
+            deletion.after == 0 && state.value.composition.text.isEmpty() &&
+            editorInputPolicy(currentInputEditorInfo?.inputType ?: InputType.TYPE_NULL).kind == EditorInputKind.TEXT
+        ) {
+            val before = connection.getTextBeforeCursor(64, 0)?.toString().orEmpty()
+            characterDeletionCount(before, 1u).toInt()
+        } else 0
         connection.beginBatchEdit()
         try {
-            update.operations.forEach { apply(connection, it) }
+            if (count > 1) connection.deleteSurroundingTextInCodePoints(count, 0)
+            else update.operations.forEach { apply(connection, it) }
         } finally {
             connection.endBatchEdit()
         }
@@ -1769,7 +1796,7 @@ class FumoInputMethodService : InputMethodService() {
         inputView?.setContextPredictions(generation,editorCompletions.map { (id, completion) ->
             org.furrysoftwarefoundation.fumokeyboard.core.Candidate(id, completion.text.toString(), annotation="completion")
         })
-        if (!settings.suggestions || privateMode || !isInputViewShown || speechEditor != null ||
+        if (!settings.suggestions || !settings.nextWordSuggestions || privateMode || !isInputViewShown || speechEditor != null ||
             update.composition.text.isNotEmpty() || activeSwipeContacts.isNotEmpty()) return
         val info = currentInputEditorInfo ?: return
         if (!org.furrysoftwarefoundation.fumokeyboard.core.editorInputPolicy(info.inputType).allowsSuggestions ||

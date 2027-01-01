@@ -35,6 +35,8 @@
     <string name="native_edit">Redaguoti</string>
     <string name="native_edit_clip">Redaguoti klipą</string>
     <string name="native_emoji">Jaustukas</string>
+    <string name="native_emoji_categories">Jaustukų kategorijos</string>
+    <string name="native_collapse_categories">Suskleisti kategorijas</string>
     <string name="native_finishing">Baigiama…</string>
     <string name="native_flags">Vėliavos</string>
     <string name="native_food_and_drink">Maistas ir gėrimai</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Išjunkite mainų sritį</string>
     <string name="native_turn_clipboard_on">Įjunkite mainų sritį</string>
     <string name="native_unpin">Atsegti</string>
+    <string name="native_undo_correction">Anuliuoti taisymą</string>
+    <string name="native_auto_correction">Automatinis taisymas</string>
     <string name="native_voice_typing">Rašymas balsu</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d lipdukų</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Dar nėra neseniai naudotų jaustukų</string>
     <string name="native_emoji_search_unavailable">Jaustukų paieška nepasiekiama</string>
     <string name="native_emoji_search_results">Paieškos rezultatai</string>
+    <string name="native_face_kaomoji">Kaomodžiai</string>
+    <string name="native_face_classic">Klasikiniai</string>
+    <string name="native_face_smiling">Šypsena</string>
+    <string name="native_face_love">Meilė</string>
+    <string name="native_face_hugging">Apkabinimai</string>
+    <string name="native_face_flexing">Raumenys</string>
+    <string name="native_face_animals">Gyvūnai</string>
+    <string name="native_face_surprise">Nuostaba</string>
+    <string name="native_face_dancing">Šokiai</string>
+    <string name="native_face_shrug">Gūžtelėjimas</string>
+    <string name="native_face_table_flip">Stalo apvertimas</string>
+    <string name="native_face_disapproval">Nepritarimas</string>
+    <string name="native_face_crying">Verksmas</string>
+    <string name="native_face_nervous">Nerimas</string>
+    <string name="native_face_pointers">Rodymas</string>
+    <string name="native_face_waving">Mojavimas</string>
+    <string name="native_face_angry">Pyktis</string>
+    <string name="native_face_more">Daugiau</string>
 </resources>

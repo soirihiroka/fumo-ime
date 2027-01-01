@@ -35,6 +35,8 @@
     <string name="native_edit">Editați</string>
     <string name="native_edit_clip">Editați clipul</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Categorii de emoji</string>
+    <string name="native_collapse_categories">Restrânge categoriile</string>
     <string name="native_finishing">Se termină...</string>
     <string name="native_flags">Steaguri</string>
     <string name="native_food_and_drink">Mâncare și băutură</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Dezactivează clipboard-ul</string>
     <string name="native_turn_clipboard_on">Activați clipboard</string>
     <string name="native_unpin">Anulați fixarea</string>
+    <string name="native_undo_correction">Anulează corectarea</string>
+    <string name="native_auto_correction">Auto-corecție</string>
     <string name="native_voice_typing">Tastare vocală</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d autocolante</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Nu există încă emojiuri recente</string>
     <string name="native_emoji_search_unavailable">Căutarea emojiurilor nu este disponibilă</string>
     <string name="native_emoji_search_results">Rezultatele căutării</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Clasice</string>
+    <string name="native_face_smiling">Zâmbete</string>
+    <string name="native_face_love">Dragoste</string>
+    <string name="native_face_hugging">Îmbrățișări</string>
+    <string name="native_face_flexing">Mușchi</string>
+    <string name="native_face_animals">Animale</string>
+    <string name="native_face_surprise">Surpriză</string>
+    <string name="native_face_dancing">Dans</string>
+    <string name="native_face_shrug">Ridicat din umeri</string>
+    <string name="native_face_table_flip">Masă răsturnată</string>
+    <string name="native_face_disapproval">Dezaprobare</string>
+    <string name="native_face_crying">Plâns</string>
+    <string name="native_face_nervous">Emoții</string>
+    <string name="native_face_pointers">Indicarea direcției</string>
+    <string name="native_face_waving">Salut</string>
+    <string name="native_face_angry">Furie</string>
+    <string name="native_face_more">Mai multe</string>
 </resources>

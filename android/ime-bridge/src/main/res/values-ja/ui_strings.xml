@@ -35,6 +35,8 @@
     <string name="native_edit">編集</string>
     <string name="native_edit_clip">クリップを編集する</string>
     <string name="native_emoji">絵文字</string>
+    <string name="native_emoji_categories">絵文字のカテゴリ</string>
+    <string name="native_collapse_categories">カテゴリを折りたたむ</string>
     <string name="native_finishing">仕上げ中…</string>
     <string name="native_flags">フラグ</string>
     <string name="native_food_and_drink">飲食</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">クリップボードをオフにする</string>
     <string name="native_turn_clipboard_on">クリップボードをオンにする</string>
     <string name="native_unpin">固定を解除する</string>
+    <string name="native_undo_correction">修正を元に戻す</string>
+    <string name="native_auto_correction">自動修正</string>
     <string name="native_voice_typing">音声入力</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">ステッカー %1$d 枚</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">最近使った絵文字はまだありません</string>
     <string name="native_emoji_search_unavailable">絵文字検索を利用できません</string>
     <string name="native_emoji_search_results">検索結果</string>
+    <string name="native_face_kaomoji">顔文字</string>
+    <string name="native_face_classic">定番</string>
+    <string name="native_face_smiling">笑顔</string>
+    <string name="native_face_love">ラブ</string>
+    <string name="native_face_hugging">ハグ</string>
+    <string name="native_face_flexing">筋肉</string>
+    <string name="native_face_animals">動物</string>
+    <string name="native_face_surprise">驚き</string>
+    <string name="native_face_dancing">ダンス</string>
+    <string name="native_face_shrug">お手上げ</string>
+    <string name="native_face_table_flip">ちゃぶ台返し</string>
+    <string name="native_face_disapproval">不満</string>
+    <string name="native_face_crying">泣く</string>
+    <string name="native_face_nervous">緊張</string>
+    <string name="native_face_pointers">指差し</string>
+    <string name="native_face_waving">手を振る</string>
+    <string name="native_face_angry">怒り</string>
+    <string name="native_face_more">その他</string>
 </resources>

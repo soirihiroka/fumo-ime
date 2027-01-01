@@ -169,6 +169,7 @@ pub enum ScrollLayer {
     #[default]
     Fixed,
     Panel,
+    PanelHorizontal,
     Candidates,
     CandidatesRtl,
 }
@@ -259,6 +260,10 @@ impl ControlFrame {
                 ScrollLayer::Panel => {
                     geometry.transform.translate_y -=
                         (panel - self.panel_scroll) * geometry.transform.scale_y
+                }
+                ScrollLayer::PanelHorizontal => {
+                    geometry.transform.translate_x -=
+                        (panel - self.panel_scroll) * geometry.transform.scale_x
                 }
                 ScrollLayer::Candidates => {
                     geometry.transform.translate_x -=

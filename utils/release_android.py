@@ -1,4 +1,4 @@
-"""Build signed standalone Fumo APKs per ABI and optionally publish to Pages.
+"""Build standalone APKs locally and optionally publish language data to Pages.
 
 Run without --publish to build locally. Signing material lives outside the repo.
 """
@@ -11,7 +11,6 @@ from datetime import datetime, timezone
 import fcntl
 import gzip
 import hashlib
-import html
 import json
 import os
 from pathlib import Path
@@ -21,6 +20,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 import zlib
@@ -618,7 +618,7 @@ def build(version: str) -> Path:
         )
         if not unsigned.is_file():
             raise RuntimeError("Release build did not produce an unsigned APK")
-        apk = output / f"fumo-keyboard-{version}-{code}-{abi}.apk"
+        apk = output / f"fumo-keyboard-{abi}.apk"
         run(
             [
                 str(signer),
@@ -666,7 +666,7 @@ def package_release(
         analyzer = next((sdk_path() / "cmdline-tools").glob("*/bin/apkanalyzer"))
     artifacts, certificates, sums = [], set(), []
     for abi in RELEASE_ABIS:
-        apk = output / f"fumo-keyboard-{version}-{code}-{abi}.apk"
+        apk = output / f"fumo-keyboard-{abi}.apk"
         abis = validate_apk(apk, expected_abis=(abi,))
         verified = run(
             [str(signer), "verify", "--verbose", "--print-certs", str(apk)],
@@ -759,60 +759,15 @@ def prepare_site(release: Path, *, language_packs: Path | None = None) -> Path:
         if digest != artifact["sha256"]:
             raise RuntimeError("APK checksum does not match release.json")
         validate_apk(apk, expected_abis=tuple(artifact.get("abis", RELEASE_ABIS)))
-    if metadata.get("schemaVersion") == 2:
-        language_pack_files(LANGUAGE_CATALOG, language_packs or DIST / "language-data")
-    output = DIST / "pages" / str(metadata["versionCode"])
-    output.mkdir(parents=True, exist_ok=True)
-    for artifact in artifacts:
-        chunks = []
-        folder = (
-            output
-            / "parts"
-            / str(metadata["versionCode"])
-            / artifact.get("abi", "universal")
-        )
-        folder.mkdir(parents=True, exist_ok=True)
-        with (release / artifact["file"]).open("rb") as stream:
-            index = 0
-            while data := stream.read(20 * 1024 * 1024):
-                part = folder / f"{index:03d}.bin"
-                part.write_bytes(data)
-                chunks.append(
-                    {
-                        "path": "/" + part.relative_to(output).as_posix(),
-                        "size": len(data),
-                        "sha256": hashlib.sha256(data).hexdigest(),
-                    }
-                )
-                index += 1
-        artifact["chunks"] = chunks
-    if metadata.get("schemaVersion") == 2:
-        metadata["languagePacks"] = stage_language_data(
-            output, language_packs or DIST / "language-data"
-        )
-    primary = artifacts[0]
-    page = (ROOT / "download/index.html").read_text()
-    replacements = {
-        "VERSION": metadata["version"],
-        "SIZE": f"{primary['size'] / 1024**2:.1f} MiB",
-        "DATE": metadata["builtAt"][:10],
-        "SHA256": primary["sha256"],
-        "FILE": primary["file"],
-        "CODE": str(metadata["versionCode"]),
-        "CERTIFICATE": metadata["certificateSha256"],
-    }
-    for name, value in replacements.items():
-        page = page.replace("{{" + name + "}}", html.escape(value, quote=True))
-    if re.search(r"\{\{[A-Z]+\}\}", page):
-        raise RuntimeError("Unresolved page template placeholder")
-    (output / "index.html").write_text(page)
-    shutil.copyfile(ROOT / "download/icon.svg", output / "icon.svg")
-    (output / "release.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    (output / "SHA256SUMS").write_text(
-        "".join(f"{item['sha256']}  {item['file']}\n" for item in artifacts)
-    )
-    (output / "_worker.js").unlink(missing_ok=True)
-    shutil.copyfile(ROOT / "download/app.js", output / "app.js")
+    # The APKs live on GitHub. Stage only the static site and language data.
+    # Use a fresh tree to exclude stale installers and obsolete download parts.
+    parent = DIST / "pages"
+    parent.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="public-", dir=parent))
+    shutil.copytree(ROOT / "download/site", output, dirs_exist_ok=True)
+    redirects = output / "_redirects"
+    redirects.write_text("/ https://fumo-ime.pages.dev/ 302\n" + redirects.read_text())
+    stage_language_data(output, language_packs or DIST / "language-data")
     return output
 
 
@@ -822,7 +777,7 @@ def main() -> None:
     parser.add_argument(
         "--publish",
         action="store_true",
-        help="Manually upload and deploy to Cloudflare Pages",
+        help="Upload language data and download redirects to the legacy Pages address",
     )
     parser.add_argument(
         "--release",

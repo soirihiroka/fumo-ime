@@ -35,6 +35,8 @@
     <string name="native_edit">Rediģēt</string>
     <string name="native_edit_clip">Rediģēt klipu</string>
     <string name="native_emoji">Emocijzīme</string>
+    <string name="native_emoji_categories">Emocijzīmju kategorijas</string>
+    <string name="native_collapse_categories">Sakļaut kategorijas</string>
     <string name="native_finishing">Notiek pabeigšana…</string>
     <string name="native_flags">Karogi</string>
     <string name="native_food_and_drink">Ēdiens un dzērieni</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Izslēdziet starpliktuvi</string>
     <string name="native_turn_clipboard_on">Ieslēdziet starpliktuvi</string>
     <string name="native_unpin">Atspraust</string>
+    <string name="native_undo_correction">Atsaukt labojumu</string>
+    <string name="native_auto_correction">Automātiskā korekcija</string>
     <string name="native_voice_typing">Rakstīšana ar balsi</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d uzlīmju</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Vēl nav nesen lietotu emocijzīmju</string>
     <string name="native_emoji_search_unavailable">Emocijzīmju meklēšana nav pieejama</string>
     <string name="native_emoji_search_results">Meklēšanas rezultāti</string>
+    <string name="native_face_kaomoji">Kaomodži</string>
+    <string name="native_face_classic">Klasiskie</string>
+    <string name="native_face_smiling">Smaids</string>
+    <string name="native_face_love">Mīlestība</string>
+    <string name="native_face_hugging">Apskāvieni</string>
+    <string name="native_face_flexing">Muskuļi</string>
+    <string name="native_face_animals">Dzīvnieki</string>
+    <string name="native_face_surprise">Pārsteigums</string>
+    <string name="native_face_dancing">Dejas</string>
+    <string name="native_face_shrug">Plecu raustīšana</string>
+    <string name="native_face_table_flip">Galda apgāšana</string>
+    <string name="native_face_disapproval">Neapmierinātība</string>
+    <string name="native_face_crying">Raudāšana</string>
+    <string name="native_face_nervous">Nervozitāte</string>
+    <string name="native_face_pointers">Rādīšana</string>
+    <string name="native_face_waving">Māšana</string>
+    <string name="native_face_angry">Dusmas</string>
+    <string name="native_face_more">Vairāk</string>
 </resources>

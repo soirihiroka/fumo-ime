@@ -25,14 +25,17 @@ Add packages with `uv add --project utils PACKAGE`. Reuse `utils/.venv`; do not
 create temporary environments. Check types with `cd utils` then
 `uvx pyrefly check`.
 
-Dictionary imports use the installed `msgpack` package and write `.msgpack`
-assets directly. The tools download individual AOSP files at pinned revisions
+Python dictionary imports use `msgpack` for serialization. The Rust OpenWnn
+exporter uses `rmp-serde`. The tools download individual AOSP files at pinned revisions
 through `aosp_sources.py`, without cloning repositories.
 `import_latin.py` downloads the seven Latin dictionaries;
 `import_pinyin.py` imports the pinned Pinyin source lexicon;
 `import_openwnn.py` exports Japanese words/POS connections; and
 `extract_openwnn_romaji.py` extracts mappings from the pinned upstream Java table.
-The Japanese dictionary export requires a host C compiler (`cc`).
+The Japanese dictionary export requires Rust, Cargo, libclang for generated
+bindings and a host C compiler for the upstream reader. Run
+`python3 utils/import_openwnn.py --check` to test the exporter and compare
+both outputs to the shipped dictionaries without replacing either file.
 See `../ime-engine/data/README.md` for exact regeneration commands and schemas.
 
 ## UniFFI build tool

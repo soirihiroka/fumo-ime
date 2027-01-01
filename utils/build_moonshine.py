@@ -345,7 +345,7 @@ extern "C" MOONSHINE_EXPORT int32_t fumo_qnn_transcriber_stats(int32_t handle, F
             replace_once(
                 cmake,
                 "set(MOONSHINE_SRC_FILES\n",
-                "set(MOONSHINE_SRC_FILES\n    fumo-qnn.cpp\n    fumo-qnn-encoder.cpp\n    fumo-qnn-cache.cpp\n",
+                "set(MOONSHINE_SRC_FILES\n    fumo-qnn.cpp\n    fumo-qnn-encoder.cpp\n",
             ).encode(),
         )
         for path in NATIVE.glob("fumo-qnn*"):

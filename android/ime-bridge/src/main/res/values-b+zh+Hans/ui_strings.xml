@@ -35,6 +35,8 @@
     <string name="native_edit">编辑</string>
     <string name="native_edit_clip">编辑剪辑</string>
     <string name="native_emoji">表情符号</string>
+    <string name="native_emoji_categories">表情符号类别</string>
+    <string name="native_collapse_categories">收起类别</string>
     <string name="native_finishing">整理中……</string>
     <string name="native_flags">旗帜</string>
     <string name="native_food_and_drink">食物和饮料</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">关闭剪贴板</string>
     <string name="native_turn_clipboard_on">打开剪贴板</string>
     <string name="native_unpin">取消固定</string>
+    <string name="native_undo_correction">撤消更正</string>
+    <string name="native_auto_correction">自动更正</string>
     <string name="native_voice_typing">语音输入</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d 贴</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">尚无最近使用的表情符号</string>
     <string name="native_emoji_search_unavailable">表情符号搜索不可用</string>
     <string name="native_emoji_search_results">搜索结果</string>
+    <string name="native_face_kaomoji">颜文字</string>
+    <string name="native_face_classic">经典</string>
+    <string name="native_face_smiling">微笑</string>
+    <string name="native_face_love">爱心</string>
+    <string name="native_face_hugging">拥抱</string>
+    <string name="native_face_flexing">秀肌肉</string>
+    <string name="native_face_animals">动物</string>
+    <string name="native_face_surprise">惊讶</string>
+    <string name="native_face_dancing">跳舞</string>
+    <string name="native_face_shrug">耸肩</string>
+    <string name="native_face_table_flip">掀桌</string>
+    <string name="native_face_disapproval">不满</string>
+    <string name="native_face_crying">哭泣</string>
+    <string name="native_face_nervous">紧张</string>
+    <string name="native_face_pointers">指向</string>
+    <string name="native_face_waving">挥手</string>
+    <string name="native_face_angry">生气</string>
+    <string name="native_face_more">更多</string>
 </resources>

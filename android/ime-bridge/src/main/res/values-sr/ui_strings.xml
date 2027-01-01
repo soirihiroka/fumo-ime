@@ -35,6 +35,8 @@
     <string name="native_edit">Уреди</string>
     <string name="native_edit_clip">Уреди клип</string>
     <string name="native_emoji">Емоји</string>
+    <string name="native_emoji_categories">Категорије емоџија</string>
+    <string name="native_collapse_categories">Скупи категорије</string>
     <string name="native_finishing">Завршавање…</string>
     <string name="native_flags">Заставе</string>
     <string name="native_food_and_drink">Храна и пиће</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Искључите међуспремник</string>
     <string name="native_turn_clipboard_on">Укључите међуспремник</string>
     <string name="native_unpin">Отквачи</string>
+    <string name="native_undo_correction">Опозови исправку</string>
+    <string name="native_auto_correction">Ауто-исправка</string>
     <string name="native_voice_typing">Куцање гласом</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d стицкерс</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Још нема недавно коришћених емоџија</string>
     <string name="native_emoji_search_unavailable">Претрага емоџија није доступна</string>
     <string name="native_emoji_search_results">Резултати претраге</string>
+    <string name="native_face_kaomoji">Каомоџи</string>
+    <string name="native_face_classic">Класични</string>
+    <string name="native_face_smiling">Осмех</string>
+    <string name="native_face_love">Љубав</string>
+    <string name="native_face_hugging">Загрљаји</string>
+    <string name="native_face_flexing">Мишићи</string>
+    <string name="native_face_animals">Животиње</string>
+    <string name="native_face_surprise">Изненађење</string>
+    <string name="native_face_dancing">Плес</string>
+    <string name="native_face_shrug">Слегање раменима</string>
+    <string name="native_face_table_flip">Превртање стола</string>
+    <string name="native_face_disapproval">Неодобравање</string>
+    <string name="native_face_crying">Плач</string>
+    <string name="native_face_nervous">Нервоза</string>
+    <string name="native_face_pointers">Показивање</string>
+    <string name="native_face_waving">Махање</string>
+    <string name="native_face_angry">Љутња</string>
+    <string name="native_face_more">Још</string>
 </resources>

@@ -12,6 +12,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.furrysoftwarefoundation.fumokeyboard.audio.KeySound
+import org.furrysoftwarefoundation.fumokeyboard.core.KeyboardKeys
+import org.furrysoftwarefoundation.fumokeyboard.core.ShortcutKey
 import org.furrysoftwarefoundation.fumokeyboard.core.InputLanguage
 import org.furrysoftwarefoundation.fumokeyboard.core.KeyEffectStyle
 import org.furrysoftwarefoundation.fumokeyboard.core.SwipeTrailColor
@@ -30,6 +32,11 @@ data class KeyboardSettings(
     val followSystemTheme: Boolean = true,
     val suggestions: Boolean = true,
     val autoCorrection: Boolean = true,
+    val nextWordSuggestions: Boolean = true,
+    val emojiSuggestions: Boolean = true,
+    val autoCapitalization: Boolean = true,
+    val doubleSpacePeriod: Boolean = true,
+    val blockPotentiallyOffensive: Boolean = true,
     val swipeTyping: Boolean = true,
     val backspaceSwipeMode: BackspaceSwipeMode = BackspaceSwipeMode.CHARACTERS,
     val swipeTrailStyle: SwipeTrailStyle = SwipeTrailStyle.GLOW,
@@ -42,6 +49,7 @@ data class KeyboardSettings(
     val personalization: Boolean = true,
     val contactSuggestions: Boolean = false,
     val keyPreview: Boolean = true,
+    val keyboardKeys: KeyboardKeys = KeyboardKeys(),
     val keyEffectStyle: KeyEffectStyle = KeyEffectStyle.HIGHLIGHT,
     val showHitTestBorders: Boolean = false,
     val sound: Boolean = false,
@@ -116,6 +124,11 @@ class KeyboardPreferences(context: Context) {
         followSystemTheme = p[Keys.systemTheme] ?: true,
         suggestions = p[Keys.suggestions] ?: true,
         autoCorrection = p[Keys.autoCorrection] ?: true,
+        nextWordSuggestions = p[Keys.nextWordSuggestions] ?: true,
+        emojiSuggestions = p[Keys.emojiSuggestions] ?: true,
+        autoCapitalization = p[Keys.autoCapitalization] ?: true,
+        doubleSpacePeriod = p[Keys.doubleSpacePeriod] ?: true,
+        blockPotentiallyOffensive = p[Keys.blockPotentiallyOffensive] ?: true,
         swipeTyping = p[Keys.swipeTyping] ?: true,
         backspaceSwipeMode = BackspaceSwipeMode.entries.firstOrNull { it.name == p[Keys.backspaceSwipeMode] }
             ?: BackspaceSwipeMode.CHARACTERS,
@@ -133,6 +146,16 @@ class KeyboardPreferences(context: Context) {
         personalization = p[Keys.personalization] ?: true,
         contactSuggestions = p[Keys.contacts] ?: false,
         keyPreview = p[Keys.preview] ?: true,
+        keyboardKeys = KeyboardKeys(
+            numberRow = p[Keys.numberRow] ?: false,
+            passwordNumberRow = p[Keys.passwordNumberRow] ?: true,
+            shortcut = ShortcutKey.entries.firstOrNull { it.name == p[Keys.shortcut] } ?: ShortcutKey.EMOJI,
+            comma = p[Keys.comma] ?: true,
+            period = p[Keys.period] ?: true,
+            emojiRow = p[Keys.emojiRow] ?: false,
+            symbolsEmojiRow = p[Keys.symbolsEmojiRow] ?: false,
+            emojiScale = p[Keys.emojiScale]?.takeIf { it.isFinite() }?.coerceIn(.75f, 1.35f) ?: 1f,
+        ),
         keyEffectStyle = KeyEffectStyle.entries.firstOrNull { it.name == p[Keys.keyEffectStyle] }
             ?: KeyEffectStyle.HIGHLIGHT,
         showHitTestBorders = p[Keys.hitTestBorders] ?: false,
@@ -160,6 +183,11 @@ class KeyboardPreferences(context: Context) {
         p[Keys.systemTheme] = s.followSystemTheme
         p[Keys.suggestions] = s.suggestions
         p[Keys.autoCorrection] = s.autoCorrection
+        p[Keys.nextWordSuggestions] = s.nextWordSuggestions
+        p[Keys.emojiSuggestions] = s.emojiSuggestions
+        p[Keys.autoCapitalization] = s.autoCapitalization
+        p[Keys.doubleSpacePeriod] = s.doubleSpacePeriod
+        p[Keys.blockPotentiallyOffensive] = s.blockPotentiallyOffensive
         p[Keys.swipeTyping] = s.swipeTyping
         p[Keys.backspaceSwipeMode] = s.backspaceSwipeMode.name
         p[Keys.swipeTrailStyle] = s.swipeTrailStyle.name
@@ -172,6 +200,14 @@ class KeyboardPreferences(context: Context) {
         p[Keys.personalization] = s.personalization
         p[Keys.contacts] = s.contactSuggestions
         p[Keys.preview] = s.keyPreview
+        p[Keys.numberRow] = s.keyboardKeys.numberRow
+        p[Keys.passwordNumberRow] = s.keyboardKeys.passwordNumberRow
+        p[Keys.shortcut] = s.keyboardKeys.shortcut.name
+        p[Keys.comma] = s.keyboardKeys.comma
+        p[Keys.period] = s.keyboardKeys.period
+        p[Keys.emojiRow] = s.keyboardKeys.emojiRow
+        p[Keys.symbolsEmojiRow] = s.keyboardKeys.symbolsEmojiRow
+        p[Keys.emojiScale] = s.keyboardKeys.emojiScale
         p[Keys.keyEffectStyle] = s.keyEffectStyle.name
         p[Keys.hitTestBorders] = s.showHitTestBorders
         p[Keys.sound] = s.sound
@@ -193,6 +229,11 @@ class KeyboardPreferences(context: Context) {
         val systemTheme = booleanPreferencesKey("follow_system_theme")
         val suggestions = booleanPreferencesKey("suggestions")
         val autoCorrection = booleanPreferencesKey("auto_correction")
+        val nextWordSuggestions = booleanPreferencesKey("next_word_suggestions")
+        val emojiSuggestions = booleanPreferencesKey("emoji_suggestions")
+        val autoCapitalization = booleanPreferencesKey("auto_capitalization")
+        val doubleSpacePeriod = booleanPreferencesKey("double_space_period")
+        val blockPotentiallyOffensive = booleanPreferencesKey("block_potentially_offensive")
         val backspaceSwipeMode = stringPreferencesKey("backspace_swipe_mode")
         val swipeTyping = booleanPreferencesKey("two_finger_swipe_typing")
         val swipeTrailStyle = stringPreferencesKey("swipe_trail_style")
@@ -205,6 +246,14 @@ class KeyboardPreferences(context: Context) {
         val personalization = booleanPreferencesKey("personalization")
         val contacts = booleanPreferencesKey("contact_suggestions")
         val preview = booleanPreferencesKey("key_preview")
+        val numberRow = booleanPreferencesKey("number_row")
+        val passwordNumberRow = booleanPreferencesKey("password_number_row")
+        val shortcut = stringPreferencesKey("shortcut_key")
+        val comma = booleanPreferencesKey("comma_key")
+        val period = booleanPreferencesKey("period_key")
+        val emojiRow = booleanPreferencesKey("emoji_row")
+        val symbolsEmojiRow = booleanPreferencesKey("symbols_emoji_row")
+        val emojiScale = floatPreferencesKey("emoji_scale")
         val keyEffectStyle = stringPreferencesKey("key_effect_style")
         val hitTestBorders = booleanPreferencesKey("show_hit_test_borders")
         val sound = booleanPreferencesKey("sound")

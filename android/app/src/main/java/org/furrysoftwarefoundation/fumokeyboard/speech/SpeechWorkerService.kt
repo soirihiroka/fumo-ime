@@ -129,9 +129,11 @@ open class SpeechWorkerService : Service() {
                 val backend = Backend.valueOf(requireNotNull(data.getString("backend")))
                 requestedBackend = backend
                 val cacheNamespace = data.getString("qnnTestCacheNamespace")?.also {
-                    check(applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
+                    val allowTestCache = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 ||
+                        packageName == "org.furrysoftwarefoundation.fumokeyboard.releasecheck"
+                    check(allowTestCache &&
                         it.matches(Regex("test-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))) {
-                        "Isolated QNN test cache requires a debug build and UUID namespace"
+                        "Isolated QNN test cache requires a debug or releaseCheck build and UUID namespace"
                     }
                 }
                 inference.execute {

@@ -933,3 +933,112 @@ fn ortholinear_zhuyin_matches_its_independently_measured_phone_viewport() {
     c.style.screen_height_dp = 411;
     assert!(!compact_zhuyin(&c, 1080.));
 }
+
+#[test]
+fn optional_digits_respect_password_preference_and_keep_symbols_height() {
+    for (locale, arrangement) in [
+        ("en-US", Arrangement::Qwerty),
+        ("de-DE", Arrangement::Qwertz),
+        ("fr-FR", Arrangement::Azerty),
+    ] {
+        let mut c = config();
+        c.request.locale = locale.parse().unwrap();
+        c.request.arrangement = arrangement;
+        let mut scene = Scene::new(c.clone(), 411.);
+        let height = scene.frame.height;
+        assert_eq!(scene.layout.rows.len(), 4);
+        c.style.key_options.number_row = true;
+        scene.configure(c.clone(), 411.);
+        let taller = scene.frame.height;
+        assert!(taller > height);
+        assert_eq!(scene.layout.rows.len(), 5);
+        let digits = &scene.layout.rows[0];
+        assert_eq!(
+            digits.iter().map(|k| k.label.as_str()).collect::<String>(),
+            "1234567890"
+        );
+        assert!(digits[0].alternatives.iter().any(|a| a.label == "½"));
+        assert!(scene.layout.rows[1].iter().all(|k| k.hint.is_empty()));
+        let nodes = scene.key_nodes();
+        let first = nodes.iter().find(|n| n.text == "1").unwrap();
+        assert!((first.top - scene.frame.grid_top).abs() < 0.1);
+        assert!(first.bottom <= nodes.iter().find(|n| n.text == "a").unwrap().top + 0.1);
+        c.request.page = ime_layout::Page::Symbols;
+        scene.configure(c.clone(), 411.);
+        assert_eq!(scene.layout.rows.len(), 4);
+        assert_eq!(scene.frame.height, taller);
+        c.request.page = ime_layout::Page::Letters;
+        c.request.editor = ime_core::EditorKind::Password;
+        c.style.key_options.number_row = false;
+        scene.configure(c.clone(), 411.);
+        assert_eq!(scene.layout.rows.len(), 5);
+        let expected = match arrangement {
+            Arrangement::Azerty => "azertyuiop",
+            Arrangement::Qwertz => "qwertzuiop",
+            _ => "qwertyuiop",
+        };
+        assert_eq!(
+            scene.layout.rows[1]
+                .iter()
+                .map(|k| k.label.as_str())
+                .collect::<String>(),
+            expected
+        );
+        c.style.key_options.password_number_row = false;
+        c.style.key_options.number_row = true;
+        scene.configure(c.clone(), 411.);
+        assert_eq!(scene.layout.rows.len(), 4);
+        c.request.editor = ime_core::EditorKind::Number;
+        scene.configure(c, 411.);
+        assert_eq!(
+            scene
+                .layout
+                .rows
+                .iter()
+                .flatten()
+                .filter(|k| k.label == "1")
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn compact_shortcut_and_punctuation_return_space_to_the_spacebar() {
+    let mut c = config();
+    let base = native_layout(&c, 411.);
+    let original = base.rows.last().unwrap();
+    let sum = |row: &Vec<ime_layout::LayoutKey>| row.iter().map(|k| k.width).sum::<f32>();
+    let space = |row: &Vec<ime_layout::LayoutKey>| {
+        row.iter()
+            .find(|k| k.action == LayoutAction::Input(Action::Space))
+            .unwrap()
+            .width
+    };
+    c.style.key_options.comma = false;
+    c.style.key_options.period = false;
+    for (utility, extra) in [
+        (UtilityKey::Language, 2.),
+        (UtilityKey::Emoji, 2.),
+        (UtilityKey::None, 3.),
+    ] {
+        c.style.key_options.utility = utility;
+        let result = native_layout(&c, 411.);
+        let row = result.rows.last().unwrap();
+        assert_eq!(sum(row), sum(original));
+        assert_eq!(space(row), space(original) + extra);
+        assert_eq!(
+            row.iter().any(|k| k.action == LayoutAction::Language),
+            utility == UtilityKey::Language
+        );
+        assert_eq!(
+            row.iter().any(|k| k.action == LayoutAction::Emoji),
+            utility == UtilityKey::Emoji
+        );
+    }
+    c.request.editor = ime_core::EditorKind::Email;
+    let email = native_layout(&c, 411.);
+    for text in ["@", "."] {
+        assert!(email.rows.last().unwrap().iter().any(|k| k.label == text));
+    }
+}

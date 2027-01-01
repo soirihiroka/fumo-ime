@@ -60,6 +60,10 @@ android {
     androidResources { noCompress += listOf("dict", "pack") }
     sourceSets.getByName("main").assets.srcDir("../../ime-engine/licenses")
     sourceSets.getByName("main").assets.srcDir("../../ime-engine/data/language-packs")
+    if (releaseCheckEnabled && providers.gradleProperty("fumoSpeechFixture").orNull == "true") {
+        // Optional offline test files live only in the instrumentation APK.
+        sourceSets.getByName("androidTest").assets.directories.add("build/speech-fixture")
+    }
     if(releaseCheckEnabled) sourceSets.getByName("releaseCheck").apply {
         // Fixtures are confined to the isolated QA APK. Shipping release keeps
         // its original manifest and source inventory and remains non-debuggable.
@@ -137,6 +141,12 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
+    // The test editor runs in the test APK's own :editor process. Its
+    // classloader cannot see the app's stdlib, which AGP normally deduplicates.
+    val editorRuntime = configurations.detachedConfiguration(
+        create("org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlin.get()}@jar")
+    )
+    androidTestRuntimeOnly(files(editorRuntime))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

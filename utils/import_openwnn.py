@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 from pathlib import Path
 
-import msgpack
 from aosp_sources import download
 
 
-def export(repository: Path) -> None:
+def export(repository: Path, *, check: bool = False) -> None:
     work = repository / "ime-engine/target/dictionary-export"
     work.mkdir(parents=True, exist_ok=True)
     copied = work / "upstream"
@@ -54,31 +54,12 @@ def export(repository: Path) -> None:
     )
     header.write_text("#include <stdint.h>\n" + text)
     reader = dictionary / "engine/ndbdic.c"
+    # Expose the original prefix lookup to the Rust exporter. Its layout
+    # and behavior stay in the pinned reader.
     reader.write_text(
-        reader.read_text()
-        + r"""
-/* Export-only access to compressed reading trie; never part of the runtime. */
-int export_has_prefix(NJ_DIC_HANDLE handle, NJ_CHAR *key, int length) {
-    NJ_SEARCH_CONDITION condition = {0};
-    NJ_SEARCH_LOCATION_SET location = {0};
-    condition.operation = NJ_CUR_OP_FORE;
-    condition.yomi = key;
-    condition.ylen = length;
-    location.loct.handle = handle;
-    return search_node(&condition, &location) > 0;
-}
-int export_alphabet(NJ_DIC_HANDLE handle, NJ_CHAR *output) {
-    int count = YOMI_INDX_CNT(handle) + 1;
-    int size = YOMI_INDX_SIZE(handle);
-    NJ_UINT8 *table = YOMI_INDX_TOP_ADDR(handle);
-    for (int i = 0; i < count; ++i) {
-        NJ_UINT8 *bytes = (NJ_UINT8 *)&output[i];
-        bytes[0] = size == 2 ? table[i * size] : 0;
-        bytes[1] = table[i * size + size - 1];
-    }
-    return count;
-}
-"""
+        reader.read_text().replace(
+            "static NJ_INT16 search_node(", "NJ_INT16 search_node("
+        )
     )
     linked = dictionary / "engine/ndfdic.c"
     linked_text = linked.read_text().replace(
@@ -92,52 +73,27 @@ int export_alphabet(NJ_DIC_HANDLE handle, NJ_CHAR *output) {
         flags=re.DOTALL,
     )
     linked.write_text(linked_text)
-    sources = [str(path) for path in sorted((dictionary / "engine").glob("*.c"))]
-    executable = work / "export"
-    subprocess.run(
-        [
-            "cc",
-            "-O2",
-            f"-I{dictionary / 'include'}",
-            f"-I{dictionary}",
-            str(repository / "utils/openwnn_export.c"),
-            str(copied / "libwnnJpnDic/WnnJpnDic.c"),
-            *sources,
-            "-o",
-            str(executable),
-        ],
-        check=True,
-    )
-    result = subprocess.run(
-        [str(executable)], check=True, capture_output=True, text=True
-    )
-    words: set[tuple[str, str, int, int, int, int]] = set()
-    connections: list[tuple[int, int]] = []
-    for line in result.stdout.splitlines():
-        fields = line.split("\t")
-        if fields[0] == "C":
-            connections.append((int(fields[1]), int(fields[2])))
+    output = work / "output"
+    output.mkdir(exist_ok=True)
+    manifest = repository / "utils/openwnn-export/Cargo.toml"
+    env = {
+        **os.environ,
+        "OPENWNN_SOURCE": str(copied),
+        "CARGO_TARGET_DIR": str(work / "cargo"),
+    }
+    cargo = ["--locked", "--release", "--manifest-path", str(manifest)]
+    if check:
+        subprocess.run(["cargo", "test", *cargo], check=True, env=env)
+    subprocess.run(["cargo", "run", *cargo, "--", str(output)], check=True, env=env)
+    for name in ("japanese.msgpack", "japanese-connections.msgpack"):
+        data = (output / name).read_bytes()
+        target = repository / "ime-engine/data" / name
+        if check:
+            if target.read_bytes() != data:
+                raise ValueError(f"OpenWnn export differs from {name}")
+            print(f"Verified {name} ({len(data)} bytes)")
         else:
-            reading = bytes.fromhex(fields[2]).decode("utf-16-be")
-            word = bytes.fromhex(fields[3]).decode("utf-16-be")
-            words.add(
-                (
-                    reading,
-                    word,
-                    int(fields[1]),
-                    int(fields[4]),
-                    int(fields[5]),
-                    int(fields[6]),
-                )
-            )
-    data = repository / "ime-engine/data"
-    with (data / "japanese.msgpack").open("wb") as output:
-        msgpack.pack(sorted(words), output, use_bin_type=True)
-    with (data / "japanese-connections.msgpack").open("wb") as output:
-        msgpack.pack(connections, output, use_bin_type=True)
-    print(
-        f"Exported {len(words)} dictionary records and {len(connections)} POS connections"
-    )
+            target.write_bytes(data)
 
 
 def main() -> None:
@@ -145,7 +101,13 @@ def main() -> None:
     parser.add_argument(
         "--repository", type=Path, default=Path(__file__).resolve().parent.parent
     )
-    export(parser.parse_args().repository)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Run exporter tests and compare both outputs without rewriting shipped data",
+    )
+    args = parser.parse_args()
+    export(args.repository.resolve(), check=args.check)
 
 
 if __name__ == "__main__":

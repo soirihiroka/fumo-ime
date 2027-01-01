@@ -7,6 +7,8 @@ impl Scene {
         self.ui_ripples.clear();
         self.scroll_fling = None;
         self.held_ui = None;
+        self.picker_motion.drag = None;
+        self.picker_motion.hover = None;
         self.document_gesture = None;
         self.resize_drag = None;
         if let Some(drag) = self.prediction_drag.take() {
@@ -33,6 +35,8 @@ impl Scene {
         self.prediction_drag = None;
         self.resize_drag = None;
         self.held_ui = None;
+        self.picker_motion.drag = None;
+        self.picker_motion.hover = None;
         self.document_gesture = None;
         self.drag_started = false;
         self.space_language = None;
@@ -337,7 +341,7 @@ impl Scene {
             && let Some(fling) = self.scroll_fling
         {
             let (next, running) = fling.position(now);
-            let (position, limit) = if self.scroll_horizontal {
+            let (position, limit) = if self.scroll_candidates {
                 (&mut self.candidate_scroll, self.candidate_limit)
             } else {
                 (&mut self.panel_scroll, self.panel_limit)
@@ -366,31 +370,32 @@ impl Scene {
         }
         let was_visible = self.expanded.value < 0.01;
         active |= self.expanded.advance(dt, scale);
+        // A resting surface has no frame callbacks. Its idle time predates
+        // the new transition and must not consume the entire crossfade.
+        let reveal_dt = if self.undo_reveal.velocity == 0. {
+            dt.min(1. / 60.)
+        } else {
+            dt
+        };
+        active |= self.undo_reveal.advance(reveal_dt, scale);
+        let emphasis_dt = if self.correction_reveal.velocity == 0. {
+            dt.min(1. / 60.)
+        } else {
+            dt
+        };
+        active |= self.correction_reveal.advance(emphasis_dt, scale);
+        for spring in &mut self.inline_emoji_reveal {
+            let step = if spring.velocity == 0. {
+                dt.min(1. / 60.)
+            } else {
+                dt
+            };
+            active |= spring.advance(step, scale);
+        }
         if was_visible != (self.expanded.value < 0.01) {
             self.semantics_epoch += 1;
         }
-        if self.content.panel == Panel::Emoji
-            && !self.emoji_searching()
-            && self.emoji_picker.view().query.is_empty()
-        {
-            let layout = crate::emoji::EmojiLayout::new(
-                self.frame,
-                self.config.style.density,
-                self.config.style.font_scale,
-            );
-            if let Some(section) = layout
-                .sections(&self.emoji_picker.view(), self.config.style.density)
-                .iter()
-                .rev()
-                .find(|section| {
-                    section.heading.top
-                        <= layout.grid.top + self.panel_scroll + 8. * self.config.style.density
-                })
-                && self.emoji_picker.visible_category(&section.category)
-            {
-                self.semantics_epoch += 1;
-            }
-        }
+        active |= self.animate_picker(dt, scale);
         active
     }
 }

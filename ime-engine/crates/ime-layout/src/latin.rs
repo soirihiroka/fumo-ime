@@ -167,13 +167,29 @@ pub fn alphabet_rows(
         return native;
     }
     let locale = request.locale.id.language.as_str();
-    if matches!(locale, "ja" | "zh") || request.editor == EditorKind::Password {
+    // Keep the chosen Latin letter order in password editors while retaining
+    // the shared ASCII fallback for non-Latin layouts.
+    if matches!(locale, "ja" | "zh")
+        || (request.editor == EditorKind::Password
+            && !matches!(
+                request.arrangement,
+                Arrangement::Azerty | Arrangement::Qwertz
+            ))
+    {
         return rows;
     }
     let patterns = match request.arrangement {
         Arrangement::Dvorak => None,
         Arrangement::Azerty => Some(("azertyuiop", "qsdfghjklm", "wxcvbn")),
+        Arrangement::Qwertz if request.editor == EditorKind::Password => {
+            Some(("qwertzuiop", "asdfghjkl", "yxcvbnm"))
+        }
         Arrangement::Qwertz => Some(match locale {
+            // Swiss French and Italian put the accented vowels on the
+            // three keys occupied by umlauts in Swiss German.
+            "fr" | "it" if request.locale.id.region.is_some_and(|r| r.as_str() == "CH") => {
+                ("qwertzuiopè", "asdfghjkléà", "yxcvbnm")
+            }
             "cs" => ("qwertzuiop", "asdfghjklů", "yxcvbnm"),
             "hr" | "sl" | "sr" => ("qwertzuiopšđ", "asdfghjklčćž", "yxcvbnm"),
             _ => ("qwertzuiopü", "asdfghjklöä", "yxcvbnm"),
@@ -269,6 +285,27 @@ pub fn alphabet_rows(
             rows[1].push(apostrophe);
         }
     }
+    if request.locale.id.region.is_some_and(|r| r.as_str() == "CH") {
+        for key in rows.iter_mut().take(2).flatten() {
+            let other = match key.label.to_lowercase().as_str() {
+                "è" => 'ü',
+                "é" => 'ö',
+                "à" => 'ä',
+                "ü" => 'è',
+                "ö" => 'é',
+                "ä" => 'à',
+                _ => continue,
+            };
+            let other = letter(other, request.uppercase, locale);
+            key.alternatives.insert(
+                0,
+                Alternative {
+                    label: other.label,
+                    action: other.action,
+                },
+            );
+        }
+    }
     if locale == "es"
         && let Some(period) = rows
             .last_mut()
@@ -300,19 +337,27 @@ pub fn symbol_rows(request: &LayoutRequest, mut rows: Vec<Vec<LayoutKey>>) -> Ve
                 });
             }
         }
-        if [
-            "es", "fr", "de", "it", "pt", "nl", "fi", "el", "lt", "lv", "sl",
-        ]
-        .contains(&language)
-            && key.label == "$"
-        {
-            let currency = if language == "pt"
-                && request.locale.id.region.is_some_and(|r| r.as_str() == "BR")
-            {
-                "R$"
-            } else {
-                "€"
+        if key.label == "$" {
+            let region = request.locale.id.region.as_ref().map(|r| r.as_str());
+            let currency = match region {
+                Some("GB") => "£",
+                Some("IN") => "₹",
+                Some("PH") => "₱",
+                Some("NG") => "₦",
+                Some("KE") => "KSh",
+                Some("ZA") => "R",
+                Some("CH") => "CHF",
+                Some("EG") => "ج.م",
+                Some("MA") => "د.م.",
+                Some("MD") => "MDL",
+                Some("BR") => "R$",
+                Some(
+                    "ES" | "FR" | "DE" | "IT" | "PT" | "NL" | "FI" | "GR" | "LT" | "LV" | "SI"
+                    | "BE",
+                ) => "€",
+                _ => continue,
             };
+            key.alternatives.retain(|a| a.label != currency);
             key.alternatives.insert(
                 0,
                 Alternative {

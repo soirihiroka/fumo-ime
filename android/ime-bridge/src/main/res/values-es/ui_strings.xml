@@ -35,6 +35,8 @@
     <string name="native_edit">Editar</string>
     <string name="native_edit_clip">Editar clip</string>
     <string name="native_emoji">Emoji</string>
+    <string name="native_emoji_categories">Categorías de emojis</string>
+    <string name="native_collapse_categories">Contraer categorías</string>
     <string name="native_finishing">Terminando…</string>
     <string name="native_flags">Banderas</string>
     <string name="native_food_and_drink">Comida y bebida</string>
@@ -107,6 +109,8 @@
     <string name="native_turn_clipboard_off">Desactiva el portapapeles</string>
     <string name="native_turn_clipboard_on">Activar portapapeles</string>
     <string name="native_unpin">Desanclar</string>
+    <string name="native_undo_correction">Deshacer corrección</string>
+    <string name="native_auto_correction">Autocorrección</string>
     <string name="native_voice_typing">Escritura por voz</string>
     <plurals name="native_sticker_count">
         <item quantity="zero">%1$d pegatinas</item>
@@ -130,4 +134,22 @@
     <string name="native_no_recent_emoji">Aún no hay emojis recientes</string>
     <string name="native_emoji_search_unavailable">Búsqueda de emojis no disponible</string>
     <string name="native_emoji_search_results">Resultados de búsqueda</string>
+    <string name="native_face_kaomoji">Kaomoji</string>
+    <string name="native_face_classic">Clásicos</string>
+    <string name="native_face_smiling">Sonrisas</string>
+    <string name="native_face_love">Amor</string>
+    <string name="native_face_hugging">Abrazos</string>
+    <string name="native_face_flexing">Músculos</string>
+    <string name="native_face_animals">Animales</string>
+    <string name="native_face_surprise">Sorpresa</string>
+    <string name="native_face_dancing">Baile</string>
+    <string name="native_face_shrug">Encogerse de hombros</string>
+    <string name="native_face_table_flip">Volcar la mesa</string>
+    <string name="native_face_disapproval">Desaprobación</string>
+    <string name="native_face_crying">Llanto</string>
+    <string name="native_face_nervous">Nervios</string>
+    <string name="native_face_pointers">Señalar</string>
+    <string name="native_face_waving">Saludos</string>
+    <string name="native_face_angry">Enfado</string>
+    <string name="native_face_more">Más</string>
 </resources>

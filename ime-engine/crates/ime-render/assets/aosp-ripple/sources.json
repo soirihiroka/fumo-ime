@@ -4,17 +4,14 @@
   "sources": [
     {
       "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleShader.java",
-      "file": "ime-engine/crates/ime-render/assets/aosp-ripple/RippleShader.java",
       "sha256": "74a48f7ff4a8de5c2e6960c68bb329afba30b4d20ef0d4da4d2712aee341b931"
     },
     {
       "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleAnimationSession.java",
-      "file": "ime-engine/crates/ime-render/assets/aosp-ripple/RippleAnimationSession.java",
       "sha256": "fa851d59ad7533c852a122f1e205e87e149367778c9dbf0d7eb692264370c6f8"
     },
     {
       "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r4/graphics/java/android/graphics/drawable/RippleDrawable.java",
-      "file": "ime-engine/crates/ime-render/assets/aosp-ripple/RippleDrawable.java",
       "sha256": "aca752d7f8f8914a7f3c0489d697465f2c788af75cd3225ec30ec3ebc8586eca"
     }
   ],

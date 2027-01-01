@@ -164,6 +164,19 @@ enum class OneHandedMode {
     }
 }
 
+enum class ShortcutKey { EMOJI, LANGUAGE, NONE }
+
+data class KeyboardKeys(
+    val numberRow: Boolean = false,
+    val passwordNumberRow: Boolean = true,
+    val shortcut: ShortcutKey = ShortcutKey.EMOJI,
+    val comma: Boolean = true,
+    val period: Boolean = true,
+    val emojiRow: Boolean = false,
+    val symbolsEmojiRow: Boolean = false,
+    val emojiScale: Float = 1f,
+)
+
 data class KeyboardUiState(
     val profile: KeyboardProfile,
     val language: InputLanguage = InputLanguage.LATIN,
@@ -174,6 +187,8 @@ data class KeyboardUiState(
     val darkTheme: Boolean = false,
     val showEmoji: Boolean = false,
     val keyPreview: Boolean = true,
+    val keyboardKeys: KeyboardKeys = KeyboardKeys(),
+    val personalizedEmoji: Boolean = false,
     val keyEffectStyle: KeyEffectStyle = KeyEffectStyle.HIGHLIGHT,
     val swipeTyping: Boolean = true,
     val swipeTrailStyle: SwipeTrailStyle = SwipeTrailStyle.GLOW,
