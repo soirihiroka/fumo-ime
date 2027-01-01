@@ -25,6 +25,7 @@ pub struct FrameLayout {
     pub search_height: f32,
     pub quick_height: f32,
     pub reserved_height: f32,
+    pub browse_height: f32,
 }
 fn one_handed_enabled(config: &SurfaceConfiguration) -> bool {
     config.style.one_handed != OneHanded::Off
@@ -398,6 +399,7 @@ pub fn frame_layout(
             search_height: 0.,
             quick_height: 0.,
             reserved_height: 0.,
+            browse_height: 0.,
         };
     }
     if s.mode == SurfaceMode::ClipboardEditor {
@@ -431,6 +433,7 @@ pub fn frame_layout(
             search_height: 0.,
             quick_height: 0.,
             reserved_height: 0.,
+            browse_height: 0.,
         };
     }
     if s.mode == SurfaceMode::MediaLibrary {
@@ -465,6 +468,7 @@ pub fn frame_layout(
             search_height: 0.,
             quick_height: 0.,
             reserved_height: 0.,
+            browse_height: 0.,
         };
     }
     let landscape = s.screen_width_dp > s.screen_height_dp;
@@ -529,26 +533,47 @@ pub fn frame_layout(
         )
     };
     let inline = if preview { 0. } else { s.inline_height.max(0.) };
-    let search_height = if search && !preview { 44. * d } else { 0. };
+    // On a tall display the picker stacks two result rows above the
+    // query and a separate word/conversion strip just above the keys.
+    let chrome = margin + clause + inline + toolbar + bottom;
+    let available = s.viewport_height - s.status_top;
+    let tall_search = !landscape && !preview && chrome + grid + 164. * d <= available;
+    let search_height = if !search || preview {
+        0.
+    } else if tall_search {
+        164. * d
+    } else {
+        44. * d
+    };
     let quick_height = if !search && emoji_row(config) {
         44. * d
     } else {
         0.
     };
     let height = margin + clause + inline + toolbar + quick_height + search_height + grid + bottom;
-    // The optional rows fit in the portrait tray's existing expansion.
-    // Growing the SurfaceView each time a row appears shifts the old pixels
-    // down for a frame before Android applies the new buffer dimensions.
-    let reserved_height = if !preview && s.viewport_height > 0. {
-        let chrome = margin + clause + inline + toolbar + bottom;
+    // Keep one GPU buffer across keyboard, browse and search transitions.
+    // Search can now be taller than browse. It must not resize the tray,
+    // nor move the keys when the optional number row is toggled.
+    let (browse_height, reserved_height) = if !preview && s.viewport_height > 0. {
         let tray = if landscape {
             0.
         } else {
-            (chrome + baseline + 124. * scale).min(s.viewport_height - s.status_top)
+            (chrome + baseline + 124. * scale).min(available)
         };
-        tray.max(chrome + grid + 44. * d)
+        let browse = tray.max(chrome + grid + 44. * d);
+        let max_grid = if zhuyin {
+            baseline
+        } else {
+            4.8 * row_dp * scale
+        };
+        let reserved = if landscape {
+            browse
+        } else {
+            browse.max((chrome + max_grid + 164. * d).min(available))
+        };
+        (browse, reserved)
     } else {
-        height
+        (height, height)
     };
     let mut tree: TaffyTree<()> = TaffyTree::new();
     tree.disable_rounding();
@@ -657,6 +682,7 @@ pub fn frame_layout(
         search_height,
         quick_height,
         reserved_height,
+        browse_height,
     }
 }
 
@@ -800,7 +826,7 @@ pub(super) fn emoji_browse_frame(
         let s = &config.style;
         let height = if s.screen_width_dp <= s.screen_height_dp {
             frame
-                .reserved_height
+                .browse_height
                 .min(s.viewport_height - s.status_top)
                 .max(frame.height)
         } else {

@@ -60,12 +60,28 @@ impl Scene {
             UiCommand::ClearEmojiSearch => {
                 let searching = self.emoji_searching();
                 self.emoji_picker.clear();
+                self.picker_motion.new_results();
                 if searching {
                     self.emoji_picker.search(&self.config);
                 }
                 self.picker_changed();
                 if searching {
                     notices.push(self.geometry_request());
+                }
+            }
+            UiCommand::SelectEmojiQueryCandidate { id } => {
+                // A delayed accessibility action must never select a host
+                // editor candidate after the private document has closed.
+                if self.emoji_searching()
+                    && self
+                        .emoji_picker
+                        .view()
+                        .update
+                        .candidates
+                        .iter()
+                        .any(|c| c.id == id)
+                {
+                    self.local_input(Action::SelectCandidate { id });
                 }
             }
             UiCommand::SetEmojiCategories { expanded } => {

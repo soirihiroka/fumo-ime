@@ -72,8 +72,12 @@ host edit token; recents remain in the existing Rust engine store. Android suppl
 panel navigation and localized strings, with no emoji result/state DTOs.
 
 The quick row and the picker share Unicode metadata, variant selection and
-insertion. The quick row and search results occupy the same vertical slot.
-The portrait tray reserves space for the optional rows before they appear.
+insertion. Search replaces the optional quick row. On tall portrait screens
+`SearchGrid` lays out two rows of emoji in columns above the query. The
+`PanelHorizontal` layer scrolls the result grid while the candidate layer
+scrolls the query decoder’s words and conversions below it. Short screens
+retain one row shared between results and conversions. The backing surface
+reserves enough space for search without expanding the browse tray.
 Android measures the visible keyboard for editor insets and bottom-aligns the
 larger backing surface. This keeps the keys anchored while the toolbar moves
 and avoids replacing the surface during the transition.

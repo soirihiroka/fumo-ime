@@ -77,8 +77,8 @@ fn emoji_browse_matches_measured_phone_tray_and_keeps_landscape_compact() {
     scene.command(UiCommand::SearchEmoji);
     let search_height = scene.frame.height;
     assert_eq!(scene.buffer_height(), buffer);
-    assert!(search_height < 1350.);
-    assert_eq!(scene.frame.search_height, 121.);
+    assert_eq!(search_height.ceil() - scene.frame.margin, 1284.);
+    assert_eq!(scene.frame.search_height, 451.);
     scene.command(UiCommand::BrowseEmoji);
     assert_eq!(scene.frame.height.ceil() - scene.frame.margin, 1174.);
     assert_eq!(scene.buffer_height(), buffer);
@@ -291,7 +291,10 @@ fn one_gpu_buffer_across_optional_rows_and_picker_pages() {
                 scene.command(UiCommand::SearchEmoji);
                 assert_eq!(scene.buffer_height(), buffer);
                 assert_eq!(scene.frame.quick_height, 0.);
-                assert_eq!(scene.frame.search_height, 121.);
+                assert_eq!(
+                    scene.frame.search_height,
+                    if landscape { 121. } else { 451. }
+                );
                 assert_eq!(scene.layout.rows.len(), 5);
                 scene.command(UiCommand::BrowseEmoji);
                 assert_eq!(scene.buffer_height(), buffer);

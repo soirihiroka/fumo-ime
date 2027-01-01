@@ -123,12 +123,19 @@ impl ExpressionIndex {
 
 /// The picker shares the same precompiled CLDR keywords as word suggestions.
 /// It requests emoji only, so kaomoji never enter the Unicode emoji grid.
-pub(super) fn emoji_matches(query: &str) -> Vec<String> {
+pub(super) fn emoji_matches(query: &str) -> std::collections::HashMap<&'static str, bool> {
     let query = normalize(query);
     if query.is_empty() {
-        return Vec::new();
+        return Default::default();
     }
-    packed::EMOJI.search(&query, usize::MAX)
+    // Keep exact CLDR meanings distinct from longer prefix matches.
+    let mut aliases = std::collections::HashMap::new();
+    for (text, exact) in packed::EMOJI.ranked(&query, false) {
+        // Several language entries may refer to the same glyph. Exact
+        // aliases are ordered first and should survive deduplication.
+        aliases.entry(text).or_insert(exact);
+    }
+    aliases
 }
 
 /// Rank complete meanings separately from prefix search. The picker can

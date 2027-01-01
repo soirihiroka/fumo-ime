@@ -106,6 +106,17 @@ language store for first-install tests. Leave the user's main app intact.
   Repeat at a narrow width and with animations disabled. At normal speed,
   check the first frame after a pause and reverse the row while it opens.
   The highlight should stay legible and moving tabs should ignore touches.
+- Run `emojiSearchScrollsBothRowsAndKeepsSuggestionsPrivate` in portrait
+  with the standard English layout and default emoji size. Search for
+  `heart`, scroll the two-row grid, delete the final letter and tap the
+  suggested word. Confirm that the search text and results update while
+  the keys and host document stay in place. Check `hearts` and select ❤️.
+  Compare the opening transition and result updates at normal speed and
+  with animations disabled. In landscape, check the compact row.
+- Run `emojiQueriesAndSwipeDeletionNeverEditHostAcrossScripts` and
+  `nativeHebrewArabicAndHindiUseRealKeysAndKeepEmojiQueriesPrivate`.
+  Check that conversions stay available during Japanese input and local
+  query edits leave the host text intact.
 - Run `kaomojiTabScrollsCommitsAndReturnsToEmoji`. Select the `:-)` tab.
   Insert a classic face, delete one character and insert a heart and a shrug.
   Check the exact editor contents including the backslash. Swipe the category

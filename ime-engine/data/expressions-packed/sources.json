@@ -74,8 +74,8 @@
     },
     {
       "path": "ime-engine/crates/ime-emoji/src/expressions.rs",
-      "bytes": 20180,
-      "sha256": "d8ad6e03118c77ce7b62a8796dace3a177f350ced003729ff61031794219f41b"
+      "bytes": 20571,
+      "sha256": "8b99810f6ce4a5ee02b65b2e7b1a7d6e41bf829173b736ff63589fbd3fb91ebe"
     },
     {
       "path": "ime-engine/crates/ime-emoji/src/expressions/compile.rs",
@@ -84,8 +84,8 @@
     },
     {
       "path": "ime-engine/crates/ime-emoji/src/expressions/packed.rs",
-      "bytes": 10101,
-      "sha256": "ab548331ee34a4d921b716c8786782e0e2bb1054211985e0192c1780dfe2f0b4"
+      "bytes": 10341,
+      "sha256": "324ecd4b18f7fcd2657639b20d3bd4855fdca4be23a8d74d385ed6507a101166"
     }
   ],
   "counts": {

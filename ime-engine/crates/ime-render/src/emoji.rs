@@ -373,7 +373,10 @@ impl Picker {
         };
         let mut items = Vec::new();
         let mut sections = Vec::new();
-        let categories = if self.view.query.is_empty() {
+        let quick = self.view.searching && self.view.query.is_empty();
+        let categories = if quick {
+            vec!["RECENT"]
+        } else if self.view.query.is_empty() {
             CATEGORIES
                 .iter()
                 .map(|(name, _, _)| *name)
@@ -387,6 +390,11 @@ impl Picker {
                 query: self.view.query.clone(),
             }) {
                 Ok(Response::Emoji(found)) => {
+                    let found = if quick {
+                        ime_emoji::quick_access(found)
+                    } else {
+                        found
+                    };
                     let start = items.len();
                     items.extend(found.into_iter().map(|e| SurfaceEmoji {
                         text: e.text,
@@ -414,16 +422,61 @@ impl Picker {
     }
 }
 
+/// Portrait search scrolls by columns. Words and conversions have a
+/// separate horizontal viewport. Short displays retain the compact strip.
+#[derive(Clone, Copy)]
+pub struct SearchGrid {
+    pub area: ime_layout::Bounds,
+    pub rows: usize,
+    pub width: f32,
+}
+impl SearchGrid {
+    pub fn new(frame: crate::FrameLayout, d: f32, cell_width: f32) -> Self {
+        use ime_layout::Bounds;
+        if frame.search_height > 100. * d {
+            let area = Bounds {
+                left: 8. * d,
+                top: frame.toolbar_top + 10. * d,
+                right: frame.width - 8. * d,
+                bottom: frame.grid_top - 2. * frame.toolbar_height,
+            };
+            Self {
+                area,
+                rows: 2,
+                width: cell_width.clamp(44. * d, 64. * d),
+            }
+        } else {
+            Self {
+                area: Bounds {
+                    left: 0.,
+                    top: frame.search_top,
+                    right: frame.width,
+                    bottom: frame.grid_top,
+                },
+                rows: 1,
+                width: cell_width,
+            }
+        }
+    }
+    pub fn cell(&self, index: usize, offset: f32) -> ime_layout::Bounds {
+        let height = (self.area.bottom - self.area.top) / self.rows as f32;
+        let left = self.area.left + (index / self.rows) as f32 * self.width - offset;
+        let top = self.area.top + (index % self.rows) as f32 * height;
+        ime_layout::Bounds {
+            left,
+            top,
+            right: left + self.width,
+            bottom: top + height,
+        }
+    }
+    pub fn limit(&self, count: usize) -> f32 {
+        (count.div_ceil(self.rows) as f32 * self.width - (self.area.right - self.area.left)).max(0.)
+    }
+}
+
 /// One layout shared by painting, control masks and accessibility. Glyph size
 /// is bounded by cell size, including when Android's text scale is very large.
 #[derive(Clone, Copy)]
-#[cfg_attr(
-    not(target_os = "android"),
-    expect(
-        dead_code,
-        reason = "paint bounds are consumed by the Android renderer"
-    )
-)]
 pub struct EmojiLayout {
     pub header: ime_layout::Bounds,
     pub back: ime_layout::Bounds,
@@ -542,6 +595,21 @@ impl EmojiLayout {
         view: &PickerView,
     ) -> Self {
         let mut layout = Self::new(frame, style);
+        if view.searching {
+            let grid = SearchGrid::new(frame, style.density, layout.cell_width);
+            if grid.rows == 2 {
+                let shift = grid.area.bottom - layout.header.top;
+                for r in [
+                    &mut layout.header,
+                    &mut layout.back,
+                    &mut layout.search,
+                    &mut layout.clear,
+                ] {
+                    r.top += shift;
+                    r.bottom += shift;
+                }
+            }
+        }
         if view.faces {
             let d = style.density.max(0.1);
             let scale = style.font_scale.clamp(0.9, 1.4);

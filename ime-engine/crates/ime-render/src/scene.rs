@@ -238,6 +238,7 @@ pub struct UiGesture {
     pub time: u64,
     pub last_time: u64,
     pub horizontal: bool,
+    pub uses_candidates: bool,
     pub scrollable: bool,
     pub moved: bool,
     pub long_fired: bool,
@@ -390,7 +391,7 @@ pub struct Scene {
     pub candidate_limit: f32,
     pub panel_limit: f32,
     pub scroll_fling: Option<Fling>,
-    pub scroll_horizontal: bool,
+    pub scroll_candidates: bool,
     input_owner: u64,
     next_burst: u64,
     pub swiping: bool,
@@ -571,7 +572,7 @@ impl Scene {
             candidate_limit: 0.,
             panel_limit: 0.,
             scroll_fling: None,
-            scroll_horizontal: false,
+            scroll_candidates: false,
             context_candidates: Vec::new(),
             base_engine: Arc::new(ime_core::Update::default()),
         }
@@ -934,6 +935,7 @@ impl Scene {
         if !self.emoji_searching() {
             return false;
         }
+        let previous = self.emoji_picker.view().items;
         match action {
             LayoutAction::Input(Action::Space) if self.japanese_space_control() => self
                 .emoji_picker
@@ -958,6 +960,9 @@ impl Scene {
             | LayoutAction::CommitSwipeDeletion
             | LayoutAction::CancelSwipeDeletion => return true,
             _ => return false,
+        }
+        if !Arc::ptr_eq(&previous, &self.emoji_picker.view().items) {
+            self.picker_motion.new_results();
         }
         self.picker_changed();
         true

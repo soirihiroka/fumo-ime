@@ -296,6 +296,7 @@ pub enum UiCommand {
     DocumentCut,
     DocumentPaste,
     SetEmojiCategories { expanded: bool },
+    SelectEmojiQueryCandidate { id: String },
 }
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SwipeSummary {

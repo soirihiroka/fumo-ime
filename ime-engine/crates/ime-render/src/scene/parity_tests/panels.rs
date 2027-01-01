@@ -45,6 +45,71 @@ fn emoji_search_preserves_grid_and_adds_only_a_result_strip() {
     assert_eq!(scene.frame.height, original.height);
 }
 #[test]
+fn portrait_search_separates_scrollable_results_from_private_word_choices() {
+    let mut c = config();
+    c.style.viewport_height = 891.;
+    let mut scene = Scene::new(c, 393.);
+    scene
+        .emoji_picker
+        .attach(Arc::new(ime_engine::SharedInputEngine::new(None).unwrap()));
+    scene.content(SurfaceContent {
+        panel: Panel::Emoji,
+        ..Default::default()
+    });
+    scene.command(UiCommand::SearchEmoji);
+    let empty = scene.emoji_picker.view();
+    let layout = crate::emoji::EmojiLayout::for_picker(scene.frame, &scene.config.style, &empty);
+    let grid = crate::emoji::SearchGrid::new(scene.frame, 1., layout.cell_width);
+    assert_eq!(grid.rows, 2);
+    assert_eq!(grid.area.bottom, layout.header.top);
+    assert_eq!(
+        layout.header.bottom,
+        scene.frame.grid_top - scene.frame.toolbar_height
+    );
+    assert_eq!(grid.cell(0, 0.).bottom, grid.cell(1, 0.).top);
+    assert_eq!(grid.cell(0, 0.).right, grid.cell(2, 0.).left);
+    for n in [1, 13, 22, 39] {
+        let last = grid.cell(n - 1, grid.limit(n));
+        assert!(last.right <= grid.area.right + 0.01);
+        assert!(last.bottom <= grid.area.bottom);
+    }
+    assert!(empty.items.len() >= 16 && empty.items.len() < 100);
+    for key in ["h", "e", "a", "r"] {
+        assert!(scene.local_input(Action::text(key)));
+    }
+    let view = scene.emoji_picker.view();
+    assert_eq!(view.query, "hear");
+    assert_eq!(scene.picker_motion.results.value, 0.);
+    assert!(scene.animate_picker(1., 1.));
+    assert!(scene.picker_motion.results.value > 0. && scene.picker_motion.results.value < 0.5);
+    scene.animate_picker(0.016, 0.);
+    assert_eq!(scene.picker_motion.results.value, 1.);
+    let choice = view
+        .update
+        .candidates
+        .iter()
+        .find(|c| c.text != "hear" && !ime_emoji::is_emoji(&c.text))
+        .unwrap_or_else(|| panic!("missing completions {:?}", view.update.candidates));
+    let command = UiCommand::SelectEmojiQueryCandidate {
+        id: choice.id.clone(),
+    };
+    scene.panel_scroll = 80.;
+    scene.candidate_scroll = 20.;
+    let notices = scene.command(command.clone());
+    assert!(notices.iter().all(|n| matches!(n, Notification::Dirty)));
+    assert_eq!(scene.emoji_picker.view().query, choice.text);
+    assert_eq!((scene.panel_scroll, scene.candidate_scroll), (0., 0.));
+    scene.command(UiCommand::BrowseEmoji);
+    scene.content(SurfaceContent::default());
+    assert!(
+        scene
+            .command(command)
+            .iter()
+            .all(|n| matches!(n, Notification::Dirty))
+    );
+}
+
+#[test]
 fn picker_queries_are_native_and_isolated_from_host_and_survive_surface_recovery() {
     let host = Arc::new(ime_engine::SharedInputEngine::new(None).unwrap());
     host.request(ime_engine::Request::Start {

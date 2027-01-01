@@ -6,6 +6,7 @@ use crate::emoji::{CATEGORIES, EmojiLayout};
 #[derive(Clone, Copy)]
 pub struct PickerMotion {
     pub reveal: Spring,
+    pub results: Spring,
     pub categories: Spring,
     pub indicator: Spring,
     pub tones: Spring,
@@ -23,6 +24,7 @@ impl Default for PickerMotion {
     fn default() -> Self {
         Self {
             reveal: Spring::effects(1.),
+            results: Spring::effects(1.),
             categories: Spring::new(0., 1., 1600.),
             indicator: Spring::new(0., 1., 1150.),
             tones: Spring::effects(1.),
@@ -39,7 +41,12 @@ impl Default for PickerMotion {
 }
 
 impl PickerMotion {
+    pub fn new_results(&mut self) {
+        self.results = Spring::new(0., 1., 2400.);
+        self.results.target = 1.;
+    }
     pub fn enter(&mut self) {
+        self.results = Spring::effects(1.);
         self.categories = Spring::new(0., 1., 1600.);
         self.previous_scroll = 0.;
         self.scrollbar = Spring::new(0., 1., 440.);
@@ -97,6 +104,12 @@ impl Scene {
         if old != m.tones.value {
             self.semantics_epoch += 1;
         }
+        let first = if m.results.value == 0. {
+            dt.min(1. / 60.)
+        } else {
+            dt
+        };
+        active |= m.results.advance(first, scale);
         active |= m.quick.advance(dt, scale);
         active |= m.tab.advance(dt, scale);
         if self.content.panel != Panel::Emoji {

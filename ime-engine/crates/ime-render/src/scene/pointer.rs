@@ -265,6 +265,10 @@ impl Scene {
                     time,
                     last_time: time,
                     horizontal,
+                    uses_candidates: horizontal
+                        && !node
+                            .and_then(|id| controls.by_node(id))
+                            .is_some_and(|g| g.layer == crate::ui::ScrollLayer::PanelHorizontal),
                     scrollable,
                     moved: false,
                     long_fired: false,
@@ -343,7 +347,7 @@ impl Scene {
                 let maximum = 8000. * self.config.style.density;
                 gesture.velocity =
                     (gesture.velocity * 0.4 + delta / dt * 0.6).clamp(-maximum, maximum);
-                if gesture.horizontal {
+                if gesture.uses_candidates {
                     self.candidate_scroll =
                         (self.candidate_scroll + delta).clamp(0., self.candidate_limit);
                 } else {
@@ -367,8 +371,8 @@ impl Scene {
                 }
                 if gesture.moved {
                     if gesture.scrollable && self.content.panel != Panel::Resize {
-                        self.scroll_horizontal = gesture.horizontal;
-                        let origin = if gesture.horizontal {
+                        self.scroll_candidates = gesture.uses_candidates;
+                        let origin = if gesture.uses_candidates {
                             self.candidate_scroll
                         } else {
                             self.panel_scroll

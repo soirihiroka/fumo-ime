@@ -341,7 +341,7 @@ impl Scene {
             && let Some(fling) = self.scroll_fling
         {
             let (next, running) = fling.position(now);
-            let (position, limit) = if self.scroll_horizontal {
+            let (position, limit) = if self.scroll_candidates {
                 (&mut self.candidate_scroll, self.candidate_limit)
             } else {
                 (&mut self.panel_scroll, self.panel_limit)

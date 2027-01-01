@@ -20,6 +20,10 @@ impl Scene {
                 self.candidate_scroll = (self.candidate_scroll + self.frame.width * 0.8 * direction)
                     .clamp(0., self.candidate_limit)
             }
+            crate::ui::ScrollLayer::PanelHorizontal => {
+                self.panel_scroll = (self.panel_scroll + self.frame.width * 0.8 * direction)
+                    .clamp(0., self.panel_limit)
+            }
             crate::ui::ScrollLayer::Panel => {
                 self.panel_scroll = (self.panel_scroll + self.frame.grid_height * 0.8 * direction)
                     .clamp(0., self.panel_limit)

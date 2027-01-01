@@ -106,6 +106,23 @@ impl Painter {
             bounds(layout.search)
         };
         canvas.draw_rect(header, &paint(s.colors.background));
+        let collapse = !full_search && scene.picker_motion.categories.target > 0.;
+        let action = if collapse {
+            UiCommand::SetEmojiCategories { expanded: false }
+        } else {
+            UiCommand::SearchEmoji
+        };
+        let search_id = if collapse { 6004 } else { 6000 };
+        let mut field = search;
+        if full_search {
+            field.left = 8. * d;
+        }
+        canvas.draw_round_rect(
+            field,
+            field.height() / 2.,
+            field.height() / 2.,
+            &paint(s.colors.cap),
+        );
         if full_search {
             self.control(
                 canvas,
@@ -127,61 +144,38 @@ impl Painter {
                 nodes,
             );
             let back = bounds(layout.back);
-            let back_cap = Rect::from_xywh(
-                back.center_x() - 17. * d,
-                back.center_y() - 17. * d,
-                34. * d,
-                34. * d,
-            );
-            canvas.draw_round_rect(back_cap, 17. * d, 17. * d, &paint(s.colors.cap));
             self.override_last(
                 nodes,
-                round_mask(back_cap, 17. * d),
+                UiShape::Circle {
+                    center: (back.center_x(), back.center_y()),
+                    radius: 16. * d,
+                },
                 mask(back),
                 s.colors.foreground,
             );
-            // Paint the icon after its circular container.
-            self.icon(
-                canvas,
-                "arrow_back",
-                Rect::from_xywh(
-                    back.center_x() - 12. * d,
-                    back.center_y() - 12. * d,
-                    24. * d,
-                    24. * d,
-                ),
-                s.colors.foreground,
-            );
-        }
-        let collapse = !full_search && scene.picker_motion.categories.target > 0.;
-        let action = if collapse {
-            UiCommand::SetEmojiCategories { expanded: false }
         } else {
-            UiCommand::SearchEmoji
-        };
-        let search_id = if collapse { 6004 } else { 6000 };
-        canvas.draw_round_rect(
-            search,
-            search.height() / 2.,
-            search.height() / 2.,
-            &paint(s.colors.cap),
-        );
-        let icon = Rect::from_xywh(
-            search.left + search.height() / 2. - 10. * d,
-            search.center_y() - 10. * d,
-            20. * d,
-            20. * d,
-        );
-        self.icon(canvas, "search", icon, s.colors.muted);
+            let icon = Rect::from_xywh(
+                search.left + search.height() / 2. - 10. * d,
+                search.center_y() - 10. * d,
+                20. * d,
+                20. * d,
+            );
+            self.icon(canvas, "search", icon, s.colors.muted);
+        }
         let search_end = if full_search {
             bounds(layout.clear).left
         } else {
             search.right
         };
+        let text_left = if full_search {
+            search.left
+        } else {
+            search.left + 40. * d
+        };
         let text_rect = Rect::new(
-            search.left + 40. * d,
+            text_left,
             search.top,
-            (search_end - 8. * d).max(search.left + 40. * d + 1.),
+            (search_end - 8. * d).max(text_left + 1.),
             search.bottom,
         );
         let role = if picker.query.is_empty() {
@@ -320,140 +314,267 @@ impl Painter {
             );
         }
         if picker.searching {
-            let strip = Rect::from_xywh(0., f.search_top, f.width, f.search_height);
-            canvas.draw_rect(strip, &paint(s.colors.background));
-            // Latin composition is ordinary search text, not a conversion menu.
+            let grid = crate::emoji::SearchGrid::new(f, d, layout.cell_width);
             let converting = matches!(s.language.as_str(), "JAPANESE" | "CHINESE" | "KOREAN")
                 && !scene.engine.composition.text.is_empty()
                 && !scene.engine.candidates.is_empty();
-            let count = if converting {
-                scene.engine.candidates.len()
-            } else {
-                picker.items.len()
-            };
-            let sizes = if converting {
-                scene
-                    .engine
-                    .candidates
-                    .iter()
-                    .map(|c| {
-                        (
-                            (self.typing_text_width(
-                                &c.text,
-                                18. * d * s.font_scale,
-                                s.colors.foreground,
-                            ) + 20. * d)
-                                .max(48. * d),
-                            strip.height(),
-                        )
-                    })
-                    .collect::<Vec<_>>()
-            } else {
-                vec![(layout.cell_width, strip.height()); count]
-            };
-            let cells = self.flow(
-                Bounds {
-                    left: 0.,
-                    top: strip.top,
-                    right: f.width,
-                    bottom: strip.bottom,
-                },
-                &sizes,
-                false,
-                0.,
-                0.,
-            );
-            self.candidate_limit = cells.last().map_or(0., |r| (r.right - strip.right).max(0.));
-            canvas.save();
-            canvas.clip_rect(strip, None, true);
-            self.ui_controls.push_clip(mask(strip));
-            self.ui_controls.push_layer(ScrollLayer::Candidates);
-            for (index, cell) in cells.iter().enumerate() {
-                let r = bounds(*cell).with_offset((-scene.candidate_scroll, 0.));
-                if !r.intersects(strip) {
-                    continue;
-                }
-                let (label, text, command) = if converting {
-                    let c = &scene.engine.candidates[index];
-                    (
-                        c.text.as_str(),
-                        c.text.as_str(),
-                        UiCommand::NativeAction {
-                            action: Action::SelectCandidate { id: c.id.clone() },
-                        },
-                    )
-                } else {
-                    let e = &picker.items[index];
-                    (
-                        e.name.as_str(),
-                        e.text.as_str(),
-                        UiCommand::SelectEmoji {
-                            text: e.text.clone(),
-                        },
-                    )
-                };
-                self.typing_label(
-                    canvas,
-                    text,
-                    r,
-                    if converting {
-                        18. * d * s.font_scale.min(1.3)
-                    } else {
-                        layout.glyph_size.min(strip.height() * 0.86)
-                    },
-                    s.colors.foreground,
-                    1,
-                );
-                let mut clipped = r;
-                clipped.intersect(strip);
-                let variants = if converting {
-                    Vec::new()
-                } else {
-                    picker.items[index].variants.clone()
-                };
-                nodes.push((
-                    SemanticNode {
-                        id: 70_000 + index as u32,
-                        label: label.into(),
-                        text: text.into(),
-                        state: String::new(),
-                        left: clipped.left,
-                        top: clipped.top,
-                        right: clipped.right,
-                        bottom: clipped.bottom,
-                        selected: false,
-                        enabled: true,
-                        scrollable: true,
-                        has_long_click: variants.len() > 1,
-                        alternatives: variants,
-                    },
-                    command,
-                ));
-                let key = if converting {
-                    ControlId::named("query-candidate", &scene.engine.candidates[index].id)
-                } else {
-                    ControlId::named("query-emoji", text)
-                };
-                self.register_last(nodes, mask(r), Some(key), s.colors.foreground);
+            if grid.rows == 2 || !converting {
+                self.search_results(canvas, scene, nodes, &grid, layout.glyph_size);
             }
-            if count == 0 {
-                self.label(
-                    canvas,
-                    s.text(if picker.error.is_some() {
-                        "Emoji search unavailable"
-                    } else {
-                        "No matching emoji"
-                    }),
-                    strip,
-                    14. * d * s.font_scale.min(1.3),
-                    s.colors.muted,
-                    1,
-                );
+            if grid.rows == 2 || converting {
+                self.query_words(canvas, scene, nodes, converting);
             }
-            self.ui_controls.pop_layer();
-            self.ui_controls.pop_clip();
-            canvas.restore();
         }
+    }
+
+    fn search_results(
+        &mut self,
+        canvas: &Canvas,
+        scene: &DrawScene,
+        nodes: &mut Vec<(SemanticNode, UiCommand)>,
+        grid: &crate::emoji::SearchGrid,
+        glyph_size: f32,
+    ) {
+        let picker = &scene.emoji;
+        let s = &scene.config.style;
+        let d = s.density;
+        let area = bounds(grid.area);
+        let limit = grid.limit(picker.items.len());
+        let (layer, offset) = if grid.rows == 2 {
+            self.panel_limit = limit;
+            (ScrollLayer::PanelHorizontal, scene.panel_scroll)
+        } else {
+            self.candidate_limit = limit;
+            (ScrollLayer::Candidates, scene.candidate_scroll)
+        };
+        let radius = if grid.rows == 2 { 24. * d } else { 0. };
+        canvas.save();
+        canvas.clip_rrect(
+            skia_safe::RRect::new_rect_xy(area, radius, radius),
+            None,
+            true,
+        );
+        canvas.draw_rect(
+            area,
+            &paint(if grid.rows == 2 {
+                s.colors.cap
+            } else {
+                s.colors.background
+            }),
+        );
+        self.ui_controls.push_clip(round_mask(area, radius));
+        self.ui_controls.push_layer(layer);
+        let first = (offset / grid.width).floor() as usize * grid.rows;
+        let visible = ((area.width() / grid.width).ceil() as usize + 1) * grid.rows;
+        let reveal = scene.picker_motion.results.value;
+        for (index, e) in picker.items.iter().enumerate().skip(first).take(visible) {
+            let r = bounds(grid.cell(index, offset));
+            if !r.intersects(area) {
+                continue;
+            }
+            let size = glyph_size.min(r.height() * 0.86);
+            // Scale cached glyphs inside fixed hit bounds instead of shaping
+            // a different font size on every animation frame.
+            if reveal < 1. {
+                canvas.save();
+                canvas.translate((r.center_x(), r.center_y()));
+                let scale = 0.90 + 0.10 * reveal;
+                canvas.scale((scale, scale));
+                canvas.translate((-r.center_x(), -r.center_y()));
+            }
+            self.typing_label(
+                canvas,
+                &e.text,
+                r,
+                size,
+                alpha(s.colors.foreground, 0.7 + 0.3 * reveal),
+                1,
+            );
+            if reveal < 1. {
+                canvas.restore();
+            }
+            if e.variants.len() > 1 {
+                tone_marker(canvas, r, d, s.colors.muted);
+            }
+            nodes.push((
+                SemanticNode {
+                    id: 70_000 + index as u32,
+                    label: e.name.clone(),
+                    text: e.text.clone(),
+                    state: String::new(),
+                    left: r.left.max(area.left),
+                    right: r.right.min(area.right),
+                    top: r.top,
+                    bottom: r.bottom,
+                    selected: false,
+                    enabled: true,
+                    scrollable: limit > 0.,
+                    has_long_click: e.variants.len() > 1,
+                    alternatives: e.variants.clone(),
+                },
+                UiCommand::SelectEmoji {
+                    text: e.text.clone(),
+                },
+            ));
+            self.register_last(
+                nodes,
+                mask(r),
+                Some(ControlId::named("query-emoji", &e.text)),
+                s.colors.foreground,
+            );
+        }
+        if picker.items.is_empty() {
+            self.label(
+                canvas,
+                s.text(if picker.error.is_some() {
+                    "Emoji search unavailable"
+                } else {
+                    "No matching emoji"
+                }),
+                area,
+                14. * d * s.font_scale.min(1.3),
+                s.colors.muted,
+                1,
+            );
+        }
+        self.ui_controls.pop_layer();
+        self.ui_controls.pop_clip();
+        canvas.restore();
+    }
+
+    fn query_words(
+        &mut self,
+        canvas: &Canvas,
+        scene: &DrawScene,
+        nodes: &mut Vec<(SemanticNode, UiCommand)>,
+        converting: bool,
+    ) {
+        let s = &scene.config.style;
+        let d = s.density;
+        let f = scene.frame;
+        let strip = Rect::new(
+            0.,
+            f.grid_top - f.toolbar_height.min(f.search_height),
+            f.width,
+            f.grid_top,
+        );
+        canvas.draw_rect(strip, &paint(s.colors.background));
+        let words: Vec<_> = scene
+            .engine
+            .candidates
+            .iter()
+            .filter(|c| converting || !ime_emoji::is_emoji(&c.text))
+            .collect();
+        if words.is_empty() {
+            for (i, (label, icon, action)) in [
+                ("ABC", None, UiCommand::ShowKeys),
+                ("Keyboard tools", Some("grid_view"), UiCommand::Tools),
+                ("Settings", Some("settings"), UiCommand::Settings),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let w = strip.width() / 3.;
+                let r = Rect::from_xywh(i as f32 * w, strip.top, w, strip.height());
+                self.control(
+                    canvas,
+                    s,
+                    r,
+                    6100 + i as u32,
+                    s.text(label),
+                    icon,
+                    action,
+                    true,
+                    nodes,
+                );
+            }
+            return;
+        }
+        let size = 18. * d * s.font_scale.min(1.3);
+        let mut sizes = words
+            .iter()
+            .map(|c| {
+                (
+                    (self.typing_text_width(&c.text, size, s.colors.foreground) + 20. * d)
+                        .clamp(48. * d, strip.width().max(48. * d)),
+                    strip.height(),
+                )
+            })
+            .collect::<Vec<_>>();
+        if !converting {
+            crate::scene::balance_suggestions(&mut sizes, strip.width(), false);
+        }
+        let cells = self.flow(
+            Bounds {
+                left: 0.,
+                top: strip.top,
+                right: f.width,
+                bottom: strip.bottom,
+            },
+            &sizes,
+            false,
+            0.,
+            0.,
+        );
+        self.candidate_limit = cells.last().map_or(0., |r| (r.right - strip.right).max(0.));
+        let rtl = ime_core::is_rtl_language(scene.layout.locale.id.language.as_str());
+        canvas.save();
+        canvas.clip_rect(strip, None, true);
+        self.ui_controls.push_clip(mask(strip));
+        self.ui_controls.push_layer(if rtl {
+            ScrollLayer::CandidatesRtl
+        } else {
+            ScrollLayer::Candidates
+        });
+        for (i, (cell, c)) in cells.iter().copied().zip(words).enumerate() {
+            let mut r = bounds(cell).with_offset((-scene.candidate_scroll, 0.));
+            if rtl {
+                r = Rect::new(f.width - r.right, r.top, f.width - r.left, r.bottom);
+            }
+            if !r.intersects(strip) {
+                continue;
+            }
+            if i > 0 {
+                let x = if rtl { r.right } else { r.left };
+                canvas.draw_rect(
+                    Rect::from_xywh(
+                        x,
+                        strip.top + strip.height() * 0.25,
+                        d,
+                        strip.height() * 0.5,
+                    ),
+                    &paint(alpha(s.colors.muted, 0.25)),
+                );
+            }
+            self.typing_label(canvas, &c.text, r, size, s.colors.foreground, 1);
+            nodes.push((
+                SemanticNode {
+                    id: 80_000 + i as u32,
+                    label: c.text.clone(),
+                    text: c.text.clone(),
+                    state: String::new(),
+                    left: r.left.max(strip.left),
+                    right: r.right.min(strip.right),
+                    top: r.top,
+                    bottom: r.bottom,
+                    selected: false,
+                    enabled: true,
+                    scrollable: self.candidate_limit > 0.,
+                    has_long_click: false,
+                    alternatives: Vec::new(),
+                },
+                UiCommand::SelectEmojiQueryCandidate { id: c.id.clone() },
+            ));
+            self.register_last(
+                nodes,
+                mask(r),
+                Some(ControlId::named("query-candidate", &c.id)),
+                s.colors.foreground,
+            );
+        }
+        self.ui_controls.pop_layer();
+        self.ui_controls.pop_clip();
+        canvas.restore();
     }
 
     pub(super) fn emoji(

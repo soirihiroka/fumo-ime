@@ -50,6 +50,16 @@ impl AliasIndex {
         self.lookup(query, limit, true)
     }
     fn lookup(&self, query: &str, limit: usize, exact: bool) -> Vec<String> {
+        self.ranked(query, exact)
+            .take(limit)
+            .map(|(text, _)| text.to_owned())
+            .collect()
+    }
+    pub(super) fn ranked(
+        &self,
+        query: &str,
+        exact: bool,
+    ) -> impl Iterator<Item = (&'static str, bool)> {
         let bytes = self.bytes;
         let entry_count = number(bytes, 8) as usize;
         let alias_count = number(bytes, 12) as usize;
@@ -71,10 +81,8 @@ impl AliasIndex {
         let mut seen = std::collections::HashSet::new();
         found
             .into_iter()
-            .filter(|&(_, i)| seen.insert(i))
-            .take(limit)
-            .map(|(_, i)| string(number(bytes, 20 + i as usize * 4)).to_owned())
-            .collect()
+            .filter(move |&(_, i)| seen.insert(i))
+            .map(move |(score, i)| (string(number(bytes, 20 + i as usize * 4)), score == 0))
     }
 }
 static NAMES: &[u8] = include_bytes!("../../../../data/expressions-packed/names.index");

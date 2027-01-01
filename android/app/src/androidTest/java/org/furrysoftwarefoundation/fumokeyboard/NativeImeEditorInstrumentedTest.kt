@@ -1018,6 +1018,51 @@ class NativeImeEditorInstrumentedTest {
         tap("Back to emoji");tap("Back to keyboard");waitNode("q")
     }
 
+    @Test fun emojiSearchScrollsBothRowsAndKeepsSuggestionsPrivate() {
+        val host = "untouched document "
+        reset(host)
+        val key = bounds(currentNode(waitNode("q")))
+        openEmojiSearch()
+        type("heart")
+        val field = bounds(waitNode("Search emoji"))
+        val first = waitNode("❤️")
+        assertTrue("Search results sit above the query", bounds(first).bottom <= field.top)
+        assertEquals("Search keeps keys in place", key, bounds(currentNode(waitNode("q"))))
+        val words = bounds(waitNode("hearts"))
+        assertTrue(words.top >= field.bottom && words.bottom <= key.top + 1)
+        val results = nodes().filter {
+            it.isScrollable && it.text?.isNotEmpty() == true && bounds(it).bottom <= field.top
+        }
+        assertTrue("Both result rows have accessible cells", results.size >= 12)
+        assertEquals(2, results.map { bounds(it).top }.distinct().size)
+        val y = bounds(first).exactCenterY()
+        val window = imeBounds()
+        swipe(listOf(PointF(window.right - 65*density, y), PointF(window.left + 42*density, y)))
+        await("Swiping the results reveals later columns") { find("❤️") == null }
+        assertEquals(words, bounds(waitNode("hearts")))
+        assertEquals("heart", waitNode("Search emoji").text.toString())
+        val scrolled = nodes().first { it.isScrollable && bounds(it).bottom <= field.top }
+        assertTrue(scrolled.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD))
+        tap("Delete")
+        await("A new query resets horizontal scrolling") {
+            find("Search emoji")?.text?.toString() == "hear" && find("👂") != null
+        }
+        press("heart")
+        await("Word choice only edits the private query") {
+            find("Search emoji")?.text?.toString() == "heart" && find("❤️") != null
+        }
+        assertEquals(host, query().text)
+        tap("Clear emoji search")
+        type("hearts")
+        await("Plural search includes the main glyph") { find("❤️") != null }
+        assertEquals(host, query().text)
+        press("❤️")
+        awaitText(host + "❤️")
+        tap("Back to emoji")
+        tap("Back to keyboard")
+        awaitText(host + "❤️")
+    }
+
     @Test fun emojiQueriesAndSwipeDeletionNeverEditHostAcrossScripts(){
         val host="keep 😀 e\u0301 document";reset(host)
         openEmojiSearch();waitNode("q")

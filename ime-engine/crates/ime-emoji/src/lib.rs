@@ -98,6 +98,32 @@ impl Mutation<Vec<String>> for Remember {
     }
 }
 
+/// English names and shortcodes use singular nouns. Only match a
+/// possible inflection against a complete metadata word, never a prefix
+/// of a localized keyword or the user's text in the host editor.
+fn noun_stems(term: &str) -> Vec<String> {
+    let mut forms = Vec::new();
+    if term.len() < 4 || !term.bytes().all(|c| c.is_ascii_alphabetic()) {
+        return forms;
+    }
+    if let Some(root) = term.strip_suffix("ies") {
+        forms.push(format!("{root}y"));
+    }
+    if let Some(root) = term.strip_suffix("es")
+        && ["s", "x", "z", "ch", "sh"]
+            .iter()
+            .any(|suffix| root.ends_with(suffix))
+    {
+        forms.push(root.into());
+    }
+    if let Some(root) = term.strip_suffix('s')
+        && !root.ends_with('s')
+    {
+        forms.push(root.into());
+    }
+    forms
+}
+
 pub struct EmojiCatalog {
     recents: Store<Vec<String>, Remember>,
 }
@@ -170,24 +196,89 @@ impl EmojiCatalog {
                     })
                     .collect()
             });
-        let aliases: std::collections::HashSet<_> =
-            expressions::emoji_matches(&query).into_iter().collect();
+        let aliases = expressions::emoji_matches(&query);
         let terms: Vec<_> = query.split_whitespace().collect();
-        let mut matches: Vec<_> = SEARCH
+        let Some((last, preceding)) = terms.split_last() else {
+            return Ok(Vec::new());
+        };
+        let stems = noun_stems(last);
+        let singular: Vec<_> = stems
             .iter()
-            .filter(|(e, searchable)| {
-                aliases.contains(e.as_str()) || terms.iter().all(|term| searchable.contains(term))
+            .map(|stem| {
+                let phrase = format!("{}{stem}", query.strip_suffix(last).unwrap_or_default());
+                let code = phrase.replace(' ', "_");
+                (phrase, code)
             })
-            .map(|(e, _)| *e)
             .collect();
-        matches.sort_by_key(|emoji| {
-            !(emoji.as_str() == query
-                || emoji.name() == query
-                || emoji
-                    .shortcodes()
-                    .any(|name| name.replace('_', " ") == query))
+        let shortcode = query.replace(' ', "_");
+        let mut matches = Vec::new();
+        let mut grouped = std::collections::HashSet::new();
+        // SEARCH lists each base before its tones. A long press exposes
+        // variants when the base matches. Explicit tone queries still reach
+        // the individual variants when their unmodified base does not match.
+        for &(emoji, ref searchable) in SEARCH.iter() {
+            let text = emoji.as_str();
+            let alias = aliases.get(text);
+            let word = |term: &str| {
+                searchable.split_whitespace().any(|w| {
+                    w == term || w.trim_matches(|c: char| c.is_ascii_punctuation()) == term
+                })
+            };
+            let inflected = stems
+                .iter()
+                .any(|stem| searchable.contains(stem) && word(stem))
+                && preceding.iter().all(|term| word(term));
+            if alias.is_none() && !inflected && !terms.iter().all(|term| searchable.contains(term))
+            {
+                continue;
+            }
+            let direct = text == query
+                || emoji.name().eq_ignore_ascii_case(&query)
+                || emoji.shortcodes().any(|name| name == shortcode);
+            if !direct && grouped.contains(text) {
+                continue;
+            }
+            if emoji.skin_tone() == Some(emojis::SkinTone::Default)
+                && let Some(variants) = emoji.skin_tones()
+            {
+                grouped.extend(variants.map(|e| e.as_str()));
+            }
+            let whole_words = terms.iter().all(|term| word(term));
+            let priority = if direct {
+                0
+            } else if inflected
+                && singular.iter().any(|(phrase, code)| {
+                    emoji.name().eq_ignore_ascii_case(phrase)
+                        || emoji.shortcodes().any(|name| name == code)
+                })
+            {
+                1
+            } else if whole_words {
+                2
+            } else if inflected {
+                3
+            } else if alias == Some(&true) {
+                4
+            } else if alias.is_some() {
+                5
+            } else {
+                6
+            };
+            matches.push((priority, emoji));
+        }
+        // Favor names led by the requested noun and preserve Unicode's
+        // ordering of related symbols within each group.
+        matches.sort_by_key(|&(priority, emoji)| {
+            let leading = match priority {
+                2 => emoji.name().starts_with(&query),
+                3 => singular
+                    .iter()
+                    .any(|(phrase, _)| emoji.name().starts_with(phrase)),
+                _ => false,
+            };
+            (priority, !leading)
         });
-        Ok(matches.into_iter().map(Emoji::from).collect())
+        Ok(matches.into_iter().map(|(_, e)| Emoji::from(e)).collect())
     }
 
     /// Returns false for non-emoji text; callers must not silently insert it.
@@ -222,6 +313,57 @@ mod tests {
         let hand = catalog.query(Category::People, "thumbs up", false).unwrap();
         assert!(hand.iter().any(|e| e.variants.contains(&"👍🏽".into())));
         assert!(!catalog.select("not an emoji", true).unwrap());
+    }
+
+    #[test]
+    fn search_prioritizes_complete_meanings_and_groups_available_tones() {
+        let mut catalog = EmojiCatalog::new(None).unwrap();
+        let mut search = |q| catalog.query(Category::Recent, q, false).unwrap();
+        let listening = search("hear");
+        let rank = |text| listening.iter().position(|e| e.text == text).unwrap();
+        assert!(rank("👂") < rank("❤️"));
+        let hearts = search("heart");
+        assert_eq!(hearts[0].text, "❤️");
+        assert!(hearts.iter().take(12).any(|e| e.text == "💘"));
+        let hands = search("thumbs up");
+        assert!(hands[0].variants.iter().any(|v| v == "👍🏽"));
+        assert!(!hands.iter().any(|e| e.text == "👍🏽"));
+        assert_eq!(search("👍🏽")[0].text, "👍🏽");
+        assert!(
+            search("thumbs up medium skin tone")
+                .iter()
+                .any(|e| e.text == "👍🏽")
+        );
+    }
+
+    #[test]
+    fn plural_search_finds_singular_unicode_names_without_losing_exact_hits() {
+        let mut catalog = EmojiCatalog::new(None).unwrap();
+        for (query, expected) in [
+            ("hearts", "❤️"),
+            ("red hearts", "❤️"),
+            ("buses", "🚌"),
+            ("foxes", "🦊"),
+            ("butterflies", "🦋"),
+            ("cars", "🚗"),
+        ] {
+            let entries = catalog.query(Category::Recent, query, false).unwrap();
+            assert!(
+                entries.iter().take(14).any(|e| e.text == expected),
+                "{query}"
+            );
+        }
+        assert!(
+            catalog
+                .query(Category::Recent, "flags", false)
+                .unwrap()
+                .len()
+                > 100
+        );
+        assert_eq!(
+            catalog.query(Category::Recent, "dress", false).unwrap()[0].text,
+            "👗"
+        );
     }
 
     #[test]

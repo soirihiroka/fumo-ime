@@ -44,6 +44,12 @@ its app bar, participates; keyboard language/layout selection uses the same flow
   phone, number, decimal, password, and numeric password modes; configurable
   IME actions; and hit-test visualization. Test text is kept only in memory.
 
+In the emoji picker, tap the category icon beside the search field to show
+all categories. The magnifier folds the row away. Tap the field to search.
+On tall screens, swipe horizontally through both rows of results. Tapping
+a word below the field updates the search. Only the emoji you select goes
+into the app. Hold a marked result for tone choices.
+
 The `:-)` tab in the emoji picker opens text faces. Drag the category strip to
 find a group, tap its name to jump to it, or scroll the full grid. A face is
 inserted as literal text. Backspace removes one character at a time. Use the
