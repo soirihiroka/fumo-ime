@@ -68,6 +68,22 @@ outside that graph. Export parity and host timing do not prove Android latency.
 Per-record `key_geometry` arrays in FUTO's normalized key format override the
 fixed layout for independent datasets with varying keyboard geometry.
 
+Run a `FUMOTCN1` fixture from `prepare_tcn_arm.py` through the keyboard's
+Rust ONNX adapter. Supply the runtime library, graph and fixture explicitly.
+
+```sh
+cargo run --manifest-path ime-engine/Cargo.toml --release -p ime-gesture \
+  --features onnx --example ort_trunk -- \
+  models/swipe-research/libonnxruntime.so ime-engine/data/gesture-models/tcn-v1.ort \
+  models/swipe-research/features.bin
+```
+
+The example prints the row number and inference time in microseconds as TSV.
+It checks both coefficient and gate tensors after inference and fails on
+nonfinite results or a maximum absolute error above 0.001. Timings include
+the production adapter's buffer copies and checks. The old C++ benchmark
+timed only the runtime call and used a different optimization setting.
+
 The Rust example's optional `--locale TAG --dictionary PACKED_PATH` supports
 locale-matched baselines and lexicon export. It infers the initial key from the
 observed physical touchdown, never from the expected word, uses private sessions,
