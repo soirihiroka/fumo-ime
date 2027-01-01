@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Linux original-SDK encoder capture/replay diagnostic; no product routing.
 
-Launch with the compiled ort_encoder_replay.cpp shim in LD_PRELOAD and
+Launch with the Rust libencoder_replay.so shim in LD_PRELOAD and
 FUMO_DIAG_ORT pointing at the pinned full ORT1.29 library. All outputs belong
 in ignored working directories. The direct C API avoids Python's implicit polls.
 """

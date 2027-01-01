@@ -28,6 +28,9 @@ UniFFI bindings between them. The [RWKV and ggml sources](android/ime-bridge/src
 are pinned upstream inference dependencies. The [Moonshine adapters](android/ime-bridge/src/main/cpp/moonshine/README.md)
 connect native speech sessions to ONNX Runtime and QNN. Their
 [compiled context cache](ime-engine/crates/ime-qnn-cache/src/lib.rs) lives in Rust.
+The [Linux encoder diagnostic](utils/qnn_probe/encoder-replay/src/lib.rs) also
+uses Rust. The Moonshine integration tests and the external OpenSwipe comparison
+driver directly exercise C++ interfaces.
 Keep the [C client test](ime-engine/tests/c_abi.c) as a check of the public C API.
 
 - [Rust engine and public APIs](ime-engine/README.md)

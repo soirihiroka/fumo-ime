@@ -6,6 +6,7 @@ ime-engine/target/
 .~lock.*#
 utils/uniffi-bindgen/target/
 utils/openwnn-export/target/
+utils/qnn_probe/encoder-replay/target/
 
 # Downloaded local inference checkpoints (verified by the setup utility).
 /models/
