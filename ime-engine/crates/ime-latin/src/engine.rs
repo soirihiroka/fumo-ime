@@ -450,13 +450,13 @@ impl LatinEngine {
         };
         // Context can promote a completion outside the static leading set.
         // Keep these entries in the exact search just like personal words.
-        personalized.extend(context.keys().filter_map(|&id| {
-            self.dictionary
-                .spelling
-                .folded(id)
-                .starts_with(&folded)
-                .then(|| self.dictionary.entry(id).word)
-        }));
+        personalized.extend(
+            context
+                .keys()
+                .copied()
+                .filter(|&id| self.dictionary.spelling.folded(id).starts_with(&folded))
+                .map(|id| self.dictionary.entry(id).word),
+        );
         let matches = self.dictionary.spelling.ranked_search(
             &folded,
             input,
@@ -543,18 +543,19 @@ impl LatinEngine {
             if distance > 2.25 && !completion && !contraction {
                 continue;
             }
-            // The existing search includes every adjacent swap (delete +
-            // insert costs at most two) and every omitted doubled letter.
-            // Score those single typing errors without widening the search.
+            // The existing search includes every adjacent swap and single
+            // insertion/deletion. Distinguish repeat taps in either direction
+            // from a skipped interior key without widening the search.
             let swapped = !completion && adjacent_swap(folded, candidate);
-            let doubled = !completion && distance == 1.0 && missing_double(folded, candidate);
             let bonus = if contraction {
                 4.0
             } else if completion {
                 // Keep the ordering of the precomputed prefix frontiers.
                 if length < 3 { 2.2 } else { 1.9 }
-            } else if swapped || doubled {
+            } else if swapped {
                 distance + 0.25
+            } else if distance == 1.0 {
+                single_key_bonus(folded, candidate)
             } else {
                 0.0
             };
@@ -572,9 +573,12 @@ impl LatinEngine {
                 && (swapped
                     || contraction
                     || (distance <= 1.25 && (length >= 4 || (length == 3 && distance < 1.0))));
-            // Bound the contextual prior so that an exact shortcut and the
-            // user's explicit spelling remain authoritative.
-            let prior = context_prior(context.get(&index).copied().unwrap_or(0));
+            // Keep full context for a single tap error, including a swap.
+            // Decay to half weight for a second edit so distant completions
+            // can still be offered without displacing a close spelling.
+            let mismatch = (distance - bonus - 1.).clamp(0., 1.);
+            let confidence = 1. - 0.5 * mismatch;
+            let prior = confidence * context_prior(context.get(&index).copied().unwrap_or(0));
             values.push(Scored {
                 word: entry.word,
                 score: bonus + entry.frequency as f32 / 80.0 + personal + prior - distance,
@@ -2261,18 +2265,37 @@ fn adjacent_swap(a: &str, b: &str) -> bool {
     false
 }
 
-fn missing_double(typed: &str, candidate: &str) -> bool {
-    let mut chars = typed.chars();
-    let mut other = candidate.chars();
+// Called only for non-completions one edit away. A single missing or extra
+// Unicode scalar changes the UTF-8 byte length in the same direction.
+fn single_key_bonus(typed: &str, candidate: &str) -> f32 {
+    let omitted = candidate.len() > typed.len();
+    let (short, long) = if omitted {
+        (typed, candidate)
+    } else {
+        (candidate, typed)
+    };
+    let mut chars = short.chars();
+    let mut other = long.chars();
     let mut previous = None;
     while let Some(c) = other.next() {
         let rest = chars.as_str();
         if chars.next() != Some(c) {
-            return previous == Some(c) && rest == other.as_str();
+            if rest != other.as_str() {
+                return 0.;
+            }
+            if previous == Some(c) {
+                // Repeated or missed double tap, like an adjacent swap.
+                return 1.25;
+            }
+            if omitted && previous.is_some() && !rest.is_empty() {
+                // Charge the same cost as an adjacent-key substitution.
+                return 0.35;
+            }
+            return 0.;
         }
         previous = Some(c);
     }
-    false
+    0.
 }
 
 fn normalized_similarity(a: &str, b: &str) -> f32 {

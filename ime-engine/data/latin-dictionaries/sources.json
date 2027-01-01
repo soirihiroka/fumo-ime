@@ -98,13 +98,13 @@
         "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/127336e9f29d69607eab55982324b210279ae8c5/java/res/raw/main_en.dict?format=TEXT",
         "context": {
           "path": "ime-engine/data/latin/english-context.tsv",
-          "bytes": 5347180,
-          "sha256": "e863ba824c676b571c514fbd4e37cc1bf9bccfe8a940141f1f847a8d0bbbe83e"
+          "bytes": 6231122,
+          "sha256": "bf6f8e5407f23f3c11659ce66f9d1559fedeb71689bf9c3c707ecb2bdc6849a4"
         },
         "context_provenance": {
           "path": "ime-engine/data/latin/english-context.json",
-          "bytes": 1694,
-          "sha256": "0d378d0e1e4197a5e6eb62a5189f07519c229ce4ce7edf545ed33e7560f9d9d9"
+          "bytes": 2365,
+          "sha256": "144f1648ea632e3035f206677d2a36196b4018f2cb4b097d75f0e4aa345eec29"
         },
         "supplement": {
           "path": "ime-engine/data/latin/supplement_en.dict",
@@ -119,8 +119,8 @@
       },
       "packed": {
         "path": "ime-engine/data/latin-dictionaries/en.bin",
-        "bytes": 16167675,
-        "sha256": "38d56d6742334fed29806d8245b3460855481145e25fd494a4ec69194495593c",
+        "bytes": 16563080,
+        "sha256": "070c7983c5bc5f39e18c1cf48148e6294c7b67754c2fb045929add3313043d21",
         "entry_count": 211719,
         "max_extra": 0,
         "source_metrics": {
@@ -128,8 +128,8 @@
           "offensive": 1370,
           "not_word": 46,
           "shortcuts": 99,
-          "bigrams": 195070,
-          "trigrams": 136997,
+          "bigrams": 212410,
+          "trigrams": 171040,
           "case_pairs": 591,
           "folded_groups": 207340,
           "contraction_groups": 29125,
@@ -345,8 +345,8 @@
             "links": 99
           },
           "bigram_data": {
-            "source_entries": 72352,
-            "links": 332067
+            "source_entries": 84045,
+            "links": 383450
           }
         },
         "sections": {
@@ -412,13 +412,13 @@
           },
           "bigram_fst": {
             "offset": 13658481,
-            "bytes": 559451,
-            "sha256": "f8a1958374629882e81f6224cd91c88af23bda6fc85e147f6a5be3f4d0db4d06"
+            "bytes": 651169,
+            "sha256": "560bd4db0509dc844e7dd922f1b3bc87a0580ce7cfa8861ab077baca0370a8d5"
           },
           "bigram_data": {
-            "offset": 14217932,
-            "bytes": 1949743,
-            "sha256": "e068262af82061def81c5a14679cdeaa76e5522aa9fd08b0fd9cf447bd9b27b4"
+            "offset": 14309650,
+            "bytes": 2253430,
+            "sha256": "db40c8a57d9e31cfd41fce3caa6aeac48a37b3a1c2ec3d6af9b4cbddeac626cf"
           }
         }
       }
@@ -7712,5 +7712,5 @@
       }
     }
   },
-  "total_packed_bytes": 352463384
+  "total_packed_bytes": 352858789
 }

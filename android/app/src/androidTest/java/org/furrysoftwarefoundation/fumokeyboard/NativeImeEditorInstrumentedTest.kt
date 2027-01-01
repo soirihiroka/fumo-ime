@@ -590,14 +590,22 @@ class NativeImeEditorInstrumentedTest {
 
     @Test fun strongestNextWordIsCenteredAndSelectable() {
         mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
-        reset("how ")
-        type("are")
-        tap("Space")
-        awaitText("how are ")
-        val prediction = bounds(waitNode("you"))
-        assertTrue("The best prediction is in the center", prediction.contains(imeBounds().centerX(), prediction.centerY()))
-        tap("you")
-        await("Centered prediction inserts the selected word") { query().text.trimEnd() == "how are you" }
+        for ((first, second, expected) in listOf(
+            Triple("how", "are", "you"),
+            Triple("let", "me", "know"),
+            Triple("talk", "to", "you"),
+            Triple("on", "my", "phone"),
+        )) {
+            reset("$first ")
+            type(second)
+            tap("Space")
+            val prefix = "$first $second "
+            awaitText(prefix)
+            val prediction = bounds(waitNode(expected))
+            assertTrue("Center $expected after $prefix", prediction.contains(imeBounds().centerX(), prediction.centerY()))
+            tap(expected)
+            await("Centered prediction inserts $expected once") { query().text.trimEnd() == prefix + expected }
+        }
     }
 
     @Test fun englishContextAndTypingControlsAreIndependent() {
@@ -853,6 +861,26 @@ class NativeImeEditorInstrumentedTest {
         type("lgbtq")
         tap("LGBTQ")
         awaitText("Elon LGBTQ ")
+    }
+
+    @Test fun englishCorrectsSkippedAndRepeatedTapsWithoutChangingValidDoubles() {
+        configure { it.copy(autoCorrection = true) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        for ((typed, expected) in listOf(
+            "wnts" to "wants", "keybooard" to "keyboard", "keyboarrd" to "keyboard", "letter" to "letter",
+        )) {
+            reset("")
+            type(typed)
+            awaitText(typed)
+            tap("Space")
+            awaitText("$expected ")
+            if (expected != typed) {
+                tap("Delete")
+                awaitText(typed)
+                tap("Space")
+                awaitText("$typed ")
+            }
+        }
     }
 
     @Test fun emojiSlideToToneCommitsOnceAndDeletesAsOneGrapheme() {

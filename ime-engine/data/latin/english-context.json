@@ -7,6 +7,14 @@
   "generator": "utils/import_english_context.py",
   "normalized_sentences": 41513,
   "held_out_predictions": 24478,
+  "dialogue": {
+    "source": "https://huggingface.co/datasets/AIMadeSimpleResearch/simple-everyday-conversations/resolve/7d0fc8907a2fb3031aafa4ffce2076ba104864b7/data/train-00000-of-00001.parquet",
+    "source_card": "https://huggingface.co/datasets/AIMadeSimpleResearch/simple-everyday-conversations/blob/7d0fc8907a2fb3031aafa4ffce2076ba104864b7/README.md",
+    "sha256": "9ab227b784e6ef79f8560efbd214aaa7c6973c9746c1ab9a58ccc0f46d9abbb7",
+    "license": "Apache-2.0",
+    "conversations": 13995,
+    "policy": "Training split only. One vote per conversation after message deduplication and holdout. At least 4 votes, weighted by min(16, 1 + floor(sqrt(n / 4)))."
+  },
   "common_voice": {
     "root": "https://raw.githubusercontent.com/common-voice/common-voice/1617e7b20ac5c8a45b22326bf7e4f7956967cd1a/server/data/en/",
     "files": {
@@ -30,6 +38,6 @@
   },
   "case_policy": "Pair target retains case with at least 5 training sentences and 90% agreement. Preserve both forms with 90% pair support excluding initial capitals.",
   "output": "english-context.tsv",
-  "output_sha256": "e863ba824c676b571c514fbd4e37cc1bf9bccfe8a940141f1f847a8d0bbbe83e",
-  "links_before_dictionary_lookup": 336089
+  "output_sha256": "bf6f8e5407f23f3c11659ce66f9d1559fedeb71689bf9c3c707ecb2bdc6849a4",
+  "links_before_dictionary_lookup": 388194
 }

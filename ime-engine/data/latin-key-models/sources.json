@@ -168,8 +168,8 @@
     },
     {
       "path": "ime-engine/crates/ime-latin/src/engine.rs",
-      "bytes": 95296,
-      "sha256": "c25139e409c3bd64efacddaf25cffdaf59aa80b0e87ae32e29e36bf8aa34bb35"
+      "bytes": 96177,
+      "sha256": "382beace190e69a4e4bc89418a09629afc5a25b5a21b07ff77e89ae35342844b"
     },
     {
       "path": "ime-engine/crates/ime-prediction/src/lib.rs",

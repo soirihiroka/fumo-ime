@@ -666,6 +666,42 @@ fn indexed_ranking_preserves_scores_order_and_personalization() {
 }
 
 #[test]
+fn single_key_costs_distinguish_repeats_omissions_and_substitutions() {
+    assert_eq!(single_key_bonus("helo", "hello"), 1.25);
+    assert_eq!(single_key_bonus("heello", "hello"), 1.25);
+    assert_eq!(single_key_bonus("caféé", "café"), 1.25);
+    assert_eq!(single_key_bonus("wnts", "wants"), 0.35);
+    assert_eq!(single_key_bonus("caf", "café"), 0.);
+    assert_eq!(single_key_bonus("ello", "hello"), 0.);
+    assert_eq!(single_key_bonus("café", "cafe"), 0.);
+    assert_eq!(single_key_bonus("helxo", "hello"), 0.);
+    assert_eq!(single_key_bonus("mrchen", "märchen"), 0.35);
+}
+
+#[test]
+fn single_tap_corrections_preserve_complete_words() {
+    for (typed, expected) in [
+        ("wnts", "wants"),
+        ("keybooard", "keyboard"),
+        ("keyboarrd", "keyboard"),
+        ("Grok", "Grok"),
+        ("letter", "letter"),
+    ] {
+        let mut engine = engine();
+        engine.start(Session::default());
+        engine.process(Action::text(typed));
+        let update = engine.process(Action::Space);
+        assert!(
+            update.operations.contains(&Operation::Commit {
+                text: expected.into()
+            }),
+            "{typed}: {:?}",
+            update.operations
+        );
+    }
+}
+
+#[test]
 fn typing_uses_full_dictionary_for_completion_and_correction() {
     let mut engine = engine();
     engine.start(Session::default());
@@ -923,6 +959,47 @@ fn english_predictions_use_context_and_preserve_persisted_preferences() {
 }
 
 #[test]
+fn conversational_predictions_follow_the_full_history() {
+    let mut engine = engine();
+    engine.settings.personalized_suggestions = false;
+    engine.start(Session::default());
+    for (prefix, expected) in [
+        ("let me ", "know"),
+        ("talk to ", "you"),
+        ("on my ", "phone"),
+    ] {
+        engine.context_before = prefix.into();
+        let candidates = engine.predictions();
+        assert_eq!(candidates[0].word, expected, "{prefix}");
+        assert!(candidates.iter().all(|item| !item.appropriate));
+        let last = prefix.split_whitespace().last().unwrap();
+        engine.context_before = format!("{last} ");
+        let single = engine.predictions()[0].word.clone();
+        engine.context_before = prefix.replacen(' ', "\n", 1);
+        assert_eq!(engine.predictions()[0].word, single);
+    }
+}
+
+// Use one immutable packed dictionary for the whole audit process, just as
+// the bundled engine does. Ordinary tests always exercise the actual bundle.
+fn english_audit_engine() -> LatinEngine {
+    let Some(path) = std::env::var_os("FUMO_AUDIT_ENGLISH_PACK") else {
+        return engine();
+    };
+    static PACK: OnceLock<Vec<u8>> = OnceLock::new();
+    let data = PACK.get_or_init(|| {
+        eprintln!("Auditing English dictionary {path:?}");
+        std::fs::read(path).expect("read previous English pack")
+    });
+    LatinEngine::with_dictionary(
+        Arc::new(LatinDictionary::from_packed(data, "en")),
+        &icu_locale_core::locale!("en-US"),
+        None,
+        false,
+    )
+}
+
+#[test]
 #[ignore = "Run utils/import_english_context.py to populate the held-out split"]
 fn english_held_out_predictions_improve_on_unigram_fallback() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/vocab");
@@ -945,7 +1022,7 @@ fn english_held_out_common_voice_predictions() {
 
 fn prediction_audit(path: &std::path::Path) {
     let rows = std::fs::read_to_string(path).unwrap();
-    let mut engine = engine();
+    let mut engine = english_audit_engine();
     engine.settings.personalized_suggestions = false;
     engine.settings.candidate_count = 3;
     engine.start(Session::default());
@@ -972,8 +1049,8 @@ fn prediction_audit(path: &std::path::Path) {
         path.file_name().unwrap().to_string_lossy(),
         rows.lines().count()
     );
-    for i in 0..2 {
-        assert!(counts[1][i] > counts[0][i]);
+    for (contextual, unigram) in counts[1].into_iter().zip(counts[0]) {
+        assert!(contextual > unigram);
     }
 }
 
@@ -985,7 +1062,7 @@ fn english_held_out_capitalization() {
         "/../../target/vocab/english-case-held-out.tsv"
     ))
     .unwrap();
-    let mut engine = engine();
+    let mut engine = english_audit_engine();
     engine.settings.personalized_suggestions = false;
     engine.settings.emoji_suggestions = false;
     let mut needed = 0;
@@ -1032,7 +1109,7 @@ fn english_held_out_correctly_typed_words() {
         "/../../target/vocab/english-case-held-out.tsv"
     ))
     .unwrap();
-    let mut engine = engine();
+    let mut engine = english_audit_engine();
     engine.settings.personalized_suggestions = false;
     engine.settings.emoji_suggestions = false;
     let mut changes = [0usize; 3];
@@ -1089,7 +1166,7 @@ fn english_held_out_missing_spaces() {
         "/../../target/vocab/english-held-out.tsv"
     ))
     .unwrap();
-    let mut engine = engine();
+    let mut engine = english_audit_engine();
     engine.settings.personalized_suggestions = false;
     let mut trials = 0;
     let mut correct = 0;
@@ -1128,16 +1205,33 @@ fn english_held_out_missing_spaces() {
 #[test]
 #[ignore = "Run utils/import_english_context.py to populate the held-out split"]
 fn english_held_out_contextual_typo_audit() {
+    typo_audit(false);
+}
+
+#[test]
+#[ignore = "Run utils/import_english_context.py to populate the held-out split"]
+fn english_held_out_adjacent_and_extra_key_audit() {
+    typo_audit(true);
+}
+
+fn typo_audit(tap_errors: bool) {
     let rows = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../target/vocab/english-held-out.tsv"
     ))
     .unwrap();
-    let mut engine = engine();
+    let mut engine = english_audit_engine();
     engine.settings.personalized_suggestions = false;
     engine.start(Session::default());
+    // Exercise the actual editor path separately. It retains the literal
+    // and may surface a case variant before a ranked correction.
+    let mut editor = english_audit_engine();
+    editor.settings.personalized_suggestions = false;
+    editor.settings.emoji_suggestions = false;
+    let mut commits = [0usize; 3];
     let mut results = [[0usize; 3]; 2];
     let mut trials = 0;
+    let verbose = std::env::var_os("FUMO_AUDIT_TYPOS").is_some();
     for (i, row) in rows.lines().enumerate() {
         let (history, target) = row.split_once('\t').unwrap();
         if target.len() < 4 || !target.bytes().all(|b| b.is_ascii_lowercase()) {
@@ -1147,7 +1241,20 @@ fn english_held_out_contextual_typo_audit() {
         // Include ambiguous edits that yield another valid word.
         let mut bytes = target.as_bytes().to_vec();
         let position = (i / 2) % (bytes.len() - 1);
-        if i % 2 == 0 {
+        if tap_errors {
+            let at = (i / 2) % bytes.len();
+            if i % 2 == 0 {
+                // Alternate left and right neighbours, moving inward at the edges.
+                let (row, key) = [b"qwertyuiop".as_slice(), b"asdfghjkl", b"zxcvbnm"]
+                    .into_iter()
+                    .find_map(|row| row.iter().position(|c| *c == bytes[at]).map(|j| (row, j)))
+                    .unwrap();
+                let left = key + 1 == row.len() || (key > 0 && i % 4 == 0);
+                bytes[at] = row[if left { key - 1 } else { key + 1 }];
+            } else {
+                bytes.insert(at, bytes[at]);
+            }
+        } else if i % 2 == 0 {
             bytes.swap(position, position + 1);
         } else {
             bytes.remove(position);
@@ -1156,11 +1263,47 @@ fn english_held_out_contextual_typo_audit() {
         if typo == target {
             continue;
         }
+        editor.start(Session {
+            surrounding_before: format!("{history} "),
+            ..Default::default()
+        });
+        let update = editor.process(Action::text(&typo));
+        let highlighted = update.candidates.iter().find(|c| c.is_correction);
+        let expected = highlighted.map_or(typo.as_str(), |c| c.text.as_str());
+        let committed = editor.process(Action::Space);
+        let actual = committed.operations.iter().find_map(|op| match op {
+            Operation::Commit { text } => Some(text.as_str()),
+            _ => None,
+        });
+        assert_eq!(
+            actual,
+            Some(expected),
+            "preview disagrees with Space for {typo}"
+        );
+        let outcome = if expected.eq_ignore_ascii_case(target) {
+            0
+        } else if expected == typo {
+            2
+        } else {
+            1
+        };
+        commits[outcome] += 1;
         engine.composing.set(typo.clone());
         let points = vec![(-1, -1); typo.len()];
         for (counts, context) in results.iter_mut().zip(["", history]) {
             engine.context_before = format!("{context} ");
             let ranked = engine.rank(&typo, &points, 3);
+            if verbose && !context.is_empty() {
+                let applied = engine.should_correct(ranked.first());
+                let choices = ranked
+                    .iter()
+                    .map(|r| (&r.word, r.score, r.appropriate))
+                    .collect::<Vec<_>>();
+                eprintln!(
+                    "TYPO\t{context}\t{typo}\t{target}\t{applied}\t{}",
+                    serde_json::to_string(&choices).unwrap()
+                );
+            }
             if engine.should_correct(ranked.first()) {
                 if ranked[0].word.eq_ignore_ascii_case(target) {
                     counts[0] += 1;
@@ -1174,9 +1317,17 @@ fn english_held_out_contextual_typo_audit() {
         }
         trials += 1;
     }
+    let kind = if tap_errors {
+        "adjacent/extra"
+    } else {
+        "swap/omission"
+    };
     eprintln!(
-        "{trials} typos, [correct replacements, wrong replacements, top three] unigram and contextual: {results:?}"
+        "{trials} {kind} typos, [correct replacements, wrong replacements, top three] unigram and contextual: {results:?}"
     );
+    eprintln!("{kind} Space commits [correct, wrong, unchanged]: {commits:?}");
+    assert_eq!(commits.iter().sum::<usize>(), trials);
+    assert!(commits[0] > commits[1]);
     assert!(trials > 0);
     assert!(results[1][0] >= results[0][0]);
     assert!(results[1][1] <= results[0][1]);

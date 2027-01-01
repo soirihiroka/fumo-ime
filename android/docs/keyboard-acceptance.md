@@ -25,13 +25,19 @@ language store for first-install tests. Leave the user's main app intact.
   `LGBTQ`. Run `englishAutocorrectPreservesNamesAndHonorsUndo` and
   `undoButtonRestoresOriginalWithoutNextWordSuggestions`. Repeat with the
   cursor moved before Undo and with an intervening editor change.
+- Run `englishCorrectsSkippedAndRepeatedTapsWithoutChangingValidDoubles`.
+  Check `wnts`, `keybooard` and `keyboarrd` through Space, Delete and Space
+  again. Undo should keep the original spelling on the second Space.
+  Confirm `letter` stays intact.
 - Compare the first three words after `thank ` and `thank you `. Select one
   and verify a single insertion with correct spacing. Run
   `strongestNextWordIsCenteredAndSelectable` and compare `how are ` on both
-  keyboards. Verify the center choice inserts `you`. Check the first and
-  second choices still use their original IDs, including after scrolling
-  and expanding the list. With next-word
-  suggestions disabled, check that ordinary completions still work. Run
+  keyboards. Verify the center choice inserts `you`. In a fresh editor,
+  repeat with `let me `, `talk to ` and `on my `. Check for `know`, `you`
+  and `phone` in FUMO, and record each Gboard result independently.
+  Check the first and second choices still use their original IDs, including
+  after scrolling and expanding the list. With next-word suggestions
+  disabled, check that ordinary completions still work. Run
   `englishContextAndTypingControlsAreIndependent`. Measure top-one and
   top-three accuracy on the [held-out split](../../ime-engine/data/latin/README.md#english-continuation-counts)
   separately from a same-editor comparison against Gboard.

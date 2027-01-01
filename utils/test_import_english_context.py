@@ -8,6 +8,8 @@ import unittest
 from english_chat_eval import targets
 from import_english_context import (
     DATA,
+    DIALOGUE_DIGEST,
+    DIALOGUE_URL,
     DIGEST,
     ROOT,
     URL,
@@ -15,6 +17,7 @@ from import_english_context import (
     VOICE_ROOT,
     blend,
     capitalized_forms,
+    dialogue_counts,
     generate,
     partition,
     phrases,
@@ -24,6 +27,35 @@ from import_english_context import (
 
 
 class EnglishContextTest(unittest.TestCase):
+    def test_dialogue_counts_independent_conversations_across_turns(self):
+        training, held = [], []
+        for text, reserved, _ in partition(
+            (f"On our way. On our way! {i}" for i in range(1500)), set()
+        ):
+            (held if reserved else training).append({"content": text})
+        self.assertTrue(held)
+        # Repeats within a conversation, case variants across conversations,
+        # held-out messages and duplicates of earlier sources add no votes.
+        duplicate = {"content": training[0]["content"].upper()}
+        examples = [training[:2], [duplicate], held, [training[2]], [training[3]]]
+        self.assertFalse(list(dialogue_counts(examples, set())))
+        examples.append([training[4]])
+        self.assertEqual(
+            dict(dialogue_counts(examples, set())),
+            {("on", "our"): 2, ("our", "way"): 2, ("on", "our", "way"): 2},
+        )
+        seen = set()
+        list(partition([training[4]["content"]], seen))
+        self.assertFalse(list(dialogue_counts(examples, seen)))
+        many = [[message] for message in training]
+        self.assertEqual(set(dict(dialogue_counts(many, set())).values()), {16})
+
+    def test_dialogue_does_not_join_turns(self):
+        turns = [
+            [{"content": f"Hello {i}"}, {"content": f"friend {i}"}] for i in range(32)
+        ]
+        self.assertFalse(list(dialogue_counts(turns, set())))
+
     def test_chat_eval_keeps_turns_independent(self):
         conversations = [
             [{"content": "How are you?"}, {"content": "I'm good. Thanks!"}],
@@ -108,6 +140,10 @@ class EnglishContextTest(unittest.TestCase):
         self.assertEqual(receipt["license"], "CC0-1.0")
         self.assertEqual(receipt["common_voice"]["root"], VOICE_ROOT)
         self.assertEqual(receipt["common_voice"]["files"], VOICE_FILES)
+        self.assertEqual(receipt["dialogue"]["source"], DIALOGUE_URL)
+        self.assertEqual(receipt["dialogue"]["sha256"], DIALOGUE_DIGEST)
+        self.assertEqual(receipt["dialogue"]["license"], "Apache-2.0")
+        self.assertEqual(receipt["dialogue"]["conversations"], 13995)
         self.assertTrue((ROOT / receipt["notice"]).is_file())
         data = (DATA / receipt["output"]).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), receipt["output_sha256"])

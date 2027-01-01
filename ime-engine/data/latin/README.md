@@ -87,7 +87,7 @@ of 65 for regular additions and 25 for size 70 and corpus additions, on the exis
 0–255 scale. The licenses and required credits are in
 `../../licenses/English-Supplement-NOTICE`.
 
-Regenerate from the repository root with Python 3.14 and Rust. The first
+Regenerate from the repository root with Python, DuckDB 1.4.4 and Rust. The first
 command downloads verified source archives into `ime-engine/target/vocab/`.
 The last command also copies the compressed English pack into the app's
 bundled assets for offline installation.
@@ -104,8 +104,10 @@ cargo test --manifest-path ime-engine/Cargo.toml --locked --release -p ime-latin
 ## English continuation counts
 
 The dictionary uses an aggregated table of word pairs and triples from
-[Tatoeba’s English CC0 export](https://tatoeba.org/en/downloads) and
-[Mozilla Common Voice English sentences](https://github.com/common-voice/common-voice/tree/1617e7b20ac5c8a45b22326bf7e4f7956967cd1a/server/data/en).
+[Tatoeba’s English CC0 export](https://tatoeba.org/en/downloads),
+[Mozilla Common Voice English sentences](https://github.com/common-voice/common-voice/tree/1617e7b20ac5c8a45b22326bf7e4f7956967cd1a/server/data/en)
+and the Apache-2.0 training split of
+[Simple Everyday Conversations](https://huggingface.co/datasets/AIMadeSimpleResearch/simple-everyday-conversations/tree/7d0fc8907a2fb3031aafa4ffce2076ba104864b7).
 The Tatoeba archive changes periodically. For reproducible imports supply
 the pinned archive with `--archive`. The checked-in counts and receipt suffice to rebuild
 the dictionary offline. The corpus importer rejects unreviewed revisions.
@@ -118,7 +120,11 @@ a sequence. The importer keeps links seen at least twice in Tatoeba
 or Common Voice community submissions, counting each source independently.
 For the larger Common Voice encyclopedia files, eight separate sentences
 are required and the contribution is limited to `1 + floor(sqrt(n / 4))`.
-The three sources' weights are added before dictionary compilation. Only
+The synthetic conversations use the same normalization and holdout split
+per message. Each sequence receives at most one vote per conversation,
+even if both speakers repeat it. Turns never join. Sequences with at least
+four votes contribute `min(16, 1 + floor(sqrt(n / 4)))` to limit the influence
+of repetitive dialogue templates. All weights are added before dictionary compilation. Only
 the aggregated statistics ship. The evaluation keeps one in 24 of the
 reserved encyclopedia sentences by hash and all other reserved sentences.
 
@@ -145,9 +151,23 @@ each change against the source text, which can itself contain spelling errors.
 
 After running the importer, compare first-choice and top-three hits against
 the unigram fallback with personalization disabled. These measure the ranked
-word list before emoji and display ordering. The typo audit uses adjacent
-transpositions and single deletions at rotating positions in held-out Tatoeba
-text to measure correct and incorrect automatic replacements separately.
+word list before emoji and display ordering. One typo audit uses adjacent
+transpositions and single deletions. The other substitutes a neighboring
+key on a QWERTY row or repeats a tap. Both rotate positions in held-out
+Tatoeba text and count correct and incorrect replacements separately.
+The ranking comparison scores the top three alternatives before inserting
+the literal and case variants. A separate pass through the editor checks
+that Space inserts the highlighted correction or keeps the literal when
+there is no correction. Its counts distinguish correct replacements,
+incorrect replacements and unchanged typos. These synthetic edits use
+key labels and the default geometry. Device tests cover actual tap positions.
+
+For a dictionary comparison, set `FUMO_AUDIT_ENGLISH_PACK` to the absolute
+path of a previous trusted `latin-dictionaries/en.bin`. This overrides only
+the ignored English audits. Unset the variable and repeat with the bundled
+dictionary. This holds the engine code fixed. To compare ranking changes,
+also run the previous engine revision. Set `FUMO_AUDIT_TYPOS=1` for per-case
+scores and capture that output under `ime-engine/target/`.
 
 For an independent synthetic dialogue check, run
 `python3 utils/english_chat_eval.py` with DuckDB 1.4.4 installed and set

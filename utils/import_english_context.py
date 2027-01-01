@@ -1,4 +1,4 @@
-"""Build English continuation counts from pinned CC0 sentence corpora."""
+"""Build English continuation counts from pinned sentences and dialogue."""
 
 import argparse
 import bz2
@@ -15,6 +15,13 @@ CACHE = ROOT / "ime-engine/target/vocab"
 DATA = ROOT / "ime-engine/data/latin"
 URL = "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2"
 DIGEST = "5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa"
+DIALOGUE_REVISION = "7d0fc8907a2fb3031aafa4ffce2076ba104864b7"
+DIALOGUE_ROOT = (
+    "https://huggingface.co/datasets/AIMadeSimpleResearch/simple-everyday-conversations"
+)
+DIALOGUE_FILE = "train-00000-of-00001.parquet"
+DIALOGUE_DIGEST = "9ab227b784e6ef79f8560efbd214aaa7c6973c9746c1ab9a58ccc0f46d9abbb7"
+DIALOGUE_URL = f"{DIALOGUE_ROOT}/resolve/{DIALOGUE_REVISION}/data/{DIALOGUE_FILE}"
 TOKEN = re.compile(r"[^\W\d_]+(?:['-][^\W\d_]+)*|[^\s]")
 VOICE_REVISION = "1617e7b20ac5c8a45b22326bf7e4f7956967cd1a"
 VOICE_ROOT = f"https://raw.githubusercontent.com/common-voice/common-voice/{VOICE_REVISION}/server/data/en/"
@@ -24,6 +31,23 @@ VOICE_FILES = {
     "wiki.en.txt": "438e55e8bc91dfa6cbe098a7233702c6b177c5ae07137a01d66b9c75c9789ae5",
     "wiki.en.rerun-2021-11.txt": "16647e64ba4124ccfeb7061e88ffb53261a16a15b7c4abcd2122b168b9f29639",
 }
+
+
+def dialogue_source():
+    import duckdb
+
+    path = CACHE / ("dialog-" + DIALOGUE_FILE)
+    data = (
+        path.read_bytes()
+        if path.exists()
+        else urllib.request.urlopen(DIALOGUE_URL, timeout=90).read()
+    )
+    if hashlib.sha256(data).hexdigest() != DIALOGUE_DIGEST:
+        raise ValueError("Unexpected dialogue training split digest")
+    if not path.exists():
+        path.write_bytes(data)
+    rows = duckdb.read_parquet(str(path)).project("messages").fetchall()
+    return [messages for (messages,) in rows]
 
 
 def voice_source(name):
@@ -117,6 +141,27 @@ def voice_counts(lines, seen, *, encyclopedic, evaluation):
         # Keep the much larger encyclopedic source from overwhelming
         # conversational data. Scale support before the runtime log encoding.
         yield key, 1 + math.isqrt(n // 4) if encyclopedic else n
+
+
+def dialogue_counts(conversations, seen):
+    # Repeated questions and answers in one conversation are correlated.
+    # Count the conversation once even when both speakers repeat a phrase.
+    counts = Counter()
+    for messages in conversations:
+        observed = set()
+        lines = (message["content"] for message in messages)
+        for text, held_out, _ in partition(lines, seen):
+            if held_out:
+                continue
+            for run in phrases(text.lower()):
+                for size in (2, 3):
+                    observed.update(zip(*(run[i:] for i in range(size))))
+        counts.update(observed)
+    for key, n in counts.items():
+        # Compress and cap support so frequent synthetic templates cannot
+        # overwhelm well-established phrases from human-written text.
+        if n >= 4:
+            yield key, min(16, 1 + math.isqrt(n // 4))
 
 
 def blend(table, extra):
@@ -248,6 +293,7 @@ def main():
         )
     if not args.archive.exists():
         args.archive.write_bytes(raw)
+    dialogue = dialogue_source()
     case_samples = []
     table, validation, unique = generate(raw, case_samples=case_samples)
     voice_source("LICENSE")
@@ -275,6 +321,7 @@ def main():
                 "evaluation_targets": len(evaluation),
             }
             (CACHE / f"{source}-eval.tsv").write_text("\n".join(evaluation) + "\n")
+        yield from dialogue_counts(dialogue, seen)
 
     table = blend(table, extra())
     target = DATA / "english-context.tsv"
@@ -290,6 +337,14 @@ def main():
         "generator": "utils/import_english_context.py",
         "normalized_sentences": unique,
         "held_out_predictions": len(validation),
+        "dialogue": {
+            "source": DIALOGUE_URL,
+            "source_card": f"{DIALOGUE_ROOT}/blob/{DIALOGUE_REVISION}/README.md",
+            "sha256": DIALOGUE_DIGEST,
+            "license": "Apache-2.0",
+            "conversations": len(dialogue),
+            "policy": "Training split only. One vote per conversation after message deduplication and holdout. At least 4 votes, weighted by min(16, 1 + floor(sqrt(n / 4))).",
+        },
         "common_voice": {
             "root": VOICE_ROOT,
             "files": VOICE_FILES,

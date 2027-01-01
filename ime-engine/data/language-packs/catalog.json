@@ -3,17 +3,17 @@
   "packs": [
     {
       "id": "en",
-      "revision": "71166649114248cbe211a23dbf0bfb9b826f222304adef77c2de4fa7ebe406e5",
-      "bytes": 16225382,
-      "download_bytes": 7610168,
+      "revision": "cfea053d04fe1d2c49f9a65657d37348e2e47f28aac4968c257d898c03265212",
+      "bytes": 16620787,
+      "download_bytes": 7808698,
       "files": [
         {
           "path": "latin-dictionaries/en.bin",
-          "sha256": "38d56d6742334fed29806d8245b3460855481145e25fd494a4ec69194495593c",
-          "bytes": 16167675,
-          "gzip_sha256": "4c46767f4a9afc8af5b6e3b00659257bc5f78bede757c6c483eec89a86819f84",
-          "gzip_bytes": 7571089,
-          "url": "language-data/v1/38d56d6742334fed29806d8245b3460855481145e25fd494a4ec69194495593c.gz"
+          "sha256": "070c7983c5bc5f39e18c1cf48148e6294c7b67754c2fb045929add3313043d21",
+          "bytes": 16563080,
+          "gzip_sha256": "4c53e0f163ddc4c893da9c52889b3c2e9281d14fb8ee585121361bada79000ec",
+          "gzip_bytes": 7769619,
+          "url": "language-data/v1/070c7983c5bc5f39e18c1cf48148e6294c7b67754c2fb045929add3313043d21.gz"
         },
         {
           "path": "latin-key-models/en.msgpack",
