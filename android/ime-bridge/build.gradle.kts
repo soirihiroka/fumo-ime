@@ -161,7 +161,7 @@ androidComponents {
             // Keep rust-skia's source-build fallback target convention.
             environment("ANDROID_NDK", androidSdk.resolve("ndk/28.2.13676358").absolutePath)
             environment("RUSTFLAGS", "-C link-arg=-Wl,-z,max-page-size=16384")
-            environment("CARGO_BUILD_JOBS", "8")
+            environment("CARGO_BUILD_JOBS", providers.environmentVariable("CARGO_BUILD_JOBS").getOrElse("8"))
             commandLine(
                 listOf("cargo", "ndk", "--platform", "34") +
                     abis.flatMap { listOf("-t", it) } +

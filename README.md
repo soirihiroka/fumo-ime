@@ -25,3 +25,32 @@ See [device testing](AGENTS.md#device-testing) before running any live tests.
 - [Dictionary sources and regeneration](ime-engine/data/README.md)
 - [Speech recognition](ime-engine/crates/ime-speech/README.md)
 - [Development utilities](utils/README.md)
+
+## Development and releases
+
+Develop on `dev` and open a pull request from `dev` to `main`. Set `TZ=UTC`
+in your shell before committing or merging. The required **Release checks**
+job verifies the author and committer offsets of every incoming commit,
+including merge commits. Both must be `+0000`.
+
+For each release, increase both fields in [android/version.properties](android/version.properties).
+Use a three-part numeric version name and an Android version code higher than
+all previously distributed builds. The next version after `1.1.8` could be
+`1.1.9`. Run the same policy check locally after fetching `origin/main`.
+
+```sh
+python3 utils/ci_release.py check "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
+```
+
+The [Android workflow](.github/workflows/android.yml) runs Rust formatting,
+input and layout tests, packaging, localization and downloader tests. Once the
+version bump lands on `main`, it builds standalone ARM64 and x86-64 APKs on
+separate runners. A fresh signing job uses the `android-release` environment.
+It checks the existing public certificate fingerprint and verifies both packages.
+Only then does GitHub publish `v<versionName>` with both installers,
+`SHA256SUMS` and `release.json`. To retry a failed release, rerun its push
+workflow. Running the workflow manually on `main` tests the build and signing
+without publishing a tag or release.
+
+The [Cloudflare Pages download site](download/README.md) has a separate manual
+deployment process. Keep local signing material outside the checkout.

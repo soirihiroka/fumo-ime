@@ -2,8 +2,7 @@
 
 Public site: https://fumoime.pages.dev
 
-This is a manually uploaded Cloudflare Pages project. There is no Git
-integration, CI deployment, cron job, or R2 bucket.
+The [GitHub release workflow](../README.md#development-and-releases) publishes signed installers on GitHub. Cloudflare Pages deployment is separate and manual.
 
 ## Build and publish
 

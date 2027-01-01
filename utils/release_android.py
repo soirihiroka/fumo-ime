@@ -598,15 +598,7 @@ def build(version: str) -> Path:
     output = DIST / "releases" / str(code)
     output.mkdir(parents=True, exist_ok=False)
     signer = build_tool("apksigner")
-    analyzer = sdk_path() / "cmdline-tools/latest/bin/apkanalyzer"
-    if not analyzer.exists():
-        analyzer = next((sdk_path() / "cmdline-tools").glob("*/bin/apkanalyzer"))
-    ndk = (
-        sdk_path()
-        / "ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
-    )
     env = os.environ | {"FUMO_SIGNING_PASSWORD": key["password"]}
-    artifacts, certificates, sums = [], set(), []
     for abi in RELEASE_ABIS:
         # Same variant/output path, built serially. Copy/sign/validate each ABI
         # before changing its input, and preserve its stripped-output audit.
@@ -645,15 +637,37 @@ def build(version: str) -> Path:
             ],
             env=env,
         )
-        native = (
-            ROOT
-            / "android/app/build/intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib"
-        )
-        abis = validate_apk(apk, expected_abis=(abi,), native_directory=native)
-        audit = audit_shared_ort(native, abis, ndk)
-        (output / f"native-audit-{abi}.json").write_text(
-            json.dumps(audit, indent=2) + "\n"
-        )
+        audit_native_apk(apk, abi, output)
+    return package_release(output, version, code)
+
+
+def audit_native_apk(apk: Path, abi: str, output: Path) -> None:
+    """Compare the APK to the stripped native libraries on the build machine."""
+    ndk = (
+        sdk_path()
+        / "ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+    )
+    native = (
+        ROOT
+        / "android/app/build/intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib"
+    )
+    abis = validate_apk(apk, expected_abis=(abi,), native_directory=native)
+    audit = audit_shared_ort(native, abis, ndk)
+    (output / f"native-audit-{abi}.json").write_text(json.dumps(audit, indent=2) + "\n")
+
+
+def package_release(
+    output: Path, version: str, code: int, *, expected_certificate: str | None = None
+) -> Path:
+    """Check signed installers and write the common GitHub and Pages metadata."""
+    signer = build_tool("apksigner")
+    analyzer = sdk_path() / "cmdline-tools/latest/bin/apkanalyzer"
+    if not analyzer.exists():
+        analyzer = next((sdk_path() / "cmdline-tools").glob("*/bin/apkanalyzer"))
+    artifacts, certificates, sums = [], set(), []
+    for abi in RELEASE_ABIS:
+        apk = output / f"fumo-keyboard-{version}-{code}-{abi}.apk"
+        abis = validate_apk(apk, expected_abis=(abi,))
         verified = run(
             [str(signer), "verify", "--verbose", "--print-certs", str(apk)],
             capture_output=True,
@@ -703,6 +717,9 @@ def build(version: str) -> Path:
         raise RuntimeError(
             "Architecture installers must use the same signing certificate"
         )
+    certificate = certificates.pop()
+    if expected_certificate is not None and certificate != expected_certificate:
+        raise RuntimeError("Unexpected Android release signing certificate")
     commit = run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True
     ).stdout.strip()
@@ -717,7 +734,7 @@ def build(version: str) -> Path:
         "versionCode": code,
         "defaultAbi": "arm64-v8a",
         "artifacts": artifacts,
-        "certificateSha256": certificates.pop(),
+        "certificateSha256": certificate,
         "minAndroid": "14",
         "builtAt": datetime.now(timezone.utc).isoformat(),
         "sourceCommit": commit,
