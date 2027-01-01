@@ -186,17 +186,20 @@ impl LatinEngine {
             };
         }
         // A system spell-check request may be unrelated to the active editor.
-        let ranked = self.rank_with_context(
-            word,
-            &vec![(-1, -1); word.chars().count()],
-            limit,
-            &BTreeMap::new(),
-        );
+        let ranked =
+            self.rank_with_context(word, &vec![(-1, -1); word.chars().count()], limit, false);
         SpellcheckResult {
             valid: false,
-            has_recommended_suggestion: ranked
-                .first()
-                .is_some_and(|r| r.appropriate && normalized_similarity(word, &r.word) >= 0.72),
+            has_recommended_suggestion: ranked.first().is_some_and(|r| {
+                r.appropriate
+                    && (normalized_similarity(word, &r.word) >= 0.72
+                        || (r.word.contains(' ')
+                            && r.word
+                                .to_lowercase()
+                                .chars()
+                                .filter(|c| !matches!(c, ' ' | '\'' | '’'))
+                                .eq(word.to_lowercase().chars())))
+            }),
             suggestions: ranked
                 .into_iter()
                 .map(|r| {
@@ -314,11 +317,10 @@ impl LatinEngine {
     }
 
     fn rank(&self, typed: &str, input: &[(i32, i32)], limit: usize) -> Vec<Ranked> {
-        self.rank_with_context(typed, input, limit, &self.context_links())
+        self.rank_with_context(typed, input, limit, true)
     }
 
-    /// Recover a single missed space using the same observed continuations
-    /// as prediction. A dictionary hit on each half alone is too ambiguous.
+    /// Recover missing spaces and apostrophes using observed continuations.
     fn missing_space(
         &self,
         typed: &str,
@@ -346,67 +348,6 @@ impl LatinEngine {
         {
             return None;
         }
-        let history = if has_history {
-            self.history_words()
-                .next()
-                .and_then(|w| self.dictionary.entry_index(w))
-        } else {
-            None
-        };
-        if (known || length < 5) && history.is_none() {
-            return None;
-        }
-        // The pair table stores 16 * log2(1 + count). Require at least
-        // five weighted observations. Short splits also need the prior word.
-        const MIN_WEIGHT: u8 = 41;
-        let (at, score) = folded
-            .char_indices()
-            .skip(1)
-            .filter_map(|(at, _)| {
-                let (left, right) = folded.split_at(at);
-                let ambiguous = known
-                    || length < 5
-                    || left.chars().nth(1).is_none()
-                    || right.chars().nth(1).is_none();
-                if ambiguous && history.is_none() {
-                    return None;
-                }
-                let first = self.dictionary.entry_index(left)?;
-                let a = self.dictionary.entry(first);
-                if a.not_a_word
-                    || (a.possibly_offensive && self.settings.block_potentially_offensive)
-                {
-                    return None;
-                }
-                // Both owned and packed continuation rows are in descending
-                // weight order. Do not scan the long tail on each keystroke.
-                let (second, weight) = self
-                    .dictionary
-                    .next_indices(first)
-                    .take_while(|&(_, weight)| weight >= MIN_WEIGHT)
-                    .find(|&(id, _)| self.dictionary.spelling.folded(id) == right)?;
-                let b = self.dictionary.entry(second);
-                if b.not_a_word
-                    || (b.possibly_offensive && self.settings.block_potentially_offensive)
-                {
-                    return None;
-                }
-                let prior = if ambiguous {
-                    let (_, weight) = self
-                        .dictionary
-                        .next_after_pair(history?, first)
-                        .find(|&(id, _)| id == second)?;
-                    2 * u32::from(weight)
-                } else {
-                    0
-                };
-                // Mean unigram score, one inserted space, and the same
-                // bounded contextual prior as a single-word correction.
-                let score = (f32::from(a.frequency) + f32::from(b.frequency)) / 160. - 1.
-                    + context_prior(u32::from(weight) + prior);
-                Some((at, score))
-            })
-            .max_by(|a, b| a.1.total_cmp(&b.1))?;
         if !self.session.private_mode
             && self
                 .personal
@@ -415,16 +356,146 @@ impl LatinEngine {
         {
             return None;
         }
-        let (left, right) = folded.split_at(at);
-        let word = if self.settings.auto_capitalization
-            && !self.settings.lowercase_suggestions
-            && let Some(pair) = self.dictionary.pair_spelling(left, right)
-        {
-            pair.to_owned()
+        let history = if has_history {
+            self.history_words()
+                .next()
+                .and_then(|w| self.dictionary.entry_index(w))
         } else {
-            format!("{left} {right}")
+            None
         };
-        Some((word, score))
+        // The continuation tables use 16 * log2(1 + count), in descending
+        // order. Stop at five observations and require a full observed
+        // triple for two missed spaces, never two unrelated pairs.
+        const MIN_WEIGHT: u8 = 41;
+        let dictionary = &self.dictionary;
+        let allowed = |id| {
+            let entry = dictionary.entry(id);
+            !entry.not_a_word
+                && (!entry.possibly_offensive || !self.settings.block_potentially_offensive)
+        };
+        let mut best = None;
+        let mut consider = |ids: &[usize], weight: u32| {
+            if !ids.iter().copied().all(allowed) {
+                return;
+            }
+            let frequency = ids
+                .iter()
+                .map(|&i| f32::from(dictionary.entry(i).frequency))
+                .sum::<f32>();
+            let score = frequency / (80. * ids.len() as f32) - 1. + context_prior(weight);
+            if best.as_ref().is_none_or(|(_, previous)| score > *previous) {
+                best = Some((self.phrase_spelling(ids), score));
+            }
+        };
+        let mut expanded = String::new();
+        for (at, _) in folded.char_indices().skip(1) {
+            let (left, rest) = folded.split_at(at);
+            let initial = left.chars().nth(1).is_none();
+            let mut check = |id: usize, contraction: bool| {
+                for (next, weight) in dictionary
+                    .next_indices(id)
+                    .take_while(|&(_, w)| w >= MIN_WEIGHT)
+                {
+                    let second = dictionary.spelling.folded(next);
+                    let Some(tail) = strip_joined(rest, second) else {
+                        continue;
+                    };
+                    if tail.is_empty() {
+                        let ambiguous =
+                            known || length < 5 || initial || second.chars().nth(1).is_none();
+                        let prior = history.filter(|_| ambiguous).and_then(|prev| {
+                            dictionary
+                                .next_after_pair(prev, id)
+                                .find(|&(i, _)| i == next)
+                        });
+                        // A one-letter prefix can also be a stray key. Without
+                        // corroborating history, require 12 observations at
+                        // sentence start, 127 for short or conflicting cases.
+                        let minimum = if length < 5 || (initial && has_history) {
+                            112
+                        } else {
+                            59
+                        };
+                        let restored = contraction || second != rest;
+                        let supported = !known && (initial || restored) && weight >= minimum;
+                        // A rare triple with a single-letter middle is a weak
+                        // signal against a spelling correction. Apply the
+                        // same evidence floor as for a standalone initial.
+                        let corroborated = prior.is_some_and(|(_, w)| !initial || w >= 59);
+                        if !supported && (restored || (ambiguous && !corroborated)) {
+                            continue;
+                        }
+                        consider(
+                            &[id, next],
+                            u32::from(weight) + prior.map_or(0, |(_, w)| 2 * u32::from(w)),
+                        );
+                    } else if !known
+                        && length >= 6
+                        && let Some(middle) = dictionary.entry_index(second)
+                    {
+                        for (last, support) in dictionary
+                            .next_after_pair(id, middle)
+                            .take_while(|&(_, w)| w >= MIN_WEIGHT)
+                        {
+                            if strip_joined(tail, dictionary.spelling.folded(last)) == Some("") {
+                                consider(&[id, next, last], u32::from(support));
+                            }
+                        }
+                    }
+                }
+            };
+            if let Some(id) = dictionary.entry_index(left) {
+                check(id, false);
+            }
+            // Contracted prefixes need not have an unpunctuated dictionary
+            // entry. The observed continuation is still required.
+            if !known && (2..=6).contains(&left.len()) {
+                for (insert, _) in left.char_indices().skip(1) {
+                    expanded.clear();
+                    expanded.push_str(&left[..insert]);
+                    expanded.push('\'');
+                    expanded.push_str(&left[insert..]);
+                    if let Some(id) = dictionary.entry_index(&expanded) {
+                        check(id, true);
+                    }
+                }
+            }
+        }
+        best
+    }
+
+    fn phrase_spelling(&self, ids: &[usize]) -> String {
+        let dictionary = &self.dictionary;
+        let mut words: Vec<_> = ids
+            .iter()
+            .map(|&id| dictionary.spelling.folded(id))
+            .collect();
+        if self.settings.auto_capitalization && !self.settings.lowercase_suggestions {
+            let first = words[0];
+            if (first.chars().nth(1).is_none() || first.contains(['\'', '’']))
+                && let Some(entry) = dictionary
+                    .entry_indices(first)
+                    .map(|id| dictionary.entry(id))
+                    .filter(|e| !e.not_a_word && !e.possibly_offensive)
+                    .max_by_key(|e| e.frequency)
+            {
+                words[0] = entry.word;
+            }
+            for (i, pair) in ids.windows(2).enumerate() {
+                let previous = dictionary.spelling.folded(pair[0]);
+                let key = dictionary.spelling.folded(pair[1]);
+                if let Some((left, right)) = dictionary
+                    .pair_spelling(previous, key)
+                    .and_then(|s| s.split_once(' '))
+                {
+                    if left != previous {
+                        words[i] = left;
+                    }
+                    words[i + 1] = right;
+                }
+            }
+        }
+        words.join(" ")
     }
 
     fn rank_with_context(
@@ -432,8 +503,13 @@ impl LatinEngine {
         typed: &str,
         input: &[(i32, i32)],
         limit: usize,
-        context: &BTreeMap<usize, u32>,
+        use_editor: bool,
     ) -> Vec<Ranked> {
+        let context = if use_editor {
+            self.context_links()
+        } else {
+            BTreeMap::new()
+        };
         let folded = crate::dictionary::fold_case(&lower_for_locale(typed, &self.session.locale));
         let mut personalized: Vec<_> = if self.personalizes() {
             self.personal
@@ -464,7 +540,7 @@ impl LatinEngine {
             limit,
             &personalized,
         );
-        self.rank_matches(typed, &folded, limit, matches, context)
+        self.rank_matches(typed, &folded, limit, matches, &context, use_editor)
     }
 
     fn rank_matches(
@@ -474,6 +550,7 @@ impl LatinEngine {
         limit: usize,
         matches: impl IntoIterator<Item = (usize, f32)>,
         context: &BTreeMap<usize, u32>,
+        use_editor: bool,
     ) -> Vec<Ranked> {
         struct Scored<'a> {
             word: &'a str,
@@ -498,7 +575,14 @@ impl LatinEngine {
             }
         }
         let length = folded.chars().count();
-        let split = self.missing_space(typed, folded, length, !context.is_empty());
+        // A previous word can have no recorded continuations. It is still
+        // evidence that an ambiguous split is inside a sentence.
+        let has_history = use_editor
+            && self
+                .history_words()
+                .next()
+                .is_some_and(|w| w.ends_with(char::is_alphabetic));
+        let split = self.missing_space(typed, folded, length, has_history);
         if let Some((word, score)) = &split {
             values.push(Scored {
                 word,
@@ -620,7 +704,7 @@ impl LatinEngine {
                     scorer.measure(self.dictionary.spelling.folded(index)),
                 )
             });
-        self.rank_matches(typed, &folded, limit, matches, &self.context_links())
+        self.rank_matches(typed, &folded, limit, matches, &self.context_links(), true)
     }
     fn email_candidates(&self, typed: &str) -> Vec<Ranked> {
         let mut values = vec![Ranked {
@@ -2247,6 +2331,18 @@ fn preserve_case(
         suggestion.into()
     }
 }
+/// Consume a dictionary token, allowing apostrophes omitted in a tap sequence.
+fn strip_joined<'a>(typed: &'a str, token: &str) -> Option<&'a str> {
+    if let Some(rest) = typed.strip_prefix(token) {
+        return Some(rest);
+    }
+    if typed.as_bytes().first() != token.as_bytes().first() {
+        return None;
+    }
+    let (prefix, suffix) = token.split_once(['\'', '’'])?;
+    typed.strip_prefix(prefix)?.strip_prefix(suffix)
+}
+
 fn context_prior(weight: u32) -> f32 {
     weight.min(192) as f32 / 128.
 }

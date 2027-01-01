@@ -340,6 +340,16 @@ fn casing_survives_learning_and_respects_editor_and_typing_preferences() {
 fn missing_spaces_use_observed_pairs_and_can_be_undone() {
     let mut engine = LatinEngine::bundled(None).unwrap();
     for (input, expected) in [
+        ("ilove", "I love"),
+        ("iam", "I am"),
+        ("idont", "I don't"),
+        ("icant", "I can't"),
+        ("imgoing", "I'm going"),
+        ("ivebeen", "I've been"),
+        ("idontknow", "I don't know"),
+        ("iloveyou", "I love you"),
+        ("howareyou", "how are you"),
+        ("Thisisthe", "This is the"),
         ("withthe", "with the"),
         ("Inthe", "In the"),
         ("thankyou", "thank you"),
@@ -369,6 +379,33 @@ fn missing_spaces_use_observed_pairs_and_can_be_undone() {
             format!("{input} ")
         );
     }
+}
+
+#[test]
+fn a_sparse_history_still_distinguishes_spelling_from_spacing() {
+    let mut engine = LatinEngine::bundled(None).unwrap();
+    for (before, typed, expected) in [
+        ("a samurai ", "aword", "sword"),
+        ("ways of ", "aking", "making"),
+        ("wouldn't ", "amost", "almost"),
+    ] {
+        engine.start(Session {
+            surrounding_before: before.into(),
+            ..Default::default()
+        });
+        engine.process(Action::text(typed));
+        assert_eq!(
+            committed(&engine.process(Action::Space)),
+            format!("{expected} "),
+            "{before}{typed}"
+        );
+    }
+    engine.configure(ime_core::EngineSettings {
+        lowercase_suggestions: true,
+        ..Default::default()
+    });
+    type_taps(&mut engine, "imgoing");
+    assert_eq!(committed(&engine.process(Action::Space)), "i'm going ");
 }
 
 #[test]
@@ -471,11 +508,15 @@ fn space_insertion_respects_compounds_casing_and_saved_words() {
     engine
         .user_dictionary()
         .add_word(&locale, "thankyou".into(), 225, None);
+    engine
+        .user_dictionary()
+        .add_word(&locale, "iloveyou".into(), 225, None);
     engine.flush().unwrap();
     drop(engine);
     let mut engine = LatinEngine::bundled(Some(dir.path().into())).unwrap();
     for input in [
-        "everyday", "without", "together", "thankyou", "WithThe", "WITHTHE",
+        "iloveyou", "idea", "iPhone", "ahead", "everyday", "without", "together", "thankyou",
+        "WithThe", "WITHTHE",
     ] {
         let update = type_taps(&mut engine, input);
         assert!(

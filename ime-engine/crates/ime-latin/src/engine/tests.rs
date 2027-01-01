@@ -1333,3 +1333,68 @@ fn typo_audit(tap_errors: bool) {
     assert!(results[1][1] <= results[0][1]);
     assert!(results[1][2] >= results[0][2]);
 }
+
+#[test]
+#[ignore = "Run utils/import_english_context.py and optionally utils/english_chat_eval.py"]
+fn english_held_out_joined_phrases() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/vocab");
+    let mut engine = english_audit_engine();
+    engine.settings.personalized_suggestions = false;
+    engine.settings.emoji_suggestions = false;
+    let mut sources = vec!["english-held-out.tsv"];
+    if root.join("chat-eval.tsv").is_file() {
+        sources.push("chat-eval.tsv");
+    }
+    for source in sources {
+        let rows = std::fs::read_to_string(root.join(source)).unwrap();
+        let mut totals = [[0usize; 4]; 3];
+        for line in rows.lines() {
+            let (before, last) = line.split_once('\t').unwrap();
+            let words: Vec<_> = before.split_whitespace().chain([last]).collect();
+            for size in 2..=words.len().min(3) {
+                let words = &words[words.len() - size..];
+                let expected = words.join(" ");
+                let contracted = expected.contains('\'');
+                if !contracted && size == 2 && words[0].len() > 1 {
+                    continue;
+                }
+                let typed = words.join("").replace('\'', "");
+                if !typed.bytes().all(|c| c.is_ascii_lowercase()) {
+                    continue;
+                }
+                let class = if contracted { 2 } else { size - 2 };
+                engine.start(Session::default());
+                let update = engine.process(Action::text(typed.clone()));
+                let preview = update
+                    .candidates
+                    .iter()
+                    .find(|c| c.is_correction)
+                    .map_or(typed.as_str(), |c| &c.text);
+                let result = engine.process(Action::Space);
+                let word = result
+                    .operations
+                    .iter()
+                    .find_map(|op| match op {
+                        Operation::Commit { text } => Some(text.as_str()),
+                        _ => None,
+                    })
+                    .unwrap();
+                assert_eq!(preview, word);
+                let outcome = if word.eq_ignore_ascii_case(&expected) {
+                    0
+                } else if word.eq_ignore_ascii_case(&typed) {
+                    1
+                } else if word.contains(' ') {
+                    2
+                } else {
+                    3
+                };
+                totals[class][outcome] += 1;
+            }
+        }
+        eprintln!(
+            "{source} one-letter starts, triples, contractions [restored, untouched, other split, other replacement] {totals:?}"
+        );
+        assert!(totals.iter().all(|row| row.iter().sum::<usize>() > 0));
+    }
+}

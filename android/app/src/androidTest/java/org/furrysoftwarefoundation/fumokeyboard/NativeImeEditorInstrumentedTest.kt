@@ -834,6 +834,32 @@ class NativeImeEditorInstrumentedTest {
         awaitText("works withthe ")
     }
 
+    @Test fun englishRestoresJoinedPhrasesAndContractions() {
+        configure { it.copy(autoCorrection = true, lowercaseSuggestions = false) }
+        mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        for (expected in listOf("I love", "I want", "I am", "I don't", "I can't", "I'm going",
+                "I am going", "I love you", "how are you", "this is the", "idea", "ahead")) {
+            reset("")
+            type(expected.lowercase().filter(Char::isLetter))
+            tap("Space")
+            awaitText("$expected ")
+        }
+        reset("")
+        type("idontknow")
+        tap("Space")
+        awaitText("I don't know ")
+        tap("Delete")
+        awaitText("idontknow")
+        tap("Space")
+        awaitText("idontknow ")
+        configure { it.copy(autoCorrection = false) }
+        reset("")
+        type("imgoing")
+        tap("Space")
+        awaitText("imgoing ")
+    }
+
     @Test fun englishAutocorrectPreservesNamesAndHonorsUndo() {
         configure { it.copy(autoCorrection = true) }
         mode(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT, 0)

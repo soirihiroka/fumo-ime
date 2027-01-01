@@ -51,6 +51,11 @@ language store for first-install tests. Leave the user's main app intact.
   `everyday` and `without`, each followed by Space. Check that the first eight
   gain a space and the last two stay intact. Undo a two-word replacement
   after existing text and verify the next Space accepts the literal.
+- Run `englishRestoresJoinedPhrasesAndContractions` with lowercase suggestions
+  off. Compare `ilove`, `iwant`, `iam`, `idont`, `icant`, `imgoing`, `iamgoing`,
+  `iloveyou`, `howareyou` and `thisisthe` in a fresh editor. Check the strip
+  before Space and the editor after Space. Delete should undo the whole
+  replacement for `idontknow`. With autocorrection off, keep `imgoing` intact.
 - Run `englishCaseSuggestionsPreserveLiteralAndRespectTypingSettings` and
   `englishContextCapitalizesNamesWithoutRewritingExistingText`. Compare the
   literal, the highlighted candidate and the actual result on Space. Include

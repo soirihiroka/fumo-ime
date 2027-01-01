@@ -183,11 +183,22 @@ the same held-out sentences. It counts exact restorations, other phrase
 replacements and single-word replacements separately. Unchanged input is
 allowed, including when concatenation produces a valid compound. The decoder
 requires evidence of the pair from at least five weighted observations.
-For fewer than five letters, a one-letter component or a lowercase input
-matching only a capitalized dictionary form, it also requires a three-word
-sequence matching the preceding word. It preserves known lowercase words
-and deliberately capitalized names.
-The pair competes with single-word corrections on the usual frequency and
+Short inputs, single-letter components and ambiguous names normally need
+support from the preceding word. A leading single letter or a missing
+apostrophe can also qualify on pair evidence alone. The minimum is 12
+weighted observations, rising to 127 for fewer than five letters or a
+single-letter start inside a sentence without strong contextual support.
+The decoder preserves known lowercase words and deliberately capitalized
+names. Two missing spaces require at least six letters and evidence for
+the entire three-word sequence.
+
+The joined-phrase audit starts in an empty editor and removes spaces and
+apostrophes. It checks single-letter starts, triples and contracted phrases
+separately, including exact agreement between the preview and Space.
+When available, the cached dialogue split from `english_chat_eval.py`
+runs alongside the standard held-out sentences.
+
+Each phrase competes with single-word corrections on the usual frequency and
 context scales. Saved words, shortcut priority and editor correction settings
 still apply.
 
