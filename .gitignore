@@ -5,6 +5,7 @@ utils/.pytest_cache/
 ime-engine/target/
 .~lock.*#
 utils/uniffi-bindgen/target/
+utils/openwnn-export/target/
 
 # Downloaded local inference checkpoints (verified by the setup utility).
 /models/

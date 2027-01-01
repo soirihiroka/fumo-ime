@@ -41,15 +41,17 @@ dictionary index, normalized frequency, left POS and right POS.
 See `../licenses/OpenWnn-NOTICE`.
 
 ```sh
-uv run --project utils python utils/import_openwnn.py
+python3 utils/import_openwnn.py
 uv run --project utils python utils/extract_openwnn_romaji.py
 ```
 
 The OpenWnn importer downloads only the Japanese dictionary C file, nine reader
-C files and six headers, then uses the host `cc` compiler to build a dictionary
-extraction tool in ignored
-`ime-engine/target/dictionary-export`. That tool reads the original compressed
-format; none of its C implementation is linked into the engine or Android app.
+C files and six headers. The standalone Rust tool in `utils/openwnn-export`
+uses libclang to generate bindings and the host C compiler for the upstream
+reader. Rust traverses the compressed reading index, decodes UTF-16, extracts
+the POS matrix, sorts and deduplicates records and serializes both assets.
+Pass `--check` to run its tests and verify both outputs byte for byte.
+Only the exported data ships in the Android app.
 The romaji tool downloads only `Romkan.java`. Temporary Pinyin, Latin and romaji
 downloads are removed after import; the OpenWnn build files remain under `target/`.
 
