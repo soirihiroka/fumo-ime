@@ -1,8 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
 
+val appVersion = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
 val debugAbi = rootProject.extra["debugAbi"] as String
 val releaseAbi = rootProject.extra["releaseAbi"] as String
 val releaseCheckEnabled = providers.gradleProperty("fumoReleaseCheck").orElse("false").get().toBooleanStrict()
@@ -17,8 +22,8 @@ android {
         applicationId = "org.furrysoftwarefoundation.fumokeyboard"
         minSdk = 34
         targetSdk = 37
-        versionCode = providers.gradleProperty("fumoVersionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("fumoVersionName").orNull ?: "1.0"
+        versionCode = providers.gradleProperty("fumoVersionCode").orNull?.toInt() ?: appVersion.getProperty("versionCode").toInt()
+        versionName = providers.gradleProperty("fumoVersionName").orNull ?: appVersion.getProperty("versionName")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
