@@ -46,6 +46,17 @@ in your shell before committing or merging. The required **Release checks**
 job verifies the author and committer offsets of every incoming commit,
 including merge commits. Both must be `+0000`.
 
+GitHub creates merge commits on its own servers. Local `TZ` does not control
+their timestamps. After the release PR passes, use the
+[REST time zone header](https://docs.github.com/en/rest/using-the-rest-api/timezones-and-the-rest-api)
+and pin the merge to the reviewed head.
+
+```sh
+gh api --method PUT -H 'Time-Zone: Etc/UTC' \
+  "repos/{owner}/{repo}/pulls/$PR_NUMBER/merge" \
+  -f merge_method=merge -f sha="$(git rev-parse HEAD)"
+```
+
 For each release, increase both fields in [android/version.properties](android/version.properties).
 Use a three-part numeric version name and an Android version code higher than
 all previously distributed builds. Run the same policy check locally after fetching `origin/main`.
