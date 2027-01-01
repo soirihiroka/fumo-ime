@@ -183,8 +183,8 @@
     },
     {
       "path": "ime-engine/Cargo.lock",
-      "bytes": 165368,
-      "sha256": "58b29d1cf1acd620d11878d662099273b9ce5a4faea75886c80fa54037c6ebd6"
+      "bytes": 165490,
+      "sha256": "fba2efb0d3e1920a1fd745b2c00c193db06a7e9367466d8b2241d6a600f6968b"
     },
     {
       "path": "ime-engine/crates/ime-latin/src/dictionary.rs",

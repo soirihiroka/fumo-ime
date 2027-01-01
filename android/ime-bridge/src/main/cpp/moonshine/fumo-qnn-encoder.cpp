@@ -1,7 +1,6 @@
 // Copyright 2026 Fumo Keyboard contributors. SPDX-License-Identifier: MIT
 #include "fumo-qnn-encoder.h"
 #include "fumo-qnn.h"
-#include "fumo-qnn-cache.h"
 
 #include <algorithm>
 #include <chrono>
@@ -39,6 +38,7 @@ struct Config {
   std::string cache_root, bundle_key, device_key, profile_directory;
   std::string weights_path, weights_sha256;
   FumoQnnHashFile hash_file = nullptr;
+  const fumo_qnn::CacheApi *cache_api = nullptr;
 };
 thread_local std::optional<Config> configuration;
 struct Value {
@@ -73,7 +73,7 @@ std::string hash(const Config &config, const std::filesystem::path &path) {
 }
 }  // namespace
 
-extern "C" void fumo_qnn_set_encoder_config(const FumoQnnEncoderConfig *input) {
+extern "C" void fumo_qnn_set_encoder_config_v2(const FumoQnnEncoderConfig *input) {
   configuration.reset();
   if (!input) return;
   try {
@@ -86,6 +86,7 @@ extern "C" void fumo_qnn_set_encoder_config(const FumoQnnEncoderConfig *input) {
     copy.device_key = input->device_key;
     copy.profile_directory = input->profile_directory ? input->profile_directory : "";
     copy.hash_file = input->hash_file;
+    copy.cache_api = input->cache_api;
     copy.weights_path = input->weights_path; copy.weights_sha256 = input->weights_sha256;
     if (!hex_digest(copy.bundle_key) || !hex_digest(copy.device_key) || !hex_digest(copy.weights_sha256) ||
         !std::filesystem::path(copy.weights_path).is_absolute()) return;
@@ -199,9 +200,9 @@ struct FumoQnnEncoder {
       checked(api, api->CreateSession(environment, model.c_str(), options.value, &session->value));
       assignments(session->value);
     };
-    lease = fumo_qnn::ContextCacheLease::acquire(config->cache_root,
+    lease = fumo_qnn::ContextCacheLease::acquire(config->cache_api, config->cache_root,
         config->bundle_key + "-" + config->device_key, asset.frames,
-        [this](const std::filesystem::path &path) { return hash(*config, path); });
+        config->hash_file);
     bool hit = false;
     if (lease) {
       try {

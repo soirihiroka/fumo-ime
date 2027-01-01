@@ -49,6 +49,14 @@ actual HTP information; both supported statuses1/2 are retained honestly,
 while unknown/not-applicable/unsupported/error results are cache misses. Cached
 reopening still includes driver startup costs and is not warm inference.
 
+The Rust crate `ime-engine/crates/ime-qnn-cache` owns the v1 on-disk format,
+locking, validation, staging, crash recovery and eviction. The encoder passes
+the process-lifetime callback table via `fumo_qnn_set_encoder_config_v2`.
+The C++ wrapper in `fumo-qnn-cache.h` holds one opaque lease per session.
+It ends compilation before releasing the shared read lock and destroys the
+lease after the ORT session. Keep the table in sync with `src/bridge.rs` and
+version the config symbol again if its binary layout changes.
+
 Compiled graph assignment counts describe nodes/partitions, not their share of
 full STT compute; cached EPContext nodes differ from source-graph nodes. Per-session
 execution profiles are diagnostic-only (`FUMO_QNN_PROFILE=1`, bounded retention)

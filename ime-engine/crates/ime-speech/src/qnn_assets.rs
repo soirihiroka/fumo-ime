@@ -54,6 +54,7 @@ pub(super) struct NativeConfig {
     hash_file: extern "C" fn(*const c_char, *mut c_char, usize) -> i32,
     weights_path: *const c_char,
     weights_sha256: *const c_char,
+    cache_api: *const std::ffi::c_void,
 }
 
 pub(super) struct Config {
@@ -244,6 +245,7 @@ impl Config {
             hash_file,
             weights_path: self.weights_path.as_ptr(),
             weights_sha256: self.weights_sha256.as_ptr(),
+            cache_api: ime_qnn_cache::api(),
         }
     }
 }

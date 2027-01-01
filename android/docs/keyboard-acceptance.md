@@ -118,6 +118,30 @@ For installed-pack checks, run
 `japaneseQwertyKeepsTheSameLatinGlyphPixelsAsEnglish`. Include the first word
 after switching and the first word after restarting the IME.
 
+## Speech cache and CPU fallback
+
+Run `cargo test --locked -p ime-qnn-cache` in `ime-engine/`. From the repository
+root run `python3 -m unittest discover -s utils -p test_qnn_context_cache.py`
+to exercise the native session wrapper across processes. The tests check v1
+compatibility, concurrent readers, interrupted writes, corruption and eviction.
+
+For the opt-in SDM845 fallback check, put the eight original English Tiny files
+listed in `ime-engine/crates/ime-speech/src/models/onnx.rs` in
+`android/app/build/speech-fixture/english-tiny/`. Verify sizes and SHA-256
+against that list. Add `speech-reference.wav` in the same directory with about
+ten seconds of synthetic English speech in 16 kHz mono signed 16-bit PCM.
+Build `:app:assembleReleaseCheck` and `:app:assembleReleaseCheckAndroidTest`
+with `-PfumoReleaseCheck=true -PfumoSpeechFixture=true`. Verify the fixture
+appears only in the instrumentation APK. Follow the device precautions above.
+
+Run `SpeechQnnUnsupportedHardwareWorkerTest.unsupportedHtpKeepsProgressiveOriginalCpuRecognition`
+with instrumentation arguments `-e expectQnnCpuFallback true -e useSpeechFixture true`.
+Check for progressive text and identical CPU and fallback words in separate
+workers, an actual provider failure, and zero consumed HTP results. A skip does
+not count as a pass. The test removes the files it staged and its UUID cache.
+Rebuild and replace the QA instrumentation APK without `-PfumoSpeechFixture`
+afterwards. Successful HTP execution requires a separate supported device test.
+
 ## Additional comparisons required before claiming full parity
 
 | Area | Checks |

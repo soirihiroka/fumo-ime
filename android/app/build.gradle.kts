@@ -60,6 +60,10 @@ android {
     androidResources { noCompress += listOf("dict", "pack") }
     sourceSets.getByName("main").assets.srcDir("../../ime-engine/licenses")
     sourceSets.getByName("main").assets.srcDir("../../ime-engine/data/language-packs")
+    if (releaseCheckEnabled && providers.gradleProperty("fumoSpeechFixture").orNull == "true") {
+        // Optional offline test files live only in the instrumentation APK.
+        sourceSets.getByName("androidTest").assets.directories.add("build/speech-fixture")
+    }
     if(releaseCheckEnabled) sourceSets.getByName("releaseCheck").apply {
         // Fixtures are confined to the isolated QA APK. Shipping release keeps
         // its original manifest and source inventory and remains non-debuggable.

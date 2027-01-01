@@ -55,12 +55,12 @@ jobs:
           python3 -m unittest discover -s utils -p 'test_*release*.py'
           python3 -m unittest discover -s utils -p test_localization.py
           node --test download/app.test.mjs
-      - name: Test Rust input and layout
+      - name: Test Rust input, layout and speech cache
         working-directory: ime-engine
         run: |
           rustup toolchain install 1.96.1 --profile minimal --component rustfmt
           cargo +1.96.1 fmt --all --check
-          cargo +1.96.1 test --locked -p ime-core -p ime-composition -p ime-session -p ime-layout -p ime-prediction
+          cargo +1.96.1 test --locked -p ime-core -p ime-composition -p ime-session -p ime-layout -p ime-prediction -p ime-qnn-cache
 
   build:
     name: Build ${{ matrix.abi }}

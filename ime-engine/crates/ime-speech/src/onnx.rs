@@ -111,7 +111,7 @@ fn api() -> Result<&'static Api, SpeechError> {
                 error: symbol!("moonshine_error_to_string"),
                 qnn: (|| -> Result<QnnApi, libloading::Error> {
                     Ok(QnnApi {
-                        set_config: *library.get(b"fumo_qnn_set_encoder_config\0")?,
+                        set_config: *library.get(b"fumo_qnn_set_encoder_config_v2\0")?,
                         last_error: *library.get(b"fumo_qnn_last_error\0")?,
                         device: *library.get(b"fumo_qnn_device_description\0")?,
                         stats: *library.get(b"fumo_qnn_transcriber_stats\0")?,

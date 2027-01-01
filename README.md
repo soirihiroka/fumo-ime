@@ -22,6 +22,14 @@ for editor, language, emoji and animation comparisons.
 
 ## Project guide
 
+Write portable keyboard logic in Rust and Android integration in Kotlin.
+The Android `src/*/java` directories contain Kotlin sources. Use the existing
+UniFFI bindings between them. The [RWKV and ggml sources](android/ime-bridge/src/main/cpp/rwkv/FUMO-PROVENANCE.txt)
+are pinned upstream inference dependencies. The [Moonshine adapters](android/ime-bridge/src/main/cpp/moonshine/README.md)
+connect native speech sessions to ONNX Runtime and QNN. Their
+[compiled context cache](ime-engine/crates/ime-qnn-cache/src/lib.rs) lives in Rust.
+Keep the [C client test](ime-engine/tests/c_abi.c) as a check of the public C API.
+
 - [Rust engine and public APIs](ime-engine/README.md)
 - [Native layout and rendering](ime-engine/crates/ime-render/README.md)
 - [Dictionary sources and regeneration](ime-engine/data/README.md)
